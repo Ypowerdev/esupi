@@ -9,6 +9,14 @@ server {
     access_log /var/log/nginx/access_localhost.log;
     error_log  /var/log/nginx/error_localhost.log;
 
+    # Обработка статических файлов
+    location ~* \.(?:ico|css|js|gif|jpe?g|png|woff2?|eot|ttf|svg|otf|webp)$ {
+        expires 1M; # Кэширование статических файлов на 1 месяц
+        access_log off; # Отключаем логирование для статических файлов
+        add_header Cache-Control "public";
+        try_files $uri =404; # Если файл не найден, возвращаем 404
+    }
+
     location / {
         try_files $uri /index.php$is_args$args;
     }

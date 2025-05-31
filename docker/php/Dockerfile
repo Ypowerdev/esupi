@@ -11,6 +11,7 @@ RUN install-php-extensions \
     imagick \
     gd \
     pdo_mysql \
+    pdo_pgsql \
     zip \
     bcmath \
     mbstring \
