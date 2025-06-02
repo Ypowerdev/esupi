@@ -7,7 +7,7 @@ async function throwIfResNotOk(res: Response) {
   }
 }
 
-const devUrl = import.meta.env.DEV ? 'localhost:80/' : '';
+const devUrl = import.meta.env.DEV ? 'http://localhost:80' : '';
 
 export async function apiRequest(
   method: string,
