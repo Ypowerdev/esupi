@@ -25,6 +25,9 @@ services:
     working_dir: /app/frontend
     volumes:
       - ./app:/app
+    environment:
+      - CHOKIDAR_USEPOLLING=true  # Для отслеживания изменений в Docker
+      - WDS_SOCKET_PORT=3000  # Для работы Webpack Dev Server
     command: sh -c "npm install && npm run dev"
     ports:
       - "3000:3000"
