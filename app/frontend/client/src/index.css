@@ -31,6 +31,12 @@
 
 .fc-daygrid-day-frame {
   cursor: pointer;
+
+  transition: background-color linear .1s;
+}
+
+.fc-daygrid-day-frame:hover {
+  background-color: rgba(188, 232, 241, 0.3);
 }
 
 .fc-event {
