@@ -5,7 +5,7 @@ namespace App\Entity;
 use App\Enum\CandidateResultStatus;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
-use App\Enum\NotificationStatus;
+use App\Enum\NotificationStatusType;
 use App\Enum\NotificationType;
 
 #[ORM\Entity]
@@ -30,8 +30,8 @@ class Notification
     #[ORM\Column(type: 'string', enumType: NotificationType::class)]
     private NotificationType $type;
 
-    #[ORM\Column(type: 'string', enumType: NotificationStatus::class)]
-    private NotificationStatus $status;
+    #[ORM\Column(type: 'string', enumType: NotificationStatusType::class)]
+    private NotificationStatusType $status;
 
     public function getId(): ?int
     {
@@ -82,12 +82,12 @@ class Notification
         return $this;
     }
 
-    public function getStatus(): NotificationStatus
+    public function getStatus(): NotificationStatusType
     {
         return $this->status;
     }
 
-    public function setStatus(NotificationStatus $status): static
+    public function setStatus(NotificationStatusType $status): static
     {
         $this->status = $status;
         return $this;
