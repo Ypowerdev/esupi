@@ -28,9 +28,7 @@ const registerSchema = z.object({
 type LoginFormValues = z.infer<typeof loginSchema>;
 
 export default function AuthPage() {
-  // Закомментировал управление активной вкладкой, т.к. теперь она всегда "login"
-  // const [activeTab, setActiveTab] = useState<string>('login');
-  const { user, loginMutation, registerMutation } = useAuth();
+  const { user, loginMutation } = useAuth();
 
   const loginForm = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -45,8 +43,8 @@ export default function AuthPage() {
   };
 
   // Перенаправляем на главную страницу, если пользователь уже вошел
-  if (user) {
-    return <Redirect to="/" />;
+  if (!user) {
+    return <Redirect to="/home" />;
   }
 
   return (
