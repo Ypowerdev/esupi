@@ -13,12 +13,23 @@ class LoginSuccessHandler implements AuthenticationSuccessHandlerInterface
     {
         $user = $token->getUser();
 
+        $roles = $user->getRoles();
+
+        $redirectTo = match (true) {
+            in_array('ROLE_ADMIN', $roles) => '/admin/main',
+            in_array('ROLE_CURATOR', $roles) => '/curator/main',
+            in_array('ROLE_HR', $roles) => '/hr/home',
+            in_array('ROLE_POLYGRAPHOLOGIST', $roles) => '/polygraphologist/main',
+            default => '/',
+        };
+
         return new JsonResponse([
             'status' => 'success',
             'data' => [
-                'id' => $user->getId(),
-                'username' => $user->getUsername(),
+                'user' => $user->getUserIdentifier(),
+                'roles' => $roles,
             ],
+            'redirect_to' => $redirectTo,
         ]);
     }
 }
