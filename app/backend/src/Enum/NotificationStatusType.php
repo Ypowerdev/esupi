@@ -2,7 +2,7 @@
 
 namespace App\Enum;
 
-enum NotificationStatus: string
+enum NotificationStatusType: string
 {
     case Pending = 'pending';
     case Sent = 'sent';
