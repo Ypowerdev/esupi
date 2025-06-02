@@ -1,0 +1,8 @@
+controllers:
+    resource: ../src/Controller/
+    type: attribute
+react:
+    path: /{reactRouting}
+    controller: App\Controller\DefaultController::index
+    requirements:
+        reactRouting: "^(?!api|admin|_profiler).+"

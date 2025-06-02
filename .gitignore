@@ -6,3 +6,4 @@ node_modules
 /docker/nginx/log/
 /docker/postgres/data/
 
+/app/frontend/dist/
