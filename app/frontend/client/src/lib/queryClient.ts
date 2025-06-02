@@ -7,14 +7,14 @@ async function throwIfResNotOk(res: Response) {
   }
 }
 
-const startUrlForRequests = import.meta.env.DEV ? 'localhost:80/' : '';
+const devUrl = import.meta.env.DEV ? 'http://localhost:80' : '';
 
 export async function apiRequest(
   method: string,
   url: string,
   data?: unknown | undefined,
 ): Promise<Response> {
-  const res = await fetch(startUrlForRequests + url, {
+  const res = await fetch(devUrl + url, {
     method,
     headers: data ? { "Content-Type": "application/json" } : {},
     body: data ? JSON.stringify(data) : undefined,
