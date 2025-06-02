@@ -3,6 +3,10 @@ import react from "@vitejs/plugin-react";
 import path from "path";
 
 export default defineConfig({
+  server: {
+    host: '0.0.0.0', // Разрешает подключение извне контейнера
+    port: 5173,      // Убедитесь, что порт совпадает с тем, который указан в Dockerfile
+  },
   plugins: [
     react(),
   ],
