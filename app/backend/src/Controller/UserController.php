@@ -27,7 +27,7 @@ class UserController extends AbstractController
                 'id' => $user->getId(),
                 'username' => $user->getUsername(),
                 'email' => $user->getEmail(),
-                'role' => $user->getRoles(),
+                'roles' => $user->getRoles(),
             ]
         ]);
     }

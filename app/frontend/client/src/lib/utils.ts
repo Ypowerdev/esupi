@@ -14,7 +14,7 @@ export function getFormattedTime(date: Date | null): string {
   return `${hours}:${minutes}`;
 }
 
-export function getFormattedDate(date: Date | null): string {
+export function getFormattedDate(date: Date | null | undefined): string {
   if (!date) return "";
   
   const year = date.getFullYear();
@@ -31,8 +31,8 @@ export function getFormattedSlot(date: Date | null): string {
       case "09:00":
         endTime = "13:00";
         break;
-      case "14:00":
-        endTime = "18:00";
+      case "10:00":
+        endTime = "14:00";
         break;
     }
   

@@ -43,7 +43,7 @@ interface SidebarProps {
 export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
   const [location, setLocation] = useLocation();
   const { logoutMutation, user } = useAuth();
-  const userRole = user ? user.roles.filter(role => role !== "ROLE_USER")[0] : "";  
+  const userRole = user ? user.roles.filter(role => role !== "ROLE_USER")[0] : "";
 
   let navItems: NavItemProps[] = [];
 
@@ -70,6 +70,36 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
             <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <circle cx="12" cy="7" r="3" stroke="currentColor" strokeWidth="2"/>
               <path d="M5 21V19C5 16.7909 6.79086 15 9 15H15C17.2091 15 19 16.7909 19 19V21" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+            </svg>
+          ),
+        },
+      ];
+      break;
+    case 'ROLE_CURATOR':
+      navItems = [
+        {
+          path: "/home",
+          label: "Куратор СайдБар",
+          icon: (
+            <svg fill="currentColor" version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+              <g stroke-linecap="round" strokeLinejoin="round"></g>
+              <g>
+                <path d="M321.475,256c42.729-23.506,71.581-69.257,70.846-121.557C391.307,62.305,333.481,2.899,261.39,0.105 c-77.62-3.009-141.725,59.292-141.725,136.291c0,51.485,28.662,96.392,70.86,119.604c-42.854,23.576-70.86,68.85-70.86,119.604 v118.535c0,9.864,7.997,17.86,17.86,17.86h236.949c9.864,0,17.86-7.997,17.86-17.86V375.604 C392.335,325.107,364.557,279.699,321.475,256z M155.92,136.395c0-55.512,45.162-100.675,100.675-100.675 c55.512,0,100.675,45.163,100.675,100.675c0,55.511-45.163,100.675-100.675,100.675C201.082,237.07,155.92,191.907,155.92,136.395 z M238.734,476.279h-83.349V375.604c0-23.288,8.021-44.736,21.433-61.81l61.916,64.907V476.279z M203.808,289.925 c10.519-6.504,22.32-11.109,34.926-13.376v17.893c0,9.864,7.997,17.86,17.86,17.86c9.864,0,17.86-7.997,17.86-17.86v-17.893 c12.607,2.268,24.408,6.873,34.927,13.377l-52.786,55.694L203.808,289.925z M357.804,476.279h-83.349v-97.575l61.916-64.909 c13.411,17.075,21.433,38.523,21.433,61.809V476.279z"></path>
+              </g>
+            </svg>
+          ),
+        },
+      ];
+      break;
+    case 'ROLE_POLYGRAPHOLOGIST':
+      navItems = [
+        {
+          path: "/home",
+          label: "Полиграфолог СайдБар",
+          icon: (
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2"/>
+              <path d="M16 16L21 21" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
             </svg>
           ),
         },
