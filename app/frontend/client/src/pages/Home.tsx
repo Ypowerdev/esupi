@@ -6,11 +6,11 @@ import { DateClickArg } from "@fullcalendar/interaction";
 import { EventClickArg } from "@fullcalendar/core";
 import { useState } from "react";
 import { FormData, CalendarEvent, CloseEventFormData } from "@/types";
-import { getFormattedDate, getFormattedTime, getFormattedSlot } from "@/lib/utils";
+import { getFormattedDate, getFormattedSlot } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { Redirect } from "wouter";
 
-const slots = ['09:00-13:00', '14:00-18:00'];
+const slots = ['09:00-13:00', '10:00-14:00', '16:00-20:00'];
 
 export default function Home() {
   const { user } = useAuth();

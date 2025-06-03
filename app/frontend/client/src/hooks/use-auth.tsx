@@ -8,11 +8,16 @@ import { getQueryFn, apiRequest, queryClient } from "../lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from 'wouter';
 
+interface UserReponse {
+  status: string;
+  data: User;
+}
+
 interface User {
   id: number;
   username: string;
   email: string;
-  role: string[];
+  roles: string[];
 }
 
 type AuthContextType = {
@@ -49,8 +54,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     queryFn: getQueryFn({ on401: "returnNull" }),
   });
 
-  // const user = {"id":4,"username":"admin","email":"admin@example.com","role":["ROLE_HR","ROLE_USER"]} as User;
-  // const user = null;
+  // const isLoading = false;
+  // const error = null;
+  // const user = {"status":"success","data":{"id":4,"username":"admin","email":"admin@example.com","role":["ROLE_ADMIN","ROLE_USER"]}} as unknown as UserReponse;
 
   const loginMutation = useMutation({
     mutationFn: async (credentials: LoginData) => {
@@ -69,7 +75,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         description: `Добро пожаловать, ${user.username}!`,
       });
       // После входа перенаправляем на страницу административной панели
-      navigate('/departments');
+      navigate('/home');
     },
     onError: (error: Error) => {
       toast({
@@ -97,7 +103,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         description: "Ваш аккаунт был успешно создан",
       });
       // После регистрации перенаправляем на страницу административной панели
-      navigate('/departments');
+      navigate('/home');
     },
     onError: (error: Error) => {
       toast({
@@ -133,7 +139,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return (
     <AuthContext.Provider
       value={{
-        user: user ?? null,
+        user: user.data ?? null,
         isLoading,
         error: error,
         loginMutation,
