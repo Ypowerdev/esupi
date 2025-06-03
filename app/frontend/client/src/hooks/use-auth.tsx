@@ -1,4 +1,4 @@
-import { createContext, ReactNode, useContext } from "react";
+import { createContext, ReactNode, useContext, useState } from "react";
 import {
   useQuery,
   useMutation,
@@ -16,6 +16,7 @@ interface UserReponse {
 interface User {
   id: number;
   username: string;
+  user?: string;
   email: string;
   roles: string[];
 }
@@ -24,9 +25,9 @@ type AuthContextType = {
   user: User | null;
   isLoading: boolean;
   error: Error | null;
-  loginMutation: UseMutationResult<User, Error, LoginData>;
+  loginMutation: UseMutationResult<UserReponse, Error, LoginData>;
   logoutMutation: UseMutationResult<void, Error, void>;
-  registerMutation: UseMutationResult<User, Error, RegisterData>;
+  registerMutation: UseMutationResult<UserReponse, Error, RegisterData>;
 };
 
 type LoginData = {
@@ -45,39 +46,42 @@ export const AuthContext = createContext<AuthContextType | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
   const [, navigate] = useLocation();
+  const [loading, setLoading] = useState(false);
   const {
     data: user,
     error,
     isLoading,
-  } = useQuery<User | undefined, Error>({
+  } = useQuery<UserReponse | undefined, Error>({
     queryKey: ['/api/user'],
     queryFn: getQueryFn({ on401: "returnNull" }),
-  });
-
-  // const isLoading = false;
-  // const error = null;
-  // const user = {"status":"success","data":{"id":4,"username":"admin","email":"admin@example.com","role":["ROLE_ADMIN","ROLE_USER"]}} as unknown as UserReponse;
+  }, queryClient);
 
   const loginMutation = useMutation({
     mutationFn: async (credentials: LoginData) => {
+      setLoading(true);
+      
       const res = await apiRequest("POST", "/api/login", credentials);
       if (!res.ok) {
         const errorData = await res.json();
         throw new Error(errorData.message || "Ошибка входа");
       }
       const data = await res.json();
-      return data.data;
+      return data;
     },
-    onSuccess: (user: User) => {
+    onSuccess: (user: UserReponse) => {
+      setLoading(false);
+
       queryClient.setQueryData(['/api/user'], user);
       toast({
         title: "Успешный вход",
-        description: `Добро пожаловать, ${user.username}!`,
+        description: `Добро пожаловать, ${user.data.user}!`,
       });
       // После входа перенаправляем на страницу административной панели
       navigate('/home');
     },
     onError: (error: Error) => {
+      setLoading(false);
+
       toast({
         title: "Ошибка входа",
         description: error.message,
@@ -96,7 +100,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const data = await res.json();
       return data.data;
     },
-    onSuccess: (user: User) => {
+    onSuccess: (user: UserReponse) => {
       queryClient.setQueryData(['/api/user'], user);
       toast({
         title: "Успешная регистрация",
@@ -116,9 +120,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logoutMutation = useMutation({
     mutationFn: async () => {
-      await apiRequest("POST", "/api/logout");
+      setLoading(true);
+
+      await apiRequest("GET", "/api/logout");
     },
     onSuccess: () => {
+      setLoading(false);
+
       queryClient.setQueryData(['/api/user'], null);
       toast({
         title: "Выход из системы",
@@ -128,6 +136,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       navigate('/');
     },
     onError: (error: Error) => {
+      setLoading(false);
+
       toast({
         title: "Ошибка при выходе",
         description: error.message,
@@ -139,8 +149,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return (
     <AuthContext.Provider
       value={{
-        user: user.data ?? null,
-        isLoading,
+        user: user ? user.data : null,
+        isLoading: isLoading || loading,
         error: error,
         loginMutation,
         logoutMutation,
