@@ -69,7 +69,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         description: `Добро пожаловать, ${user.username}!`,
       });
       // После входа перенаправляем на страницу административной панели
-      navigate('/departments');
+      navigate('/home');
     },
     onError: (error: Error) => {
       toast({
@@ -97,7 +97,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         description: "Ваш аккаунт был успешно создан",
       });
       // После регистрации перенаправляем на страницу административной панели
-      navigate('/departments');
+      navigate('/home');
     },
     onError: (error: Error) => {
       toast({
