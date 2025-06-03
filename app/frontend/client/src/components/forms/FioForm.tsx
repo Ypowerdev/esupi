@@ -1,21 +1,23 @@
 import { useForm } from "react-hook-form";
 import { CalendarEvent, FormData } from "@/types";
-import { getFormattedTime } from "@/lib/utils";
+import { getFormattedDate } from "@/lib/utils";
 import { Select, SelectTrigger, SelectContent, SelectValue, SelectItem } from "../ui/select";
-import { useRef } from "react";
+import DateInput from "../ui/date-input";
 
 interface FioFormProps {
+  isEdit?: boolean;
   event?: CalendarEvent;
   slots?: string[];
   onSubmit: (data: FormData) => void;
   onCancel: () => void;
 }
 
-export const FioForm = ({ event, slots, onSubmit, onCancel }: FioFormProps) => {
+export const FioForm = ({ event, slots, isEdit = false, onSubmit, onCancel }: FioFormProps) => {
   const {
     register,
     handleSubmit,
     setValue,
+    watch,
     formState: { errors },
   } = useForm<FormData>({
     defaultValues: {
@@ -28,50 +30,97 @@ export const FioForm = ({ event, slots, onSubmit, onCancel }: FioFormProps) => {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
-      <div className="mb-4">
-        <label htmlFor="lastName" className="block text-sm font-medium text-gray-700 mb-1">
-          Фамилия*
-        </label>
-        <input
-          id="lastName"
-          type="text"
-          className={`w-full px-3 py-2 border rounded-md ${errors.lastName ? "border-red-500" : "border-gray-300"}`}
-          placeholder="Введите фамилию"
-          {...register("lastName", { required: "Это поле обязательно" })}
-        />
-        {errors.lastName && (
-          <p className="mt-1 text-sm text-red-500">{errors.lastName.message}</p>
-        )}
-      </div>
+      {!isEdit && (
+        <>
+          <div className="mb-4">
+            <label htmlFor="lastName" className="block text-sm font-medium text-gray-700 mb-1">
+              Фамилия*
+            </label>
+            <input
+              id="lastName"
+              type="text"
+              className={`w-full px-3 py-2 border rounded-md ${errors.lastName ? "border-red-500" : "border-gray-300"}`}
+              placeholder="Введите фамилию"
+              {...register("lastName", { required: "Это поле обязательно" })}
+            />
+            {errors.lastName && (
+              <p className="mt-1 text-sm text-red-500">{errors.lastName.message}</p>
+            )}
+          </div>
 
-      <div className="mb-4">
-        <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 mb-1">
-          Имя*
-        </label>
-        <input
-          id="firstName"
-          type="text"
-          className={`w-full px-3 py-2 border rounded-md ${errors.firstName ? "border-red-500" : "border-gray-300"}`}
-          placeholder="Введите имя"
-          {...register("firstName", { required: "Это поле обязательно" })}
-        />
-        {errors.firstName && (
-          <p className="mt-1 text-sm text-red-500">{errors.firstName.message}</p>
-        )}
-      </div>
+          <div className="mb-4">
+            <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 mb-1">
+              Имя*
+            </label>
+            <input
+              id="firstName"
+              type="text"
+              className={`w-full px-3 py-2 border rounded-md ${errors.firstName ? "border-red-500" : "border-gray-300"}`}
+              placeholder="Введите имя"
+              {...register("firstName", { required: "Это поле обязательно" })}
+            />
+            {errors.firstName && (
+              <p className="mt-1 text-sm text-red-500">{errors.firstName.message}</p>
+            )}
+          </div>
 
-      <div className="mb-4">
-        <label htmlFor="middleName" className="block text-sm font-medium text-gray-700 mb-1">
-          Отчество
-        </label>
-        <input
-          id="middleName"
-          type="text"
-          className="w-full px-3 py-2 border border-gray-300 rounded-md"
-          placeholder="Введите отчество"
-          {...register("middleName")}
-        />
-      </div>
+          <div className="mb-4">
+            <label htmlFor="middleName" className="block text-sm font-medium text-gray-700 mb-1">
+              Отчество
+            </label>
+            <input
+              id="middleName"
+              type="text"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md"
+              placeholder="Введите отчество"
+              {...register("middleName")}
+            />
+          </div>
+
+          <div className="mb-4">
+            <label htmlFor="date" className="block text-sm font-medium text-gray-700 mb-1">
+              Дата рождения*
+            </label>
+            <DateInput
+              {...register("date", { required: "Это поле обязательно" })} 
+              value={watch("date")}
+              onDateChange={(date) => setValue("date", getFormattedDate(date))}
+            />
+          </div>
+
+          <div className="mb-4">
+            <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+              Email*
+            </label>
+            <input
+              id="email"
+              type="text"
+              className={`w-full px-3 py-2 border rounded-md ${errors.email ? "border-red-500" : "border-gray-300"}`}
+              placeholder="Введите имя"
+              {...register("email", { required: "Это поле обязательно" })}
+            />
+            {errors.email && (
+              <p className="mt-1 text-sm text-red-500">{errors.email.message}</p>
+            )}
+          </div>
+
+          <div className="mb-4">
+            <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1">
+              Номер телефона*
+            </label>
+            <input
+              id="phone"
+              type="text"
+              className={`w-full px-3 py-2 border rounded-md ${errors.phone ? "border-red-500" : "border-gray-300"}`}
+              placeholder="Введите имя"
+              {...register("phone", { required: "Это поле обязательно" })}
+            />
+            {errors.phone && (
+              <p className="mt-1 text-sm text-red-500">{errors.phone.message}</p>
+            )}
+          </div>
+        </>
+      )}
 
       <div className="mb-6">
         <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -79,6 +128,7 @@ export const FioForm = ({ event, slots, onSubmit, onCancel }: FioFormProps) => {
         </label>
         <Select
           {...register("slotDuration", { required: "Это поле обязательно" })}
+          value={watch('slotDuration')}
           onValueChange={(value) => setValue('slotDuration', value)}
         >
           <SelectTrigger className="w-full px-3 py-2 border border-gray-300 rounded-md">
@@ -107,9 +157,9 @@ export const FioForm = ({ event, slots, onSubmit, onCancel }: FioFormProps) => {
         </button>
         <button
           type="submit"
-          className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700"
+          className="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-md hover:bg-red-700"
         >
-          Записаться
+          Записать
         </button>
       </div>
     </form>
