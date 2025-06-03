@@ -16,7 +16,7 @@ server {
 
         # Сначала ищем файлы в /var/www/frontend/dist, затем в корневой директории
         # Если файл не найден, возвращаем 404
-        try_files /frontend/dist/public/$uri /$uri =404;
+        try_files /frontend/dist/public/$uri /backend/public/$uri /$uri =404;
     }
 
     location / {
