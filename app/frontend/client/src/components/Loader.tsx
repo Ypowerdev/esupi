@@ -97,7 +97,7 @@ const Loader: React.FC<InfinityLoaderProps> = ({
 }) => {
   return (
     isLoading && (
-    <div className="h-full w-full flex items-center justify-center bg-white/50 fixed top-0 bottom-0 left-0 right-0">
+    <div className="h-full w-full flex items-center justify-center bg-white fixed top-0 bottom-0 left-0 right-0">
         <InfinityLoaderContainer size={size}>
         <StyledSVG viewBox="0 0 100 50">
             <InfinityPath
