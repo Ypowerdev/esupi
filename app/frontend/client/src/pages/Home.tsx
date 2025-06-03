@@ -10,7 +10,7 @@ import { getFormattedDate, getFormattedSlot } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { Redirect } from "wouter";
 
-const slots = ['09:00-13:00', '10:00-14:00', '16:00-20:00'];
+const slots = ['09:00-13:00', '10:00-14:00'];
 
 export default function Home() {
   const { user } = useAuth();
@@ -46,7 +46,7 @@ export default function Home() {
       id: currentEvent.id,
       title: `${data.lastName} ${data.firstName}`,
       start: new Date(`${currentClickDay}:${data.slotDuration.split('-')[0]}`),
-      slotDuration: data.slotDuration 
+      slotDuration: data.slotDuration
     };
 
     setEvents(prev => prev.map(event => event.id !== currentEvent.id ? event : editedEvent));
@@ -109,7 +109,7 @@ export default function Home() {
       <Modal 
         isOpen={addEventModal} 
         onClose={() => setAddEventModal(false)}
-        title="Введите ФИО кандидата"
+        title="Введите данные кандидата"
       >
         <FioForm
           slots={slots} 
@@ -124,6 +124,7 @@ export default function Home() {
         title="Редактирование записи"
       >
         <FioForm 
+          isEdit={true}
           event={currentEvent}
           slots={slots}
           onSubmit={handleEditEvent}

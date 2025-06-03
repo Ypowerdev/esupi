@@ -25,9 +25,9 @@ type AuthContextType = {
   user: User | null;
   isLoading: boolean;
   error: Error | null;
-  loginMutation: UseMutationResult<User, Error, LoginData>;
+  loginMutation: UseMutationResult<UserReponse, Error, LoginData>;
   logoutMutation: UseMutationResult<void, Error, void>;
-  registerMutation: UseMutationResult<User, Error, RegisterData>;
+  registerMutation: UseMutationResult<UserReponse, Error, RegisterData>;
 };
 
 type LoginData = {
@@ -93,7 +93,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const data = await res.json();
       return data.data;
     },
-    onSuccess: (user: User) => {
+    onSuccess: (user: UserReponse) => {
       queryClient.setQueryData(['/api/user'], user);
       toast({
         title: "Успешная регистрация",
@@ -113,7 +113,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logoutMutation = useMutation({
     mutationFn: async () => {
-      await apiRequest("POST", "/api/logout");
+      await apiRequest("GET", "/api/logout");
     },
     onSuccess: () => {
       queryClient.setQueryData(['/api/user'], null);

@@ -14,17 +14,6 @@ const loginSchema = z.object({
   password: z.string().min(1, { message: 'Пароль обязателен' }),
 });
 
-// Закомментировал схему регистрации, но оставил её для возможного использования в будущем
-const registerSchema = z.object({
-  username: z.string().min(3, { message: 'Имя пользователя должно содержать минимум 3 символа' }),
-  email: z.string().email({ message: 'Введите корректный email' }),
-  password: z.string().min(6, { message: 'Пароль должен содержать минимум 6 символов' }),
-  confirmPassword: z.string().min(1, { message: 'Подтверждение пароля обязательно' }),
-}).refine((data) => data.password === data.confirmPassword, {
-  message: "Пароли не совпадают",
-  path: ["confirmPassword"],
-});
-
 type LoginFormValues = z.infer<typeof loginSchema>;
 
 export default function AuthPage() {

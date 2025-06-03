@@ -43,7 +43,7 @@ interface SidebarProps {
 export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
   const [location, setLocation] = useLocation();
   const { logoutMutation, user } = useAuth();
-  const userRole = user ? user.roles.filter(role => role !== "ROLE_USER")[0] : "";  
+  const userRole = user ? user.roles.filter(role => role !== "ROLE_USER")[0] : "";
 
   let navItems: NavItemProps[] = [];
 
@@ -70,6 +70,38 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
             <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <circle cx="12" cy="7" r="3" stroke="currentColor" strokeWidth="2"/>
               <path d="M5 21V19C5 16.7909 6.79086 15 9 15H15C17.2091 15 19 16.7909 19 19V21" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+            </svg>
+          ),
+        },
+      ];
+      break;
+    case 'ROLE_CURATOR':
+      navItems = [
+        {
+          path: "/home",
+          label: "Куратор СайдБар",
+          icon: (
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 12C14.7614 12 17 9.76142 17 7C17 4.23858 14.7614 2 12 2C9.23858 2 7 4.23858 7 7C7 9.76142 9.23858 12 12 12Z" fill="currentColor"/>
+              <path d="M12 14C7.58172 14 4 17.5817 4 22H20C20 17.5817 16.4183 14 12 14Z" fill="currentColor"/>
+              <path d="M17 8L19 6M19 6L21 4M19 6L17 4M19 6L21 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+            </svg>
+          ),
+        },
+      ];
+      break;
+    case 'ROLE_POLYGRAPHOLOGIST':
+      navItems = [
+        {
+          path: "/home",
+          label: "Полиграфолог СайдБар",
+          icon: (
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 12C14.7614 12 17 9.76142 17 7C17 4.23858 14.7614 2 12 2C9.23858 2 7 4.23858 7 7C7 9.76142 9.23858 12 12 12Z" fill="#8B5CF6"/>
+              <path d="M12 14C7.58172 14 4 17.5817 4 22H20C20 17.5817 16.4183 14 12 14Z" fill="#8B5CF6"/>
+              <path d="M18 8C18 8 19 10 21 10M18 12C18 12 19 10 21 10" stroke="#EC4899" strokeWidth="2" strokeLinecap="round"/>
+              <path d="M6 16V19M9 15V20M12 17V19M15 16V21" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round"/>
+              <path d="M17 5L19 7L22 4" stroke="#10B981" strokeWidth="2" strokeLinecap="round"/>
             </svg>
           ),
         },

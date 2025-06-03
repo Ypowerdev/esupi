@@ -71,3 +71,7 @@
 .fc-event-title {
   text-overflow: ellipsis;
 }
+
+.rdp-root {
+  padding: 7px;
+}
