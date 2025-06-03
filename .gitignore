@@ -7,3 +7,4 @@ node_modules
 /docker/postgres/data/
 
 /app/frontend/dist/
+/app/frontend/.vite/
