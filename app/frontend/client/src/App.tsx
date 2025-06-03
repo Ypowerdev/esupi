@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useAuth } from '@/hooks/use-auth';
 import { Route, Switch } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -10,12 +9,9 @@ import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
 import Home from "./pages/Home";
 import AuthPage from "./pages/AuthPage";
-import { useLocation } from "wouter";
-import { AuthProvider } from "@/hooks/use-auth";
+import { AuthProvider, useAuth } from "@/hooks/use-auth";
 
 function Router() {
-    const [location] = useLocation();
-
     return (
         <Switch>
             <Route path="/" component={AuthPage} />
@@ -27,17 +23,11 @@ function Router() {
 
 function AppLayout({ children }: { children: React.ReactNode }) {
     const [sidebarOpen, setSidebarOpen] = useState(true);
-    const [location] = useLocation();
+    const { user } = useAuth();
 
     const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
 
-    const hideSidebar =
-        location === "/" ||
-        location === "/auth" ||
-        location === "/projects" ||
-        location === "/vacancies" ||
-        location.startsWith("/projects/") ||
-        location.startsWith("/vacancies/");
+    const hideSidebar = user === null;
 
     const hideHeader = true // Добавляем условие для скрытия header
 

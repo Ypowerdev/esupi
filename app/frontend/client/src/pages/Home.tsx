@@ -6,9 +6,18 @@ import { DateClickArg } from "@fullcalendar/interaction";
 import { EventClickArg } from "@fullcalendar/core";
 import { useState } from "react";
 import { FormData, CalendarEvent, CloseEventFormData } from "@/types";
-import { getFormattedDate, getFormattedTime } from "@/lib/utils";
+import { getFormattedDate, getFormattedTime, getFormattedSlot } from "@/lib/utils";
+import { useAuth } from "@/hooks/use-auth";
+import { Redirect } from "wouter";
+
+const slots = ['09:00-13:00', '14:00-18:00'];
 
 export default function Home() {
+  const { user } = useAuth();
+  if (!user) {
+      return <Redirect to="/" />
+  }
+
   const [events, setEvents] = useState([] as CalendarEvent[]);
 
   const [addEventModal, setAddEventModal] = useState(false);
@@ -23,7 +32,8 @@ export default function Home() {
     setEvents(prev => [...prev, {
       id: String(events.length),
       title: `${data.lastName} ${data.firstName}`,
-      start: new Date(`${currentClickDay}:${data.appointmentTime}`)
+      start: new Date(`${currentClickDay}:${data.slotDuration.split('-')[0]}`),
+      slotDuration: data.slotDuration
     }]);
 
     setAddEventModal(false);
@@ -35,7 +45,8 @@ export default function Home() {
     const editedEvent = {
       id: currentEvent.id,
       title: `${data.lastName} ${data.firstName}`,
-      start: new Date(`${currentClickDay}:${data.appointmentTime}`)
+      start: new Date(`${currentClickDay}:${data.slotDuration.split('-')[0]}`),
+      slotDuration: data.slotDuration 
     };
 
     setEvents(prev => prev.map(event => event.id !== currentEvent.id ? event : editedEvent));
@@ -57,7 +68,8 @@ export default function Home() {
     setCurrentEvent({
       id: info.event.id,
       title: info.event.title,
-      start: info.event.start ?? new Date()
+      start: info.event.start ?? new Date(),
+      slotDuration: getFormattedSlot(info.event.start)
     });
 
     setViewEventModal(true);
@@ -78,7 +90,8 @@ export default function Home() {
           setCurrentEvent({
             id: eventDropInfo.event.id,
             title: eventDropInfo.event.title,
-            start: new Date(eventDropInfo.event.start ?? "")
+            start: new Date(eventDropInfo.event.start ?? ""),
+            slotDuration: getFormattedSlot(eventDropInfo.event.start)
           });
 
           setCurrentClickDay(getFormattedDate(eventDropInfo.event.start));
@@ -98,7 +111,8 @@ export default function Home() {
         onClose={() => setAddEventModal(false)}
         title="Введите ФИО кандидата"
       >
-        <FioForm 
+        <FioForm
+          slots={slots} 
           onSubmit={handleAddEvent} 
           onCancel={() => setAddEventModal(false)} 
         />
@@ -111,6 +125,7 @@ export default function Home() {
       >
         <FioForm 
           event={currentEvent}
+          slots={slots}
           onSubmit={handleEditEvent}
           onCancel={() => setEditEventModal(false)} 
         />
@@ -151,7 +166,7 @@ export default function Home() {
               <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              <span>{getFormattedTime(currentEvent.start)}</span>
+              <span>{currentEvent.slotDuration}</span>
             </div>
           </div>
 

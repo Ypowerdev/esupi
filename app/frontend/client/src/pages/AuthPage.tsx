@@ -43,7 +43,7 @@ export default function AuthPage() {
   };
 
   // Перенаправляем на главную страницу, если пользователь уже вошел
-  if (!user) {
+  if (user) {
     return <Redirect to="/home" />;
   }
 

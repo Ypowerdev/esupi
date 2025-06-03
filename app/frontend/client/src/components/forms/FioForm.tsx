@@ -1,24 +1,28 @@
 import { useForm } from "react-hook-form";
 import { CalendarEvent, FormData } from "@/types";
 import { getFormattedTime } from "@/lib/utils";
+import { Select, SelectTrigger, SelectContent, SelectValue, SelectItem } from "../ui/select";
+import { useRef } from "react";
 
 interface FioFormProps {
   event?: CalendarEvent;
+  slots?: string[];
   onSubmit: (data: FormData) => void;
   onCancel: () => void;
 }
 
-export const FioForm = ({ event, onSubmit, onCancel }: FioFormProps) => {
+export const FioForm = ({ event, slots, onSubmit, onCancel }: FioFormProps) => {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<FormData>({
     defaultValues: {
       lastName: event?.title.split(' ')[0] ?? '',
       firstName: event?.title.split(' ')[1] ?? '',
       middleName: event?.title.split(' ')[2] ?? '',
-      appointmentTime: event?.start ? getFormattedTime(event.start) : ''
+      slotDuration: event?.slotDuration ?? '',
     }
   });
 
@@ -70,23 +74,26 @@ export const FioForm = ({ event, onSubmit, onCancel }: FioFormProps) => {
       </div>
 
       <div className="mb-6">
-        <label htmlFor="appointmentTime" className="block text-sm font-medium text-gray-700 mb-1">
+        <label className="block text-sm font-medium text-gray-700 mb-1">
           Время записи*
         </label>
-        <input
-          id="appointmentTime"
-          type="time"
-          className={`w-full px-3 py-2 border rounded-md ${errors.appointmentTime ? "border-red-500" : "border-gray-300"}`}
-          {...register("appointmentTime", { 
-            required: "Укажите время записи",
-            validate: (value: string) => {
-              const timeRegex = /^([01]?[0-9]|2[0-3]):[0-5][0-9]$/;
-              return timeRegex.test(value) || "Введите корректное время (например, 14:30)";
-            }
-          })}
-        />
-        {errors.appointmentTime && (
-          <p className="mt-1 text-sm text-red-500">{errors.appointmentTime.message}</p>
+        <Select
+          {...register("slotDuration", { required: "Это поле обязательно" })}
+          onValueChange={(value) => setValue('slotDuration', value)}
+        >
+          <SelectTrigger className="w-full px-3 py-2 border border-gray-300 rounded-md">
+            <SelectValue placeholder="Выберите слот" />
+          </SelectTrigger>
+          <SelectContent>
+            {Array.isArray(slots) && slots.map((slot) => (
+              <SelectItem key={slot} value={slot}>
+                {slot}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {errors.slotDuration && (
+          <p className="mt-1 text-sm text-red-500">{errors.slotDuration.message}</p>
         )}
       </div>
 
