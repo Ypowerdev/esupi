@@ -8,8 +8,11 @@ export interface CalendarEvent {
 export interface FormData {
   lastName: string;
   firstName: string;
+  email: string;
+  phone: string;
   middleName?: string;
   slotDuration: string;
+  date: string;
 }
 
 export interface CloseEventFormData {
