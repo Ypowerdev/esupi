@@ -1,4 +1,4 @@
-import { createContext, ReactNode, useContext } from "react";
+import { createContext, ReactNode, useContext, useState } from "react";
 import {
   useQuery,
   useMutation,
@@ -46,6 +46,7 @@ export const AuthContext = createContext<AuthContextType | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
   const [, navigate] = useLocation();
+  const [loading, setLoading] = useState(false);
   const {
     data: user,
     error,
@@ -57,6 +58,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const loginMutation = useMutation({
     mutationFn: async (credentials: LoginData) => {
+      setLoading(true);
+      
       const res = await apiRequest("POST", "/api/login", credentials);
       if (!res.ok) {
         const errorData = await res.json();
@@ -66,6 +69,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return data;
     },
     onSuccess: (user: UserReponse) => {
+      setLoading(false);
+
       queryClient.setQueryData(['/api/user'], user);
       toast({
         title: "Успешный вход",
@@ -75,6 +80,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       navigate('/home');
     },
     onError: (error: Error) => {
+      setLoading(false);
+
       toast({
         title: "Ошибка входа",
         description: error.message,
@@ -113,9 +120,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logoutMutation = useMutation({
     mutationFn: async () => {
+      setLoading(true);
+
       await apiRequest("GET", "/api/logout");
     },
     onSuccess: () => {
+      setLoading(false);
+
       queryClient.setQueryData(['/api/user'], null);
       toast({
         title: "Выход из системы",
@@ -125,6 +136,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       navigate('/');
     },
     onError: (error: Error) => {
+      setLoading(false);
+
       toast({
         title: "Ошибка при выходе",
         description: error.message,
@@ -137,7 +150,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     <AuthContext.Provider
       value={{
         user: user ? user.data : null,
-        isLoading,
+        isLoading: isLoading || loading,
         error: error,
         loginMutation,
         logoutMutation,

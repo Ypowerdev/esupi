@@ -81,10 +81,11 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
           path: "/home",
           label: "Куратор СайдБар",
           icon: (
-            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M12 12C14.7614 12 17 9.76142 17 7C17 4.23858 14.7614 2 12 2C9.23858 2 7 4.23858 7 7C7 9.76142 9.23858 12 12 12Z" fill="currentColor"/>
-              <path d="M12 14C7.58172 14 4 17.5817 4 22H20C20 17.5817 16.4183 14 12 14Z" fill="currentColor"/>
-              <path d="M17 8L19 6M19 6L21 4M19 6L17 4M19 6L21 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+            <svg fill="currentColor" version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+              <g stroke-linecap="round" strokeLinejoin="round"></g>
+              <g>
+                <path d="M321.475,256c42.729-23.506,71.581-69.257,70.846-121.557C391.307,62.305,333.481,2.899,261.39,0.105 c-77.62-3.009-141.725,59.292-141.725,136.291c0,51.485,28.662,96.392,70.86,119.604c-42.854,23.576-70.86,68.85-70.86,119.604 v118.535c0,9.864,7.997,17.86,17.86,17.86h236.949c9.864,0,17.86-7.997,17.86-17.86V375.604 C392.335,325.107,364.557,279.699,321.475,256z M155.92,136.395c0-55.512,45.162-100.675,100.675-100.675 c55.512,0,100.675,45.163,100.675,100.675c0,55.511-45.163,100.675-100.675,100.675C201.082,237.07,155.92,191.907,155.92,136.395 z M238.734,476.279h-83.349V375.604c0-23.288,8.021-44.736,21.433-61.81l61.916,64.907V476.279z M203.808,289.925 c10.519-6.504,22.32-11.109,34.926-13.376v17.893c0,9.864,7.997,17.86,17.86,17.86c9.864,0,17.86-7.997,17.86-17.86v-17.893 c12.607,2.268,24.408,6.873,34.927,13.377l-52.786,55.694L203.808,289.925z M357.804,476.279h-83.349v-97.575l61.916-64.909 c13.411,17.075,21.433,38.523,21.433,61.809V476.279z"></path>
+              </g>
             </svg>
           ),
         },
@@ -96,12 +97,9 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
           path: "/home",
           label: "Полиграфолог СайдБар",
           icon: (
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M12 12C14.7614 12 17 9.76142 17 7C17 4.23858 14.7614 2 12 2C9.23858 2 7 4.23858 7 7C7 9.76142 9.23858 12 12 12Z" fill="#8B5CF6"/>
-              <path d="M12 14C7.58172 14 4 17.5817 4 22H20C20 17.5817 16.4183 14 12 14Z" fill="#8B5CF6"/>
-              <path d="M18 8C18 8 19 10 21 10M18 12C18 12 19 10 21 10" stroke="#EC4899" strokeWidth="2" strokeLinecap="round"/>
-              <path d="M6 16V19M9 15V20M12 17V19M15 16V21" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round"/>
-              <path d="M17 5L19 7L22 4" stroke="#10B981" strokeWidth="2" strokeLinecap="round"/>
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2"/>
+              <path d="M16 16L21 21" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
             </svg>
           ),
         },

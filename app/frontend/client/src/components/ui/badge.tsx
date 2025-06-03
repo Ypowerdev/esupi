@@ -17,7 +17,7 @@ const badgeVariants = cva(
         outline: "text-foreground",
         success: "border-transparent bg-success bg-opacity-10 text-success",
         get: "bg-green-100 text-green-800",
-        post: "bg-blue-100 text-blue-800",
+        post: "bg-red-100 text-blue-800",
         put: "bg-yellow-100 text-yellow-800",
         delete: "bg-red-100 text-red-800",
         patch: "bg-purple-100 text-purple-800",
