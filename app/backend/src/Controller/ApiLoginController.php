@@ -9,6 +9,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class ApiLoginController extends AbstractController
 {
@@ -29,6 +30,15 @@ final class ApiLoginController extends AbstractController
                 // 'token' => $token,
             ],
         ]);
+    }
+
+    #[Route('/api/logout', name: 'api_logout', methods: ['POST'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
+    public function logout(Security $security)
+    {
+        $response = $security->logout(false);
+
+        return $response ?? new JsonResponse(['message' => 'Logged out']);
     }
 
 }
