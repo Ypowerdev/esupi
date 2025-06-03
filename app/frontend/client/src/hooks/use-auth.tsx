@@ -16,6 +16,7 @@ interface UserReponse {
 interface User {
   id: number;
   username: string;
+  user?: string;
   email: string;
   roles: string[];
 }
@@ -49,14 +50,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     data: user,
     error,
     isLoading,
-  } = useQuery<User | undefined, Error>({
+  } = useQuery<UserReponse | undefined, Error>({
     queryKey: ['/api/user'],
     queryFn: getQueryFn({ on401: "returnNull" }),
-  });
-
-  // const isLoading = false;
-  // const error = null;
-  // const user = {"status":"success","data":{"id":4,"username":"admin","email":"admin@example.com","role":["ROLE_ADMIN","ROLE_USER"]}} as unknown as UserReponse;
+  }, queryClient);
 
   const loginMutation = useMutation({
     mutationFn: async (credentials: LoginData) => {
@@ -66,13 +63,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         throw new Error(errorData.message || "Ошибка входа");
       }
       const data = await res.json();
-      return data.data;
+      return data;
     },
-    onSuccess: (user: User) => {
+    onSuccess: (user: UserReponse) => {
       queryClient.setQueryData(['/api/user'], user);
       toast({
         title: "Успешный вход",
-        description: `Добро пожаловать, ${user.username}!`,
+        description: `Добро пожаловать, ${user.data.user}!`,
       });
       // После входа перенаправляем на страницу административной панели
       navigate('/home');
@@ -139,7 +136,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return (
     <AuthContext.Provider
       value={{
-        user: user.data ?? null,
+        user: user ? user.data : null,
         isLoading,
         error: error,
         loginMutation,
