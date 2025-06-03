@@ -43,7 +43,7 @@ interface SidebarProps {
 export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
   const [location, setLocation] = useLocation();
   const { logoutMutation, user } = useAuth();
-  const userRole = user ? user.role.filter(role => role !== "ROLE_USER")[0] : "";  
+  const userRole = user ? user.roles.filter(role => role !== "ROLE_USER")[0] : "";  
 
   let navItems: NavItemProps[] = [];
 
