@@ -2,6 +2,8 @@
 
 namespace App\DataFixtures;
 
+use App\Entity\Department;
+use App\Entity\SubDept;
 use App\Entity\User;
 use App\Entity\Role;
 use Doctrine\Bundle\FixturesBundle\Fixture;
@@ -10,12 +12,22 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 class UserFixture extends Fixture
 {
+
     private UserPasswordHasherInterface $passwordHasher;
 
     public function __construct(UserPasswordHasherInterface $passwordHasher)
     {
         $this->passwordHasher = $passwordHasher;
     }
+
+    public function getDependencies(): array
+    {
+        return [
+            DepartmentFixture::class,
+            SubDeptFixture::class,
+        ];
+    }
+
     public function load(ObjectManager $manager): void
     {
         // Создаём роли
@@ -47,6 +59,8 @@ class UserFixture extends Fixture
         $user->setPassword($hashedPassword);
         $user->setCreatedAt(new \DateTimeImmutable());
         $user->addRole($adminRole);
+        $user->setDepartment($this->getReference('dep_hr', Department::class));
+        $user->setSubDept($this->getReference('sub_hr_1', SubDept::class));
         $manager->persist($user);
 
         $user = new User();
@@ -57,6 +71,8 @@ class UserFixture extends Fixture
         $user->setPassword($hashedPassword);
         $user->setCreatedAt(new \DateTimeImmutable());
         $user->addRole($hrRole);
+        $user->setDepartment($this->getReference('law', Department::class));
+        $user->setSubDept($this->getReference('law_1', SubDept::class));
         $manager->persist($user);
 
         $user = new User();
@@ -67,6 +83,8 @@ class UserFixture extends Fixture
         $user->setPassword($hashedPassword);
         $user->setCreatedAt(new \DateTimeImmutable());
         $user->addRole($polygraphologistRole);
+        $user->setDepartment($this->getReference('digital', Department::class));
+        $user->setSubDept($this->getReference('digital_1', SubDept::class));
         $manager->persist($user);
 
         $user = new User();
@@ -77,8 +95,11 @@ class UserFixture extends Fixture
         $user->setPassword($hashedPassword);
         $user->setCreatedAt(new \DateTimeImmutable());
         $user->addRole($curatorRole);
+        $user->setDepartment($this->getReference('digital', Department::class));
+        $user->setSubDept($this->getReference('digital_1', SubDept::class));
         $manager->persist($user);
 
         $manager->flush();
     }
+
 }

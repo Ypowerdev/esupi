@@ -19,20 +19,20 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: Types::INTEGER)]
     private ?int $id = null;
 
-    #[ORM\Column(type: Types::TEXT, unique: true)]
+    #[ORM\Column(type: Types::TEXT, unique: true, nullable: false)]
     private string $username;
 
-    #[ORM\Column(type: Types::TEXT, unique: true)]
+    #[ORM\Column(type: Types::TEXT, unique: true, nullable: false)]
     private string $email;
 
-    #[ORM\Column(type: Types::TEXT)]
-    private string $full_name;
+    #[ORM\Column(type: Types::TEXT, nullable: false)]
+    private string $fullName;
 
-    #[ORM\Column(type: Types::TEXT)]
-    private string $password_hash;
+    #[ORM\Column(type: Types::TEXT, nullable: false)]
+    private string $passwordHash;
 
     #[ORM\Column(type: Types::DATETIME_MUTABLE, options: ['default' => 'CURRENT_TIMESTAMP'])]
-    private \DateTimeInterface $created_at;
+    private \DateTimeInterface $createdAt;
 
     #[ORM\ManyToMany(targetEntity: Role::class)]
     #[ORM\JoinTable(name: "user_roles",
@@ -40,6 +40,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         inverseJoinColumns: [new ORM\JoinColumn(name: "role_id", referencedColumnName: "id")]
     )]
     private Collection $roles;
+
+    #[ORM\ManyToOne(targetEntity: Department::class)]
+    #[ORM\JoinColumn(name: 'department_id', referencedColumnName: 'id')]
+    private ?Department $department = null;
+
+    #[ORM\ManyToOne(targetEntity: SubDept::class)]
+    #[ORM\JoinColumn(name: 'sub_depts_id', referencedColumnName: 'id')]
+    private ?SubDept $subDept = null;
 
     public function __construct()
     {
@@ -75,34 +83,34 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function getFullName(): string
     {
-        return $this->full_name;
+        return $this->fullName;
     }
 
     public function setFullName(string $fullName): static
     {
-        $this->full_name = $fullName;
+        $this->fullName = $fullName;
         return $this;
     }
 
     public function getPassword(): string
     {
-        return $this->password_hash;
+        return $this->passwordHash;
     }
 
     public function setPassword(string $password): static
     {
-        $this->password_hash = $password;
+        $this->passwordHash = $password;
         return $this;
     }
 
     public function getCreatedAt(): \DateTimeInterface
     {
-        return $this->created_at;
+        return $this->createdAt;
     }
 
     public function setCreatedAt(\DateTimeInterface $createdAt): static
     {
-        $this->created_at = $createdAt;
+        $this->createdAt = $createdAt;
         return $this;
     }
 
@@ -139,6 +147,28 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getUserIdentifier(): string
     {
         return $this->username;
+    }
+
+    public function getDepartment(): ?Department
+    {
+        return $this->department;
+    }
+
+    public function setDepartment(?Department $department): static
+    {
+        $this->department = $department;
+        return $this;
+    }
+
+    public function getSubDept(): ?SubDept
+    {
+        return $this->subDept;
+    }
+
+    public function setSubDept(?SubDept $subDept): static
+    {
+        $this->subDept = $subDept;
+        return $this;
     }
 
     public function eraseCredentials(): void
