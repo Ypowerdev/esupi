@@ -16,12 +16,17 @@ server {
 
         # Сначала ищем файлы в /var/www/frontend/dist, затем в корневой директории
         # Если файл не найден, возвращаем 404
-        try_files /frontend/dist/public/$uri /$uri =404;
+        try_files /frontend/dist/public/$uri /backend/public/$uri /$uri =404;
     }
 
-    location / {
-        add_header 'Access-Control-Allow-Credentials' 'true';
+    # Маршрутизация API-запросов
+    location /api {
         try_files $uri /backend/public/index.php$is_args$args;
+    }
+
+    # Маршрутизация всех остальных запросов на index.html
+    location / {
+        try_files $uri /frontend/dist/public/index.html;
     }
 
     location ~ \.php$ {
