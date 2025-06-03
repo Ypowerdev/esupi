@@ -40,16 +40,16 @@ export const AuthContext = createContext<AuthContextType | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
   const [, navigate] = useLocation();
-  // const {
-  //   data: user,
-  //   error,
-  //   isLoading,
-  // } = useQuery<User | undefined, Error>({
-  //   queryKey: ['/api/user'],
-  //   queryFn: getQueryFn({ on401: "returnNull" }),
-  // });
+  const {
+    data: user,
+    error,
+    isLoading,
+  } = useQuery<User | undefined, Error>({
+    queryKey: ['/api/user'],
+    queryFn: getQueryFn({ on401: "returnNull" }),
+  });
 
-  const user = {"id":4,"username":"admin","email":"admin@example.com","role":["ROLE_HR","ROLE_USER"]} as User;
+  // const user = {"id":4,"username":"admin","email":"admin@example.com","role":["ROLE_HR","ROLE_USER"]} as User;
   // const user = null;
 
   const loginMutation = useMutation({
@@ -134,8 +134,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     <AuthContext.Provider
       value={{
         user: user ?? null,
-        isLoading: false,
-        error: null,
+        isLoading,
+        error: error,
         loginMutation,
         logoutMutation,
         registerMutation,

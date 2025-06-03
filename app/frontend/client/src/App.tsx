@@ -9,6 +9,7 @@ import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
 import Home from "./pages/Home";
 import AuthPage from "./pages/AuthPage";
+import Loader from "./components/Loader";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
 
 function Router() {
@@ -23,7 +24,7 @@ function Router() {
 
 function AppLayout({ children }: { children: React.ReactNode }) {
     const [sidebarOpen, setSidebarOpen] = useState(true);
-    const { user } = useAuth();
+    const { user, isLoading } = useAuth();
 
     const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
 
@@ -32,17 +33,20 @@ function AppLayout({ children }: { children: React.ReactNode }) {
     const hideHeader = true // Добавляем условие для скрытия header
 
     return (
-        <div className="h-screen flex flex-col">
-            {!hideHeader && <Header toggleSidebar={toggleSidebar} />}
-            <div className="flex flex-1 min-h-0 overflow-hidden">
-                {!hideSidebar && (
-                    <Sidebar isOpen={sidebarOpen} onToggle={toggleSidebar} />
-                )}
-                <main className="flex-1 overflow-y-auto flex flex-col items-center justify-center p-3">
-                    {children}
-                </main>
+        <>
+            <div className="h-screen flex flex-col">
+                {!hideHeader && <Header toggleSidebar={toggleSidebar} />}
+                <div className="flex flex-1 min-h-0 overflow-hidden">
+                    {!hideSidebar && (
+                        <Sidebar isOpen={sidebarOpen} onToggle={toggleSidebar} />
+                    )}
+                    <main className="flex-1 overflow-y-auto flex flex-col items-center justify-center p-3">
+                        {children}
+                    </main>
+                </div>
             </div>
-        </div>
+            <Loader isLoading={isLoading} />
+        </>
     );
 }
 
