@@ -9,15 +9,14 @@ import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
 import Home from "./pages/Home";
 import AuthPage from "./pages/AuthPage";
-import { useLocation } from "wouter";
-import { AuthProvider } from "@/hooks/use-auth";
+import Loader from "./components/Loader";
+import { AuthProvider, useAuth } from "@/hooks/use-auth";
 
 function Router() {
-    const [location] = useLocation();
-
     return (
         <Switch>
             <Route path="/" component={AuthPage} />
+            <Route path="/home" component={Home} />
             <Route component={NotFound} />
         </Switch>
     );
@@ -25,32 +24,29 @@ function Router() {
 
 function AppLayout({ children }: { children: React.ReactNode }) {
     const [sidebarOpen, setSidebarOpen] = useState(true);
-    const [location] = useLocation();
+    const { user, isLoading } = useAuth();
 
     const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
 
-    const hideSidebar =
-        location === "/" ||
-        location === "/auth" ||
-        location === "/projects" ||
-        location === "/vacancies" ||
-        location.startsWith("/projects/") ||
-        location.startsWith("/vacancies/");
+    const hideSidebar = user === null;
 
     const hideHeader = true // Добавляем условие для скрытия header
 
     return (
-        <div className="h-screen flex flex-col">
-            {!hideHeader && <Header toggleSidebar={toggleSidebar} />}
-            <div className="flex flex-1 min-h-0 overflow-hidden">
-                {!hideSidebar && (
-                    <Sidebar isOpen={sidebarOpen} onToggle={toggleSidebar} />
-                )}
-                <main className="flex-1 overflow-y-auto bg-neutral-100 flex flex-col items-center justify-center">
-                    {children}
-                </main>
+        <>
+            <div className="h-screen flex flex-col">
+                {!hideHeader && <Header toggleSidebar={toggleSidebar} />}
+                <div className="flex flex-1 min-h-0 overflow-hidden">
+                    {!hideSidebar && (
+                        <Sidebar isOpen={sidebarOpen} onToggle={toggleSidebar} />
+                    )}
+                    <main className="flex-1 overflow-y-auto flex flex-col items-center justify-center p-3">
+                        {children}
+                    </main>
+                </div>
             </div>
-        </div>
+            <Loader isLoading={isLoading} />
+        </>
     );
 }
 

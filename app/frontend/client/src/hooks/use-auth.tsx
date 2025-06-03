@@ -12,7 +12,7 @@ interface User {
   id: number;
   username: string;
   email: string;
-  role?: string;
+  role: string[];
 }
 
 type AuthContextType = {
@@ -48,6 +48,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     queryKey: ['/api/user'],
     queryFn: getQueryFn({ on401: "returnNull" }),
   });
+
+  // const user = {"id":4,"username":"admin","email":"admin@example.com","role":["ROLE_HR","ROLE_USER"]} as User;
+  // const user = null;
 
   const loginMutation = useMutation({
     mutationFn: async (credentials: LoginData) => {
@@ -132,7 +135,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         user: user ?? null,
         isLoading,
-        error,
+        error: error,
         loginMutation,
         logoutMutation,
         registerMutation,
