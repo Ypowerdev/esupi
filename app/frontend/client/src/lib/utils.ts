@@ -4,3 +4,37 @@ import { twMerge } from "tailwind-merge";
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
+
+export function getFormattedTime(date: Date | null): string {
+  if (!date) return "";
+
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  
+  return `${hours}:${minutes}`;
+}
+
+export function getFormattedDate(date: Date | null): string {
+  if (!date) return "";
+  
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  
+  return `${year}-${month}-${day}`;
+}
+
+export function getFormattedSlot(date: Date | null): string {
+  const startTime = getFormattedTime(date);
+    let endTime;
+    switch (startTime) {
+      case "09:00":
+        endTime = "13:00";
+        break;
+      case "14:00":
+        endTime = "18:00";
+        break;
+    }
+  
+  return `${startTime}-${endTime}`;
+}
