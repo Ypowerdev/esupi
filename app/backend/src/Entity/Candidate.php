@@ -23,6 +23,12 @@ class Candidate
     #[ORM\Column(type: 'string', length: 255, nullable: true)]
     private ?string $middleName;
 
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    private ?string $phone = null;
+
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    private ?string $email = null;
+
     #[ORM\Column(type: 'date', nullable: true)]
     private ?\DateTimeInterface $birthDate = null;
 
@@ -30,15 +36,12 @@ class Candidate
     private ?string $resumePath = null;
 
     #[ORM\ManyToOne(targetEntity: Department::class)]
-    #[ORM\JoinColumn(name: 'department_id', referencedColumnName: 'id')]
+    #[ORM\JoinColumn(name: 'department_id', referencedColumnName: 'id', nullable: true)]
     private ?Department $department = null;
 
     #[ORM\ManyToOne(targetEntity: SubDept::class)]
-    #[ORM\JoinColumn(name: 'sub_depts_id', referencedColumnName: 'id')]
+    #[ORM\JoinColumn(name: 'sub_depts_id', referencedColumnName: 'id', nullable: true)]
     private ?SubDept $subDept = null;
-
-    #[ORM\Column(type: 'string', length: 255, nullable: true)]
-    private ?string $employer = null;
 
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(name: 'created_by', referencedColumnName: 'id')]
@@ -51,7 +54,12 @@ class Candidate
 
     public function getFullName(): string
     {
-        return "{$this->secondName} {$this->firstName} {$this->middleName}";
+        $name = "{$this->secondName} {$this->firstName}";
+        if ($this->middleName) {
+            $name .= " {$this->middleName}";
+        }
+
+        return $name;
     }
 
     public function setSecondName(string $secondName): static
@@ -75,6 +83,28 @@ class Candidate
     public function getBirthDate(): ?\DateTimeInterface
     {
         return $this->birthDate;
+    }
+
+    public function setPhoneNumber(string $phoneNumber): static
+    {
+        $this->phone = $phoneNumber;
+        return $this;
+    }
+
+    public function getPhoneNumber(): ?string
+    {
+        return $this->phone;
+    }
+
+    public function setEmail(string $email): static
+    {
+        $this->email = $email;
+        return $this;
+    }
+
+    public function getEmail(): ?string
+    {
+        return $this->email;
     }
 
     public function setBirthDate(?\DateTimeInterface $birthDate): static

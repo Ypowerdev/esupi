@@ -34,7 +34,7 @@ final class ApiLoginController extends AbstractController
 
     #[Route('/api/logout', name: 'api_logout', methods: ['GET'])]
     #[IsGranted('IS_AUTHENTICATED_FULLY')]
-    public function logout(Security $security)
+    public function logout(Security $security): Response
     {
         $response = $security->logout(false);
 
