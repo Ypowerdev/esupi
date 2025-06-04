@@ -1,14 +1,17 @@
 import Calendar from "@/components/Calendar";
+import Loader from "@/components/Loader";
 import { Modal } from "@/components/Modal";
 import { FioForm } from "@/components/forms/FioForm";
 import { CloseEventForm } from "@/components/forms/CloseEventForm";
 import { DateClickArg } from "@fullcalendar/interaction";
 import { EventClickArg } from "@fullcalendar/core";
-import { useState } from "react";
-import { FormData, CalendarEvent, CloseEventFormData } from "@/types";
+import { useState, useEffect } from "react";
+import { FormData, CalendarEvent, CloseEventFormData, Appointment, AvailableSlot } from "@/types";
 import { getFormattedDate, getFormattedSlot } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { Redirect } from "wouter";
+import { apiRequest } from "@/lib/queryClient";
+import { toast } from "@/hooks/use-toast";
 
 const slots = ['09:00-13:00', '10:00-14:00'];
 
@@ -18,7 +21,10 @@ export default function Home() {
       return <Redirect to="/" />
   }
 
+  const [isLoading, setIsLoading] = useState(false);
+
   const [events, setEvents] = useState([] as CalendarEvent[]);
+  const [availableSlots, setAvailableSlots] = useState([] as AvailableSlot[]);
 
   const [addEventModal, setAddEventModal] = useState(false);
   const [viewEventModal, setViewEventModal] = useState(false);
@@ -28,21 +34,90 @@ export default function Home() {
   const [currentClickDay, setCurrentClickDay] = useState('');
   const [currentEvent, setCurrentEvent] = useState({} as CalendarEvent);
 
-  const handleAddEvent = (data: FormData) => {
-    setEvents(prev => [...prev, {
-      id: String(events.length),
-      title: `${data.lastName} ${data.firstName}`,
-      start: new Date(`${currentClickDay}:${data.slotDuration.split('-')[0]}`),
-      slotDuration: data.slotDuration
-    }]);
+  // useEffect(() => {
+  //   setEvents([{ id: '0', title: 'Прокопьев Вячеслав Алексеевич', slotDuration: '10:00-14:00', start: new Date("2025-06-04 10:00") }])
 
-    setAddEventModal(false);
+  //   const fetchAppointments = async () => {
+  //     try {
+  //       // setIsLoading(true);
+
+  //       const appointmentsResponse = await apiRequest('GET', '/api/appointments');
+  //       if (appointmentsResponse.ok) {
+  //         const appointments: Appointment[] = await appointmentsResponse.json();
+  //         const formattedAppointments: CalendarEvent[] = appointments.map(point => {
+  //           return {
+  //             id: point.id,
+  //             title: point.candidate,
+  //             slotDuration: slots[point.slotDuration],
+  //             start: point.created
+  //           }
+  //         });
+
+  //         // setEvents(formattedAppointments);
+  //       }
+  //     } catch (error) {
+  //       toast({
+  //         title: "Ошибка запроса получения записей в календарь!",
+  //         description: "",
+  //         variant: "destructive",
+  //       });
+  //     } finally {
+  //       setIsLoading(false);
+  //     }
+  //   }
+
+  //   fetchAppointments();
+  // }, []);
+
+
+  const handleAddEvent = async (data: FormData) => {
+    try {
+      // setIsLoading(true);
+
+      // const createAppointmentsResponse = await apiRequest('POST', '/api/appointments', {
+        // first_name: data.firstName,
+        // second_name: data.lastName,
+        // middle_name: data.middleName,
+        // birth_date: data.date,
+        // email: data.email,
+        // phone: data.phone,
+      // });
+
+      // if (createAppointmentsResponse.ok) { 
+        // const createAppointments = await createAppointmentsResponse.json();
+
+        // setEvents(prev => [...prev, {
+        //   id: createAppointments.id,
+        //   title: createAppointments.candidate,
+        //   slotDuration: slots[createAppointments.slotDuration],
+        //   start: createAppointments.created
+        // }]);
+
+        setEvents(prev => [...prev, {
+          id: String(events.length),
+          title: `${data.lastName} ${data.firstName}`,
+          start: new Date(`${currentClickDay}:${data.slotDuration.split('-')[0]}`),
+          slotDuration: data.slotDuration
+        }]);
+
+
+        setAddEventModal(false);
+      // }
+    } catch (error) {
+      toast({
+        title: "Ошибка создания записи в календарь!",
+        description: "",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleEditEvent = (data: FormData) => {
     setEditEventModal(false);
 
-    const editedEvent = {
+    const editedEvent: CalendarEvent = {
       id: currentEvent.id,
       title: `${data.lastName} ${data.firstName}`,
       start: new Date(`${currentClickDay}:${data.slotDuration.split('-')[0]}`),
@@ -56,6 +131,12 @@ export default function Home() {
     setEvents(prev => prev.filter(event => event.id !== id));
 
     setViewEventModal(false);
+
+    toast({
+      title: "Запись успешно удалена!",
+      description: "",
+      variant: "default",
+    });
   }
 
   const handleSelectDay = (info: DateClickArg) => {
@@ -78,6 +159,12 @@ export default function Home() {
   const handleCloseEvent = (data: CloseEventFormData) => {
     handleDeleteEvent(currentEvent.id);
     setCloseEventModal(false);
+
+    toast({
+      title: "Запись успешно закрыта!",
+      description: "",
+      variant: "default",
+    });
     console.log(data);
   }
 
@@ -101,8 +188,17 @@ export default function Home() {
         droppable={true}
         events={events}
         dayMaxEvents={3}
+        showNonCurrentDates={false}
+        firstDay={1}
+        fixedWeekCount={false}
+        weekends={false}
         validRange={{
           start: new Date()
+        }}
+        eventTimeFormat={{
+          hour: 'numeric',
+          minute: '2-digit',
+          meridiem: false
         }}
       />
 
@@ -177,14 +273,14 @@ export default function Home() {
                   setEditEventModal(true);
                   setViewEventModal(false);
                 }}
-                className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition-colors"
+                className="px-4 py-2 bg-sky-700 text-white rounded hover:bg-sky-800 transition-colors"
               >
                 Редактировать
               </button>
 
               <button
                 onClick={() => handleDeleteEvent(currentEvent.id)}
-                className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition-colors"
+                className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-800 transition-colors"
               >
                 Удалить
               </button>
@@ -194,13 +290,15 @@ export default function Home() {
                   setViewEventModal(false);
                   setCloseEventModal(true);
                 }}
-                className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition-colors"
+                className="px-4 py-2 bg-neutral-500 text-white rounded hover:bg-neutral-600 transition-colors"
               >
                 Закрыть запись
               </button>
             </div>
         </Modal>
       )}
+
+      <Loader isLoading={isLoading} />
     </>
   );
 }
