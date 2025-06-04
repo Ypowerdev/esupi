@@ -10,7 +10,7 @@ use Doctrine\Migrations\AbstractMigration;
 /**
  * Auto-generated Migration: Please modify to your needs!
  */
-final class Version20250531192844 extends AbstractMigration
+final class Version20250603183610 extends AbstractMigration
 {
     public function getDescription(): string
     {
@@ -36,6 +36,9 @@ final class Version20250531192844 extends AbstractMigration
             CREATE SEQUENCE candidates_id_seq INCREMENT BY 1 MINVALUE 1 START 1
         SQL);
         $this->addSql(<<<'SQL'
+            CREATE SEQUENCE department_id_seq INCREMENT BY 1 MINVALUE 1 START 1
+        SQL);
+        $this->addSql(<<<'SQL'
             CREATE SEQUENCE logs_id_seq INCREMENT BY 1 MINVALUE 1 START 1
         SQL);
         $this->addSql(<<<'SQL'
@@ -48,6 +51,9 @@ final class Version20250531192844 extends AbstractMigration
             CREATE SEQUENCE statistics_id_seq INCREMENT BY 1 MINVALUE 1 START 1
         SQL);
         $this->addSql(<<<'SQL'
+            CREATE SEQUENCE sub_depts_id_seq INCREMENT BY 1 MINVALUE 1 START 1
+        SQL);
+        $this->addSql(<<<'SQL'
             CREATE SEQUENCE time_slots_id_seq INCREMENT BY 1 MINVALUE 1 START 1
         SQL);
         $this->addSql(<<<'SQL'
@@ -57,7 +63,7 @@ final class Version20250531192844 extends AbstractMigration
             CREATE SEQUENCE users_id_seq INCREMENT BY 1 MINVALUE 1 START 1
         SQL);
         $this->addSql(<<<'SQL'
-            CREATE TABLE appointments (id INT NOT NULL, candidate_id INT NOT NULL, slot_id INT NOT NULL, created_by INT NOT NULL, status VARCHAR(255) NOT NULL, created_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL, PRIMARY KEY(id))
+            CREATE TABLE appointments (id INT NOT NULL, candidate_id INT DEFAULT NULL, slot_id INT DEFAULT NULL, created_by INT DEFAULT NULL, status VARCHAR(255) NOT NULL, created_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL, PRIMARY KEY(id))
         SQL);
         $this->addSql(<<<'SQL'
             CREATE INDEX IDX_6A41727A91BD8781 ON appointments (candidate_id)
@@ -96,10 +102,19 @@ final class Version20250531192844 extends AbstractMigration
             CREATE INDEX IDX_107249B5A9214CEF ON candidate_results (polygraphologist_id)
         SQL);
         $this->addSql(<<<'SQL'
-            CREATE TABLE candidates (id INT NOT NULL, created_by INT DEFAULT NULL, full_name VARCHAR(255) NOT NULL, birth_date DATE DEFAULT NULL, resume_path VARCHAR(255) DEFAULT NULL, department VARCHAR(255) DEFAULT NULL, employer VARCHAR(255) DEFAULT NULL, PRIMARY KEY(id))
+            CREATE TABLE candidates (id INT NOT NULL, department_id INT DEFAULT NULL, sub_depts_id INT DEFAULT NULL, created_by INT DEFAULT NULL, first_name VARCHAR(255) NOT NULL, second_name VARCHAR(255) NOT NULL, middle_name VARCHAR(255) DEFAULT NULL, phone VARCHAR(255) DEFAULT NULL, email VARCHAR(255) DEFAULT NULL, birth_date DATE DEFAULT NULL, resume_path VARCHAR(255) DEFAULT NULL, PRIMARY KEY(id))
+        SQL);
+        $this->addSql(<<<'SQL'
+            CREATE INDEX IDX_6A77F80CAE80F5DF ON candidates (department_id)
+        SQL);
+        $this->addSql(<<<'SQL'
+            CREATE INDEX IDX_6A77F80CB558A4AD ON candidates (sub_depts_id)
         SQL);
         $this->addSql(<<<'SQL'
             CREATE INDEX IDX_6A77F80CDE12AB56 ON candidates (created_by)
+        SQL);
+        $this->addSql(<<<'SQL'
+            CREATE TABLE department (id INT NOT NULL, name VARCHAR(255) NOT NULL, PRIMARY KEY(id))
         SQL);
         $this->addSql(<<<'SQL'
             CREATE TABLE logs (id INT NOT NULL, user_id INT DEFAULT NULL, action VARCHAR(100) NOT NULL, target_type VARCHAR(50) DEFAULT NULL, target_id INT DEFAULT NULL, timestamp TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL, PRIMARY KEY(id))
@@ -123,6 +138,12 @@ final class Version20250531192844 extends AbstractMigration
             CREATE TABLE statistics (id INT NOT NULL, entity_type VARCHAR(255) NOT NULL, entity_id INT NOT NULL, period DATE NOT NULL, stat_key TEXT NOT NULL, stat_value NUMERIC(20, 6) NOT NULL, PRIMARY KEY(id))
         SQL);
         $this->addSql(<<<'SQL'
+            CREATE TABLE sub_depts (id INT NOT NULL, department_id INT NOT NULL, name VARCHAR(255) NOT NULL, PRIMARY KEY(id))
+        SQL);
+        $this->addSql(<<<'SQL'
+            CREATE INDEX IDX_9C82B13CAE80F5DF ON sub_depts (department_id)
+        SQL);
+        $this->addSql(<<<'SQL'
             CREATE TABLE time_slots (id INT NOT NULL, label TEXT NOT NULL, start_time TIME(0) WITHOUT TIME ZONE NOT NULL, end_time TIME(0) WITHOUT TIME ZONE NOT NULL, default_open BOOLEAN DEFAULT true NOT NULL, PRIMARY KEY(id))
         SQL);
         $this->addSql(<<<'SQL'
@@ -132,13 +153,19 @@ final class Version20250531192844 extends AbstractMigration
             CREATE INDEX IDX_4818F3FCA76ED395 ON user_access_log (user_id)
         SQL);
         $this->addSql(<<<'SQL'
-            CREATE TABLE users (id INT NOT NULL, username TEXT NOT NULL, email TEXT NOT NULL, full_name TEXT NOT NULL, password_hash TEXT NOT NULL, created_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL, PRIMARY KEY(id))
+            CREATE TABLE users (id INT NOT NULL, department_id INT DEFAULT NULL, sub_depts_id INT DEFAULT NULL, username TEXT NOT NULL, email TEXT NOT NULL, full_name TEXT NOT NULL, password_hash TEXT NOT NULL, created_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL, PRIMARY KEY(id))
         SQL);
         $this->addSql(<<<'SQL'
             CREATE UNIQUE INDEX UNIQ_1483A5E9F85E0677 ON users (username)
         SQL);
         $this->addSql(<<<'SQL'
             CREATE UNIQUE INDEX UNIQ_1483A5E9E7927C74 ON users (email)
+        SQL);
+        $this->addSql(<<<'SQL'
+            CREATE INDEX IDX_1483A5E9AE80F5DF ON users (department_id)
+        SQL);
+        $this->addSql(<<<'SQL'
+            CREATE INDEX IDX_1483A5E9B558A4AD ON users (sub_depts_id)
         SQL);
         $this->addSql(<<<'SQL'
             CREATE TABLE user_roles (user_id INT NOT NULL, role_id INT NOT NULL, PRIMARY KEY(user_id, role_id))
@@ -209,6 +236,12 @@ final class Version20250531192844 extends AbstractMigration
             ALTER TABLE candidate_results ADD CONSTRAINT FK_107249B5A9214CEF FOREIGN KEY (polygraphologist_id) REFERENCES users (id) NOT DEFERRABLE INITIALLY IMMEDIATE
         SQL);
         $this->addSql(<<<'SQL'
+            ALTER TABLE candidates ADD CONSTRAINT FK_6A77F80CAE80F5DF FOREIGN KEY (department_id) REFERENCES department (id) NOT DEFERRABLE INITIALLY IMMEDIATE
+        SQL);
+        $this->addSql(<<<'SQL'
+            ALTER TABLE candidates ADD CONSTRAINT FK_6A77F80CB558A4AD FOREIGN KEY (sub_depts_id) REFERENCES sub_depts (id) NOT DEFERRABLE INITIALLY IMMEDIATE
+        SQL);
+        $this->addSql(<<<'SQL'
             ALTER TABLE candidates ADD CONSTRAINT FK_6A77F80CDE12AB56 FOREIGN KEY (created_by) REFERENCES users (id) NOT DEFERRABLE INITIALLY IMMEDIATE
         SQL);
         $this->addSql(<<<'SQL'
@@ -218,7 +251,16 @@ final class Version20250531192844 extends AbstractMigration
             ALTER TABLE notifications ADD CONSTRAINT FK_6000B0D3A76ED395 FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE NOT DEFERRABLE INITIALLY IMMEDIATE
         SQL);
         $this->addSql(<<<'SQL'
+            ALTER TABLE sub_depts ADD CONSTRAINT FK_9C82B13CAE80F5DF FOREIGN KEY (department_id) REFERENCES department (id) ON DELETE CASCADE NOT DEFERRABLE INITIALLY IMMEDIATE
+        SQL);
+        $this->addSql(<<<'SQL'
             ALTER TABLE user_access_log ADD CONSTRAINT FK_4818F3FCA76ED395 FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE NOT DEFERRABLE INITIALLY IMMEDIATE
+        SQL);
+        $this->addSql(<<<'SQL'
+            ALTER TABLE users ADD CONSTRAINT FK_1483A5E9AE80F5DF FOREIGN KEY (department_id) REFERENCES department (id) NOT DEFERRABLE INITIALLY IMMEDIATE
+        SQL);
+        $this->addSql(<<<'SQL'
+            ALTER TABLE users ADD CONSTRAINT FK_1483A5E9B558A4AD FOREIGN KEY (sub_depts_id) REFERENCES sub_depts (id) NOT DEFERRABLE INITIALLY IMMEDIATE
         SQL);
         $this->addSql(<<<'SQL'
             ALTER TABLE user_roles ADD CONSTRAINT FK_54FCD59FA76ED395 FOREIGN KEY (user_id) REFERENCES users (id) NOT DEFERRABLE INITIALLY IMMEDIATE
@@ -231,6 +273,9 @@ final class Version20250531192844 extends AbstractMigration
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
+        $this->addSql(<<<'SQL'
+            CREATE SCHEMA public
+        SQL);
         $this->addSql(<<<'SQL'
             DROP SEQUENCE appointments_id_seq CASCADE
         SQL);
@@ -247,6 +292,9 @@ final class Version20250531192844 extends AbstractMigration
             DROP SEQUENCE candidates_id_seq CASCADE
         SQL);
         $this->addSql(<<<'SQL'
+            DROP SEQUENCE department_id_seq CASCADE
+        SQL);
+        $this->addSql(<<<'SQL'
             DROP SEQUENCE logs_id_seq CASCADE
         SQL);
         $this->addSql(<<<'SQL'
@@ -257,6 +305,9 @@ final class Version20250531192844 extends AbstractMigration
         SQL);
         $this->addSql(<<<'SQL'
             DROP SEQUENCE statistics_id_seq CASCADE
+        SQL);
+        $this->addSql(<<<'SQL'
+            DROP SEQUENCE sub_depts_id_seq CASCADE
         SQL);
         $this->addSql(<<<'SQL'
             DROP SEQUENCE time_slots_id_seq CASCADE
@@ -292,6 +343,12 @@ final class Version20250531192844 extends AbstractMigration
             ALTER TABLE candidate_results DROP CONSTRAINT FK_107249B5A9214CEF
         SQL);
         $this->addSql(<<<'SQL'
+            ALTER TABLE candidates DROP CONSTRAINT FK_6A77F80CAE80F5DF
+        SQL);
+        $this->addSql(<<<'SQL'
+            ALTER TABLE candidates DROP CONSTRAINT FK_6A77F80CB558A4AD
+        SQL);
+        $this->addSql(<<<'SQL'
             ALTER TABLE candidates DROP CONSTRAINT FK_6A77F80CDE12AB56
         SQL);
         $this->addSql(<<<'SQL'
@@ -301,7 +358,16 @@ final class Version20250531192844 extends AbstractMigration
             ALTER TABLE notifications DROP CONSTRAINT FK_6000B0D3A76ED395
         SQL);
         $this->addSql(<<<'SQL'
+            ALTER TABLE sub_depts DROP CONSTRAINT FK_9C82B13CAE80F5DF
+        SQL);
+        $this->addSql(<<<'SQL'
             ALTER TABLE user_access_log DROP CONSTRAINT FK_4818F3FCA76ED395
+        SQL);
+        $this->addSql(<<<'SQL'
+            ALTER TABLE users DROP CONSTRAINT FK_1483A5E9AE80F5DF
+        SQL);
+        $this->addSql(<<<'SQL'
+            ALTER TABLE users DROP CONSTRAINT FK_1483A5E9B558A4AD
         SQL);
         $this->addSql(<<<'SQL'
             ALTER TABLE user_roles DROP CONSTRAINT FK_54FCD59FA76ED395
@@ -325,6 +391,9 @@ final class Version20250531192844 extends AbstractMigration
             DROP TABLE candidates
         SQL);
         $this->addSql(<<<'SQL'
+            DROP TABLE department
+        SQL);
+        $this->addSql(<<<'SQL'
             DROP TABLE logs
         SQL);
         $this->addSql(<<<'SQL'
@@ -335,6 +404,9 @@ final class Version20250531192844 extends AbstractMigration
         SQL);
         $this->addSql(<<<'SQL'
             DROP TABLE statistics
+        SQL);
+        $this->addSql(<<<'SQL'
+            DROP TABLE sub_depts
         SQL);
         $this->addSql(<<<'SQL'
             DROP TABLE time_slots

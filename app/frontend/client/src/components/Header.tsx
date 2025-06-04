@@ -56,7 +56,7 @@ export default function Header({ toggleSidebar }: HeaderProps) {
                         variant="outline"
                         className=" bg-[#828282] border-white text-white hover:bg-white/20"
                     >
-                        <Link href="/departments">
+                        <Link href="/home">
                             <svg
                                 className="w-5 h-5 mr-2"
                                 fill="none"

@@ -15,8 +15,20 @@ class Candidate
     #[ORM\Column(type: 'integer')]
     private ?int $id = null;
 
-    #[ORM\Column(type: 'string', length: 255)]
-    private string $fullName;
+    #[ORM\Column(type: 'string', length: 255, nullable: false)]
+    private string $firstName;
+
+    #[ORM\Column(type: 'string', length: 255, nullable: false)]
+    private string $secondName;
+
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    private ?string $middleName;
+
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    private ?string $phone = null;
+
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    private ?string $email = null;
 
     #[ORM\Column(type: 'date', nullable: true)]
     private ?\DateTimeInterface $birthDate = null;
@@ -24,11 +36,13 @@ class Candidate
     #[ORM\Column(type: 'string', length: 255, nullable: true)]
     private ?string $resumePath = null;
 
-    #[ORM\Column(type: 'string', length: 255, nullable: true)]
-    private ?string $department = null;
+    #[ORM\ManyToOne(targetEntity: Department::class)]
+    #[ORM\JoinColumn(name: 'department_id', referencedColumnName: 'id', nullable: true)]
+    private ?Department $department = null;
 
-    #[ORM\Column(type: 'string', length: 255, nullable: true)]
-    private ?string $employer = null;
+    #[ORM\ManyToOne(targetEntity: SubDept::class)]
+    #[ORM\JoinColumn(name: 'sub_depts_id', referencedColumnName: 'id', nullable: true)]
+    private ?SubDept $subDept = null;
 
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(name: 'created_by', referencedColumnName: 'id')]
@@ -41,18 +55,57 @@ class Candidate
 
     public function getFullName(): string
     {
-        return EncryptionService::decrypt($this->fullName);
+        $name = "{$this->secondName} {$this->firstName}";
+        if ($this->middleName) {
+            $name .= " {$this->middleName}";
+        }
+
+        return $name;
     }
 
-    public function setFullName(string $fullName): static
+    public function setSecondName(string $secondName): static
     {
-        $this->fullName = EncryptionService::encrypt($fullName);
+        $this->secondName = $secondName;
+        return $this;
+    }
+
+    public function setFirstName(string $firstName): static
+    {
+        $this->firstName = $firstName;
+        return $this;
+    }
+
+    public function setMiddleName(string $middleName): static
+    {
+        $this->middleName = $middleName;
         return $this;
     }
 
     public function getBirthDate(): ?\DateTimeInterface
     {
         return $this->birthDate;
+    }
+
+    public function setPhoneNumber(string $phoneNumber): static
+    {
+        $this->phone = $phoneNumber;
+        return $this;
+    }
+
+    public function getPhoneNumber(): ?string
+    {
+        return $this->phone;
+    }
+
+    public function setEmail(string $email): static
+    {
+        $this->email = $email;
+        return $this;
+    }
+
+    public function getEmail(): ?string
+    {
+        return $this->email;
     }
 
     public function setBirthDate(?\DateTimeInterface $birthDate): static
@@ -72,25 +125,25 @@ class Candidate
         return $this;
     }
 
-    public function getDepartment(): ?string
+    public function getDepartment(): ?Department
     {
         return $this->department;
     }
 
-    public function setDepartment(?string $department): static
+    public function setDepartment(?Department $department): static
     {
         $this->department = $department;
         return $this;
     }
 
-    public function getEmployer(): ?string
+    public function getSubDept(): ?SubDept
     {
-        return $this->employer;
+        return $this->subDept;
     }
 
-    public function setEmployer(?string $employer): static
+    public function setSubDept(?SubDept $subDept): static
     {
-        $this->employer = $employer;
+        $this->subDept = $subDept;
         return $this;
     }
 

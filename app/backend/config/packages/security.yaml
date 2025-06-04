@@ -21,7 +21,6 @@ security:
         main:
             pattern: ^/api/
             stateless: false
-            lazy: true
             provider: app_user_provider
             json_login:
                 check_path: /api/login
@@ -37,6 +36,9 @@ security:
         - { path: ^/api/auth, roles: PUBLIC_ACCESS }
         - { path: ^/api/login, roles: PUBLIC_ACCESS }
         - { path: ^/api/logout, roles: IS_AUTHENTICATED_FULLY }
+        - { path: ^/api/admin/user, roles: ROLE_ADMIN }
+        - { path: ^api/appointment/create, roles: ROLE_HR }
+        - { path: ^api/candidate/create, roles: ROLE_HR }
 
 
 when@test:
