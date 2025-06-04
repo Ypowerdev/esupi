@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Service\EncryptionService;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -40,12 +41,12 @@ class Candidate
 
     public function getFullName(): string
     {
-        return $this->fullName;
+        return EncryptionService::decrypt($this->fullName);
     }
 
     public function setFullName(string $fullName): static
     {
-        $this->fullName = $fullName;
+        $this->fullName = EncryptionService::encrypt($fullName);
         return $this;
     }
 

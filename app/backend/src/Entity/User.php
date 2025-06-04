@@ -3,7 +3,6 @@
 namespace App\Entity;
 
 use App\Repository\UserRepository;
-use App\Service\EncryptionService;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -54,12 +53,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function getUsername(): string
     {
-        return EncryptionService::decrypt($this->username);
+        return $this->username;
     }
 
     public function setUsername(string $username): static
     {
-        $this->username = EncryptionService::encrypt($username);
+        $this->username = $username;
         return $this;
     }
 
