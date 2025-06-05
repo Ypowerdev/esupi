@@ -26,11 +26,9 @@ final class TimeSlotController extends AbstractController
 
             $timeSlotsArray = array_map(fn(TimeSlot $t) => [
                 'id' => $t->getId(),
-                 $t->getLabel() => [
-                    'start_time' =>  $t->getStartTime()->format('H:i'),
-                    'end_time' =>  $t->getEndTime()->format('H:i'),
-                 ],
-
+                'label' => $t->getLabel(),
+                'start_time' =>  $t->getStartTime()->format('H:i'),
+                'end_time' =>  $t->getEndTime()->format('H:i'),
             ], $timeSlots);
 
             return new JsonResponse($timeSlotsArray);
