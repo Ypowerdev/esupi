@@ -27,8 +27,8 @@ final class TimeSlotController extends AbstractController
             $timeSlotsArray = array_map(fn(TimeSlot $t) => [
                 'id' => $t->getId(),
                  $t->getLabel() => [
-                    'start_time' =>  $t->getStartTime(),
-                    'end_time' =>  $t->getEndTime(),
+                    'start_time' =>  $t->getStartTime()->format('H:i'),
+                    'end_time' =>  $t->getEndTime()->format('H:i'),
                  ],
 
             ], $timeSlots);
