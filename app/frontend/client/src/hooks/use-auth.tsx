@@ -74,7 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       queryClient.setQueryData(['/api/user'], user);
       toast({
         title: "Успешный вход",
-        description: `Добро пожаловать, ${user.data.user}!`,
+        description: `Добро пожаловать, ${user.data.username}!`,
       });
       // После входа перенаправляем на страницу административной панели
       navigate('/home');

@@ -41,7 +41,7 @@ export const CloseEventForm = ({ onSubmit, onCancel }: CloseEventFormProps) => {
       <div className="flex justify-end space-x-3">
         <button
           type="submit"
-          className="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-md hover:bg-red-700"
+          className="px-4 py-2 text-sm font-medium text-white bg-sky-700 rounded-md hover:bg-sky-700"
         >
           Отправить
         </button>
