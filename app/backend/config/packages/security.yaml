@@ -33,13 +33,14 @@ security:
                 invalidate_session: true
 
     access_control:
+        - { path: ^/api, roles: ROLE_ADMIN }
         - { path: ^/api/auth, roles: PUBLIC_ACCESS }
         - { path: ^/api/login, roles: PUBLIC_ACCESS }
         - { path: ^/api/logout, roles: IS_AUTHENTICATED_FULLY }
         - { path: ^/api/admin/user, roles: ROLE_ADMIN }
         - { path: ^api/appointment/create, roles: ROLE_HR }
         - { path: ^api/candidate/create, roles: ROLE_HR }
-
+        - { path: ^api/time/slots, roles: ROLE_HR}
 
 when@test:
     security:
