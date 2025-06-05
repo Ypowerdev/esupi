@@ -14,10 +14,10 @@ use App\Repository\TimeSlotRepository;
 final class TimeSlotController extends AbstractController
 {
     #[Route('api/time/slots', name: 'app_time_slot')]
-    public function getAllTimeSlots(
+    public function getAllTimeSlots (
         #[CurrentUser] ?User $currentUser,
         TimeSlotRepository $timeSlotRepository
-    ) {
+    ): Response {
             if (!$currentUser) {
                 return new JsonResponse(['status' => 'Пользователь не авторизован'], 401);
             }
