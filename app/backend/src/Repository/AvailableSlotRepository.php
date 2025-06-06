@@ -9,11 +9,21 @@ use Doctrine\Persistence\ManagerRegistry;
 /**
  * @extends ServiceEntityRepository<AvailableSlot>
  */
-class AvaiableSlotRepository extends ServiceEntityRepository
+class AvailableSlotRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, AvailableSlot::class);
+    }
+
+    public function findOpenById(int $id): ?AvailableSlot
+    {
+        return $this->createQueryBuilder('s')
+            ->andWhere('s.id = :id')
+            ->andWhere('s.isOpen = true')
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->getOneOrNullResult();
     }
 
     //    /**

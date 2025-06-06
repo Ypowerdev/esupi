@@ -17,7 +17,7 @@ const loginSchema = z.object({
 type LoginFormValues = z.infer<typeof loginSchema>;
 
 export default function AuthPage() {
-  const { user, loginMutation } = useAuth();
+  const { user, loginMutation, isLoading } = useAuth();
 
   const loginForm = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -37,10 +37,10 @@ export default function AuthPage() {
   }
 
   return (
-    <div className="flex items-center justify-center">
-      <div className="w-full max-w-6xl bg-white rounded-xl shadow-lg overflow-hidden">
-        <div className="min-w-[600px] p-8 lg:p-12">
-          <h1 className="text-3xl font-bold text-primary mb-4">Система учёта</h1>
+    <div className={`flex items-center justify-center${isLoading ? ' hidden' : ''}`}>
+      <div className="flex w-full max-w-6xl bg-white rounded-xl shadow-lg overflow-hidden">
+        <div className="min-w-[600px] lg:w-1/2 p-8 lg:p-12">
+          <h1 className="text-3xl font-bold text-black-500 mb-4">Система учёта</h1>
           <p className="text-neutral-600 mb-8">
             Войдите в систему.
           </p>
@@ -84,7 +84,7 @@ export default function AuthPage() {
                   
                   <Button 
                     type="submit" 
-                    className="w-full" 
+                    className="w-full bg-sky-700 hover:bg-sky-800" 
                     disabled={loginMutation.isPending}
                   >
                     {loginMutation.isPending ? 'Вход...' : 'Войти'}
@@ -93,6 +93,41 @@ export default function AuthPage() {
               </Form>
             </CardContent>
           </Card>
+        </div>
+
+        <div className="hidden lg:block lg:w-1/2 bg-sky-700 p-12 text-white">
+          <div className="h-full flex flex-col justify-center">
+            <h2 className="text-4xl font-bold mb-6">Система учёта исследований на полиграфе</h2>
+            <p className="text-lg mb-8">
+              Эффективный инструмент для планирования, учёта и анализа результатов полиграфных исследований.
+            </p>
+            <ul className="space-y-4">
+              <li className="flex items-start">
+                <svg className="h-6 w-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>Единый календарь для всех ролей</span>
+              </li>
+              <li className="flex items-start">
+                <svg className="h-6 w-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>Управление кандидатами и записями по слотам</span>
+              </li>
+              <li className="flex items-start">
+                <svg className="h-6 w-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>Все необходимые роли для полного цикла</span>
+              </li>
+              <li className="flex items-start">
+                <svg className="h-6 w-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>Учёт результатов и заключений</span>
+              </li>
+            </ul>
+          </div>
         </div>
       </div>
     </div>

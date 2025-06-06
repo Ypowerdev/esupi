@@ -15,15 +15,15 @@ class Appointment
     private ?int $id = null;
 
     #[ORM\ManyToOne(targetEntity: Candidate::class)]
-    #[ORM\JoinColumn(name: "candidate_id", referencedColumnName: "id", nullable: false, onDelete: 'CASCADE')]
+    #[ORM\JoinColumn(name: "candidate_id", referencedColumnName: "id", nullable: true, onDelete: 'CASCADE')]
     private ?Candidate $candidate = null;
 
     #[ORM\ManyToOne(targetEntity: AvailableSlot::class)]
-    #[ORM\JoinColumn(name: 'slot_id', referencedColumnName: 'id', nullable: false)]
+    #[ORM\JoinColumn(name: 'slot_id', referencedColumnName: 'id', nullable: true)]
     private ?AvailableSlot $slot = null;
 
     #[ORM\ManyToOne(targetEntity: User::class)]
-    #[ORM\JoinColumn(name: 'created_by', referencedColumnName: 'id', nullable: false)]
+    #[ORM\JoinColumn(name: 'created_by', referencedColumnName: 'id', nullable: true)]
     private ?User $createdBy = null;
 
     #[ORM\Column(type: 'string', enumType: AppointmentStatusType::class)]

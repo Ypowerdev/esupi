@@ -26,10 +26,11 @@ class LoginSuccessHandler implements AuthenticationSuccessHandlerInterface
         return new JsonResponse([
             'status' => 'success',
             'data' => [
-                'user' => $user->getUserIdentifier(),
-                'roles' => $roles,
+                'id' => $user->getId(),
+                'username' => $user->getUsername(),
+                'email' => $user->getEmail(),
+                'roles' => $user->getRoles(),
             ],
-            'redirect_to' => $redirectTo,
         ]);
     }
 }

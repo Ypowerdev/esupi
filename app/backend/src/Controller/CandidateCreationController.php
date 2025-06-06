@@ -13,9 +13,9 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-final class HrCandidateController extends AbstractController
+final class CandidateCreationController extends AbstractController
 {
-    #[Route('api/hr/candidate', name: 'app_hr_candidate_create', methods: ['POST'])]
+    #[Route('api/candidate/create', name: 'app_candidate_create', methods: ['POST'])]
     #[IsGranted('ROLE_HR')]
     public function createCandidate(
         Request $request,
@@ -33,18 +33,19 @@ final class HrCandidateController extends AbstractController
             'second_name',
             'birth_date',
             'resume_path',
-            'employer',
+            'phone',
+            'email',
             'department_id',
-            'sub_depts_id'
+            'sub_depts_id',
         ];
 
         foreach ($requiredFields as $field) {
             if (empty($data[$field])) {
-                return $this->json(['error' => "Field '$field' is required"], 400);
+                return $this->json(['error' => "Fieldd '$field' is required"], 400);
             }
         }
 
-        $data =  json_decode($request->getContent(), true);
+        $data = json_decode($request->getContent(), true);
 
         $department = $departmentRepo->find($data['department_id']);
         if (!$department) {
@@ -60,9 +61,11 @@ final class HrCandidateController extends AbstractController
             $candidate = new Candidate();
             $candidate->setFirstName($data['first_name']);
             $candidate->setSecondName($data['second_name']);
-            $candidate->setMiddleName($data['middle_name'] ?? '');
+            $candidate->setMiddleName($data['middle_name']);
             $candidate->setBirthDate(new \DateTime($data['birth_date']));
             $candidate->setResumePath($data['resume_path']);
+            $candidate->setEmail($data['email']);
+            $candidate->setPhoneNumber($data['phone']);
             $candidate->setDepartment($department);
             $candidate->setSubDept($subDept);
             $candidate->setCreatedBy($currentUser);
@@ -74,10 +77,12 @@ final class HrCandidateController extends AbstractController
                 'status' => 'success',
                 'data' => [
                     'id' => $candidate->getId(),
+                    'name' => $candidate->getFullName(),
+                    'email' => $candidate->getEmail(),
                 ]
             ]);
         } catch (\Exception $e) {
-            return $this->json(['error' => 'Failed to create candidate', 'details' => $e->getMessage()], 500);
+            return $this->json(['error' => 'Ошибка добавления кандидата', 'details' => $e->getMessage()], 500);
         }
     }
 }
