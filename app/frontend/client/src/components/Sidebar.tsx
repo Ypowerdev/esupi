@@ -29,10 +29,13 @@ const NavItem = ({ path, label, icon, isActive, onClick }: NavItemProps) => (
         : "text-neutral-500 hover:bg-neutral-100"
     )}
   >
-    <span className="mr-3 text-xl">
-      {React.cloneElement(icon, {
-        className: cn("w-5 h-5", isActive ? "text-white" : "text-neutral-500"),
-      })}
+    <span
+      className={cn(
+        "mr-3 text-xl",
+        isActive ? "text-white" : "text-neutral-500"
+      )}
+    >
+      {icon}
     </span>
     {label}
   </a>

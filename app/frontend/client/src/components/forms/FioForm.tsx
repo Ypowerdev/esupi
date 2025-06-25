@@ -39,8 +39,7 @@ export const FioForm = ({
       slotDuration: event?.slotDuration ?? "",
     },
   });
-  console.log("watch", watch("slotDuration"));
-  console.log("s", slots);
+
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       {!isEdit && (
@@ -174,7 +173,6 @@ export const FioForm = ({
           Время записи*
         </label>
         <div className="relative z-50">
-          {" "}
           <Select
             {...register("slotDuration", { required: "Это поле обязательно" })}
             value={watch("slotDuration")}

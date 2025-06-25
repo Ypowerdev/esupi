@@ -19,16 +19,7 @@ import { Redirect } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
 import { toast } from "@/hooks/use-toast";
 
-const slots = [
-  "09:00-13:00",
-  "10:00-14:00",
-  "11:00-15:00",
-  "12:00-16:00",
-  "13:00-17:00",
-  "14:00-18:00",
-  "15:00-19:00",
-  "16:00-20:00",
-];
+const slots = ["09:00-13:00", "10:00-14:00"];
 
 export default function Home() {
   const { user } = useAuth();
