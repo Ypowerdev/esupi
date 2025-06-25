@@ -1,7 +1,13 @@
 import { useForm } from "react-hook-form";
 import { CalendarEvent, FormData } from "@/types";
 import { getFormattedDate } from "@/lib/utils";
-import { Select, SelectTrigger, SelectContent, SelectValue, SelectItem } from "../ui/select";
+import {
+  Select,
+  SelectTrigger,
+  SelectContent,
+  SelectValue,
+  SelectItem,
+} from "../ui/select";
 import DateInput from "../ui/date-input";
 
 interface FioFormProps {
@@ -12,7 +18,13 @@ interface FioFormProps {
   onCancel: () => void;
 }
 
-export const FioForm = ({ event, slots, isEdit = false, onSubmit, onCancel }: FioFormProps) => {
+export const FioForm = ({
+  event,
+  slots,
+  isEdit = false,
+  onSubmit,
+  onCancel,
+}: FioFormProps) => {
   const {
     register,
     handleSubmit,
@@ -21,51 +33,69 @@ export const FioForm = ({ event, slots, isEdit = false, onSubmit, onCancel }: Fi
     formState: { errors },
   } = useForm<FormData>({
     defaultValues: {
-      lastName: event?.title.split(' ')[0] ?? '',
-      firstName: event?.title.split(' ')[1] ?? '',
-      middleName: event?.title.split(' ')[2] ?? '',
-      slotDuration: event?.slotDuration ?? '',
-    }
+      lastName: event?.title.split(" ")[0] ?? "",
+      firstName: event?.title.split(" ")[1] ?? "",
+      middleName: event?.title.split(" ")[2] ?? "",
+      slotDuration: event?.slotDuration ?? "",
+    },
   });
-
+  console.log("watch", watch("slotDuration"));
+  console.log("s", slots);
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       {!isEdit && (
         <>
           <div className="mb-4">
-            <label htmlFor="lastName" className="block text-sm font-medium text-gray-700 mb-1">
+            <label
+              htmlFor="lastName"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
               Фамилия*
             </label>
             <input
               id="lastName"
               type="text"
-              className={`w-full px-3 py-2 border rounded-md ${errors.lastName ? "border-red-500" : "border-gray-300"}`}
+              className={`w-full px-3 py-2 border rounded-md ${
+                errors.lastName ? "border-red-500" : "border-gray-300"
+              }`}
               placeholder="Введите фамилию"
               {...register("lastName", { required: "Это поле обязательно" })}
             />
             {errors.lastName && (
-              <p className="mt-1 text-sm text-red-500">{errors.lastName.message}</p>
+              <p className="mt-1 text-sm text-red-500">
+                {errors.lastName.message}
+              </p>
             )}
           </div>
 
           <div className="mb-4">
-            <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 mb-1">
+            <label
+              htmlFor="firstName"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
               Имя*
             </label>
             <input
               id="firstName"
               type="text"
-              className={`w-full px-3 py-2 border rounded-md ${errors.firstName ? "border-red-500" : "border-gray-300"}`}
+              className={`w-full px-3 py-2 border rounded-md ${
+                errors.firstName ? "border-red-500" : "border-gray-300"
+              }`}
               placeholder="Введите имя"
               {...register("firstName", { required: "Это поле обязательно" })}
             />
             {errors.firstName && (
-              <p className="mt-1 text-sm text-red-500">{errors.firstName.message}</p>
+              <p className="mt-1 text-sm text-red-500">
+                {errors.firstName.message}
+              </p>
             )}
           </div>
 
           <div className="mb-4">
-            <label htmlFor="middleName" className="block text-sm font-medium text-gray-700 mb-1">
+            <label
+              htmlFor="middleName"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
               Отчество
             </label>
             <input
@@ -78,45 +108,62 @@ export const FioForm = ({ event, slots, isEdit = false, onSubmit, onCancel }: Fi
           </div>
 
           <div className="mb-4">
-            <label htmlFor="date" className="block text-sm font-medium text-gray-700 mb-1">
+            <label
+              htmlFor="date"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
               Дата рождения*
             </label>
             <DateInput
-              {...register("date", { required: "Это поле обязательно" })} 
+              {...register("date", { required: "Это поле обязательно" })}
               value={watch("date")}
               onDateChange={(date) => setValue("date", getFormattedDate(date))}
             />
           </div>
 
           <div className="mb-4">
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+            <label
+              htmlFor="email"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
               Email*
             </label>
             <input
               id="email"
               type="text"
-              className={`w-full px-3 py-2 border rounded-md ${errors.email ? "border-red-500" : "border-gray-300"}`}
+              className={`w-full px-3 py-2 border rounded-md ${
+                errors.email ? "border-red-500" : "border-gray-300"
+              }`}
               placeholder="Введите имя"
               {...register("email", { required: "Это поле обязательно" })}
             />
             {errors.email && (
-              <p className="mt-1 text-sm text-red-500">{errors.email.message}</p>
+              <p className="mt-1 text-sm text-red-500">
+                {errors.email.message}
+              </p>
             )}
           </div>
 
           <div className="mb-4">
-            <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1">
+            <label
+              htmlFor="phone"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
               Номер телефона*
             </label>
             <input
               id="phone"
               type="text"
-              className={`w-full px-3 py-2 border rounded-md ${errors.phone ? "border-red-500" : "border-gray-300"}`}
+              className={`w-full px-3 py-2 border rounded-md ${
+                errors.phone ? "border-red-500" : "border-gray-300"
+              }`}
               placeholder="Введите имя"
               {...register("phone", { required: "Это поле обязательно" })}
             />
             {errors.phone && (
-              <p className="mt-1 text-sm text-red-500">{errors.phone.message}</p>
+              <p className="mt-1 text-sm text-red-500">
+                {errors.phone.message}
+              </p>
             )}
           </div>
         </>
@@ -126,24 +173,31 @@ export const FioForm = ({ event, slots, isEdit = false, onSubmit, onCancel }: Fi
         <label className="block text-sm font-medium text-gray-700 mb-1">
           Время записи*
         </label>
-        <Select
-          {...register("slotDuration", { required: "Это поле обязательно" })}
-          value={watch('slotDuration')}
-          onValueChange={(value) => setValue('slotDuration', value)}
-        >
-          <SelectTrigger className="w-full px-3 py-2 border border-gray-300 rounded-md">
-            <SelectValue placeholder="Выберите слот" />
-          </SelectTrigger>
-          <SelectContent>
-            {Array.isArray(slots) && slots.map((slot) => (
-              <SelectItem key={slot} value={slot}>
-                {slot}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <div className="relative z-50">
+          {" "}
+          <Select
+            {...register("slotDuration", { required: "Это поле обязательно" })}
+            value={watch("slotDuration")}
+            onValueChange={(value) => setValue("slotDuration", value)}
+          >
+            <SelectTrigger className="w-full px-3 py-2 border border-gray-300 rounded-md">
+              <SelectValue placeholder="Выберите слот" />
+            </SelectTrigger>
+            <SelectContent>
+              {Array.isArray(slots) &&
+                slots.map((slot) => (
+                  <SelectItem key={slot} value={slot}>
+                    {slot}
+                  </SelectItem>
+                ))}
+            </SelectContent>
+          </Select>
+        </div>
+
         {errors.slotDuration && (
-          <p className="mt-1 text-sm text-red-500">{errors.slotDuration.message}</p>
+          <p className="mt-1 text-sm text-red-500">
+            {errors.slotDuration.message}
+          </p>
         )}
       </div>
 
@@ -157,7 +211,7 @@ export const FioForm = ({ event, slots, isEdit = false, onSubmit, onCancel }: Fi
         </button>
         <button
           type="submit"
-          className="px-4 py-2 text-sm font-medium text-white bg-sky-700 rounded-md hover:bg-sky-800"
+          className="px-4 py-2 text-sm font-medium text-white bg-green-800 rounded-md hover:bg-green-900"
         >
           Записать
         </button>

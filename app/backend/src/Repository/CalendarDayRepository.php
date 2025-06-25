@@ -16,15 +16,28 @@ class CalendarDayRepository extends ServiceEntityRepository
         parent::__construct($registry, CalendarDay::class);
     }
 
-    public  function findOneById(int $id): ?CalendarDay
-    {
-        return $this->createQueryBuilder('c')
-            ->andWhere('c.id = :id')
-            ->setParameter('id', $id)
-            ->getQuery()
-            ->getOneOrNullResult();
+    //    /**
+    //     * @return CalendarDay[] Returns an array of CalendarDay objects
+    //     */
+    //    public function findByExampleField($value): array
+    //    {
+    //        return $this->createQueryBuilder('c')
+    //            ->andWhere('c.exampleField = :val')
+    //            ->setParameter('val', $value)
+    //            ->orderBy('c.id', 'ASC')
+    //            ->setMaxResults(10)
+    //            ->getQuery()
+    //            ->getResult()
+    //        ;
+    //    }
 
-    }
-
-
+    //    public function findOneBySomeField($value): ?CalendarDay
+    //    {
+    //        return $this->createQueryBuilder('c')
+    //            ->andWhere('c.exampleField = :val')
+    //            ->setParameter('val', $value)
+    //            ->getQuery()
+    //            ->getOneOrNullResult()
+    //        ;
+    //    }
 }

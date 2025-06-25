@@ -4,13 +4,10 @@ namespace App\Controller;
 
 use App\Entity\Appointment;
 use App\Entity\Candidate;
-use App\Entity\TimeSlot;
 use App\Entity\User;
 use App\Enum\AppointmentStatusType;
 use App\Repository\AppointmentRepository;
 use App\Repository\AvailableSlotRepository;
-use App\Repository\CalendarDayRepository;
-use App\Repository\TimeSlotRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -96,27 +93,19 @@ final class AppointmentCreationController extends AbstractController
     }
 
     #[Route('/api/appointments/{id}', name: 'get_appointment_by_id', methods: ['GET'])]
-    public function getAppointmentById(
-        AppointmentRepository $appointmentRepository,
-        AvailableSlotRepository $slotRep,
-        CalendarDayRepository $calendarDayRep,
-        TimeSlotRepository $timeSlotRep,
-        int $id
-    ): Response {
+    public function getAppointmentById(AppointmentRepository $appointmentRepository, int $id): Response
+    {
         $appointment = $appointmentRepository->find($id);
-        $slot = $slotRep->findOpenById($appointment->getSlot()->getId());
-        $day = $calendarDayRep->findOneById($slot->getCalendarDay()->getId());
-        $timeSlot = $timeSlotRep->findOneById($slot->getTimeSlot()->getId());
+
+        if (!$appointment) {
+            return $this->json(['error' => 'Запись не найдена'], Response::HTTP_NOT_FOUND);
+        }
 
         $data = [
             'id' => $appointment->getId(),
             'candidate' => $appointment->getCandidate()->getFullName(),
             'status' => $appointment->getStatus()->value,
-            'slot' => [
-                'id' => $slot->getId(),
-                'day' => $day->getDate()->format('Y-m-d'),
-                'time' => $timeSlot->getStartTime()->format('H:i') . ' - ' . $timeSlot->getEndTime()->format('H:i')
-            ],
+            'slot_id' => $appointment->getSlot()->getId(),
             'created_at' => $appointment->getCreatedAt()?->format('Y-m-d H:i:s'),
         ];
 

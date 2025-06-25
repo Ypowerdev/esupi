@@ -48,7 +48,6 @@
 
 // export default Loader;
 
-
 /*  Лодер змейки  */
 // import React from "react";
 // import styled, { keyframes } from "styled-components";
@@ -163,7 +162,7 @@ const Container = styled.div`
 
 const LoaderText = styled.p`
   margin: 0 0 -20px 0;
-  font-family: 'Courier New', monospace;
+  font-family: "Courier New", monospace;
   font-size: 1.2rem;
   color: rgb(3, 105, 161);
   display: flex;
@@ -194,7 +193,9 @@ const GraphLine = styled.path`
 
 const SensorDot = styled.circle`
   fill: rgb(3, 105, 161);
-  offset-path: path("M20,75 C40,45 60,105 80,65 C100,25 120,85 140,55 C160,25 180,95 190,75");
+  offset-path: path(
+    "M20,75 C40,45 60,105 80,65 C100,25 120,85 140,55 C160,25 180,95 190,75"
+  );
   offset-rotate: 0deg;
   animation: ${moveDot} 2.5s linear infinite;
   filter: drop-shadow(0 0 2px rgba(3, 105, 161, 0.7));
@@ -208,11 +209,11 @@ const Dot = styled.span`
   background: rgb(3, 105, 161);
   border-radius: 50%;
   animation: ${pulseDots} 1s infinite;
-  
+
   &:nth-child(2) {
     animation-delay: 0.1s;
   }
-  
+
   &:nth-child(3) {
     animation-delay: 0.2s;
   }
@@ -220,34 +221,44 @@ const Dot = styled.span`
 
 const Loader = ({ isLoading }: { isLoading: boolean }) => {
   return (
-    isLoading && <Container>
+    isLoading && (
+      <Container>
         <LoaderText>
-            Загрузка
-            <Dot />
-            <Dot />
-            <Dot />
+          Загрузка
+          <Dot />
+          <Dot />
+          <Dot />
         </LoaderText>
-      <SvgContainer viewBox="0 0 200 120">
-        {/* Фон (миллиметровка) */}
-        <GraphPaper x="10" y="20" width="180" height="80" rx="3" />
-        
-        {/* Горизонтальные линии сетки */}
-        {[30, 50, 70, 90].map((y) => (
-          <line key={y} x1="10" y1={y} x2="190" y2={y} stroke="#eee" strokeWidth="0.5" />
-        ))}
-        
-        {/* Главная линия графика */}
-        <GraphLine 
-          d="M20,75 
+        <SvgContainer viewBox="0 0 200 120">
+          {/* Фон (миллиметровка) */}
+          <GraphPaper x="10" y="20" width="180" height="80" rx="3" />
+
+          {/* Горизонтальные линии сетки */}
+          {[30, 50, 70, 90].map((y) => (
+            <line
+              key={y}
+              x1="10"
+              y1={y}
+              x2="190"
+              y2={y}
+              stroke="#eee"
+              strokeWidth="0.5"
+            />
+          ))}
+
+          {/* Главная линия графика */}
+          <GraphLine
+            d="M20,75 
              C40,45 60,105 80,65 
              C100,25 120,85 140,55 
-             C160,25 180,95 190,75" 
-        />
-        
-        {/* Двигающаяся точка-датчик */}
-        <SensorDot r="4" />
-      </SvgContainer>
-    </Container>
+             C160,25 180,95 190,75"
+          />
+
+          {/* Двигающаяся точка-датчик */}
+          <SensorDot r="4" />
+        </SvgContainer>
+      </Container>
+    )
   );
 };
 
