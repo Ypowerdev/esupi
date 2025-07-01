@@ -58,7 +58,7 @@
 .fc-daygrid-day-frame {
   cursor: pointer;
   transition: background-color linear 0.1s;
-  height: 149px;
+  height: 100px;
   overflow: hidden;
   padding: 0px 13px;
 }
