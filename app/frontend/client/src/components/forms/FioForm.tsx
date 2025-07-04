@@ -172,13 +172,13 @@ export const FioForm = ({
         <label className="block text-sm font-medium text-gray-700 mb-1">
           Время записи*
         </label>
-        <div className="relative z-50">
+        <div className="relative z-50 ">
           <Select
             {...register("slotDuration", { required: "Это поле обязательно" })}
             value={watch("slotDuration")}
             onValueChange={(value) => setValue("slotDuration", value)}
           >
-            <SelectTrigger className="w-full px-3 py-2 border border-gray-300 rounded-md">
+            <SelectTrigger className="w-full px-3 py-2 border-2 border-black-800 rounded-md focus:ring-5">
               <SelectValue placeholder="Выберите слот" />
             </SelectTrigger>
             <SelectContent>
@@ -209,7 +209,7 @@ export const FioForm = ({
         </button>
         <button
           type="submit"
-          className="px-4 py-2 text-sm font-medium text-white bg-green-800 rounded-md hover:bg-green-900"
+          className="px-4 py-2 text-sm font-medium text-white bg-green-800 rounded-md hover:bg-green-700"
         >
           Записать
         </button>

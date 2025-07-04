@@ -1,11 +1,10 @@
-import Calendar from "@/components/Calendar";
 import Loader from "@/components/Loader";
 import { Modal } from "@/components/Modal";
 import { FioForm } from "@/components/forms/FioForm";
 import { CloseEventForm } from "@/components/forms/CloseEventForm";
 import { DateClickArg } from "@fullcalendar/interaction";
 import { EventClickArg } from "@fullcalendar/core";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { FormData, CloseEventFormData, CalendarEvent } from "@/types";
 import { getFormattedDate, getFormattedSlot } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
@@ -20,9 +19,12 @@ import {
   setCurrentEvent,
 } from "@/features/calendar/calendarSlice";
 import { useAppDispatch, useAppSelector } from "@/hooks/hooks";
+import { Calendar } from "@/components/Calendar";
 
 const slots = ["09:00-13:00", "10:00-14:00"];
+let ad = "10:00-14:00";
 
+console.log("ad", ad.split("-")[1]);
 export default function HomePage() {
   const { user } = useAuth();
   const dispatch = useAppDispatch();
@@ -34,6 +36,11 @@ export default function HomePage() {
   const [editEventModal, setEditEventModal] = useState(false);
   const [closeEventModal, setCloseEventModal] = useState(false);
   const [currentClickDay, setCurrentClickDay] = useState("");
+  const [calendarView, setCalendarView] = useState("");
+  const [pendingEventClick, setPendingEventClick] =
+    useState<EventClickArg | null>(null);
+
+  const calendarRef = useRef<any>(null);
 
   if (!user) return <Redirect to="/" />;
 
@@ -45,6 +52,9 @@ export default function HomePage() {
           title: `${data.lastName} ${data.firstName}`,
           start: new Date(
             `${currentClickDay}T${data.slotDuration.split("-")[0]}`
+          ),
+          end: new Date(
+            `${currentClickDay}T${data.slotDuration.split("-")[1]}`
           ),
           slotDuration: data.slotDuration,
         })
@@ -65,6 +75,7 @@ export default function HomePage() {
         start: new Date(
           `${currentClickDay}T${data.slotDuration.split("-")[0]}`
         ),
+        end: new Date(`${currentClickDay}T${data.slotDuration.split("-")[1]}`),
         slotDuration: data.slotDuration,
       })
     );
@@ -84,15 +95,28 @@ export default function HomePage() {
   };
 
   const handleEventClick = (info: EventClickArg) => {
-    dispatch(
-      setCurrentEvent({
-        id: info.event.id,
-        title: info.event.title,
-        start: info.event.start ?? new Date(),
-        slotDuration: getFormattedSlot(info.event.start),
-      })
-    );
-    setViewEventModal(true);
+    console.log("eventcl", info);
+    const calendarApi = calendarRef.current;
+    if (!calendarApi) return;
+
+    const currentView = calendarApi.view?.type;
+    setCalendarView(currentView);
+
+    if (currentView !== "dayGridWeek") {
+      calendarApi.changeView("dayGridWeek", info.event.start);
+      setPendingEventClick(info);
+    } else {
+      dispatch(
+        setCurrentEvent({
+          id: info.event.id,
+          title: info.event.title,
+          start: info.event.start ?? new Date(),
+          end: info.event.end ?? new Date(),
+          slotDuration: getFormattedSlot(info.event.start),
+        })
+      );
+      setViewEventModal(true);
+    }
   };
 
   const handleCloseEvent = (data: CloseEventFormData) => {
@@ -100,12 +124,12 @@ export default function HomePage() {
     dispatch(deleteEvent(currentEvent.id));
     setCloseEventModal(false);
     toast({ title: "Запись закрыта!", variant: "default" });
-    console.log(data);
   };
 
   return (
     <div className="w-full h-full pr-8 pt-6">
       <Calendar
+        ref={calendarRef}
         dateClick={handleSelectDay}
         eventClick={handleEventClick}
         eventDrop={(eventDropInfo) => {
@@ -114,30 +138,32 @@ export default function HomePage() {
               id: eventDropInfo.event.id,
               title: eventDropInfo.event.title,
               start: new Date(eventDropInfo.event.start ?? ""),
+              end: new Date(eventDropInfo.event.end ?? ""),
               slotDuration: getFormattedSlot(eventDropInfo.event.start),
             })
           );
-
           setCurrentClickDay(getFormattedDate(eventDropInfo.event.start));
           setEditEventModal(true);
         }}
         droppable={true}
         events={events}
-        dayMaxEvents={3}
         showNonCurrentDates={false}
         firstDay={1}
         fixedWeekCount={false}
         weekends={false}
+        // запрещает отображение и взаимодействие с прошлыми датами
         validRange={{
           start: new Date(),
         }}
-        eventTimeFormat={{
-          hour: "numeric",
-          minute: "2-digit",
-          meridiem: false,
+        viewDidMount={(args) => {
+          setCalendarView(args.view.type);
+          if (args.view.type === "dayGridWeek" && pendingEventClick) {
+            handleEventClick(pendingEventClick);
+            setPendingEventClick(null);
+          }
         }}
+        slotEventOverlap={false}
       />
-
       <Modal
         isOpen={addEventModal}
         onClose={() => setAddEventModal(false)}
@@ -149,21 +175,21 @@ export default function HomePage() {
           onCancel={() => setAddEventModal(false)}
         />
       </Modal>
-
-      <Modal
-        isOpen={editEventModal}
-        onClose={() => setEditEventModal(false)}
-        title="Редактирование записи"
-      >
-        <FioForm
-          isEdit={true}
-          event={currentEvent ?? undefined}
-          slots={slots}
-          onSubmit={handleEditEvent}
-          onCancel={() => setEditEventModal(false)}
-        />
-      </Modal>
-
+      {calendarView === "dayGridWeek" && (
+        <Modal
+          isOpen={editEventModal}
+          onClose={() => setEditEventModal(false)}
+          title="Редактирование записи"
+        >
+          <FioForm
+            isEdit={true}
+            event={currentEvent ?? undefined}
+            slots={slots}
+            onSubmit={handleEditEvent}
+            onCancel={() => setEditEventModal(false)}
+          />
+        </Modal>
+      )}
       <Modal
         isOpen={closeEventModal}
         onClose={() => setCloseEventModal(false)}
@@ -174,8 +200,7 @@ export default function HomePage() {
           onCancel={() => setCloseEventModal(false)}
         />
       </Modal>
-
-      {viewEventModal && (
+      {calendarView === "dayGridWeek" && viewEventModal && (
         <Modal
           isOpen={viewEventModal}
           onClose={() => setViewEventModal(false)}
@@ -185,60 +210,29 @@ export default function HomePage() {
             <div className="flex justify-between items-start mb-3">
               <h3 className="text-lg font-semibold">{currentEvent!.title}</h3>
             </div>
-
             <div className="flex items-center text-gray-600 mb-1">
-              <svg
-                className="w-4 h-4 mr-2"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                />
-              </svg>
               <span>{getFormattedDate(currentEvent!.start)}</span>
             </div>
-
             <div className="flex items-center text-gray-600">
-              <svg
-                className="w-4 h-4 mr-2"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
               <span>{currentEvent!.slotDuration}</span>
             </div>
           </div>
-
-          <div className="flex space-x-1 mt-4">
+          <div className="flex space-x-10 mt-4">
             <button
               onClick={() => {
                 setEditEventModal(true);
                 setViewEventModal(false);
               }}
-              className="px-4 py-2 bg-sky-700 text-white rounded hover:bg-sky-800 transition-colors"
+              className="px-4 py-2 bg-green-800 text-white rounded hover:bg-green-700 transition-colors"
             >
               Редактировать
             </button>
-
             <button
               onClick={() => handleDeleteEvent(currentEvent!.id)}
               className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-800 transition-colors"
             >
               Удалить
             </button>
-
             <button
               onClick={() => {
                 setViewEventModal(false);
@@ -251,7 +245,6 @@ export default function HomePage() {
           </div>
         </Modal>
       )}
-
       <Loader isLoading={isLoading} />
     </div>
   );

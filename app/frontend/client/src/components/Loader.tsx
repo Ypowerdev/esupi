@@ -164,7 +164,7 @@ const LoaderText = styled.p`
   margin: 0 0 -20px 0;
   font-family: "Courier New", monospace;
   font-size: 1.2rem;
-  color: rgb(3, 105, 161);
+  color: rgba(18, 81, 25, 1);
   display: flex;
   gap: 5px;
   line-height: 1;
@@ -183,7 +183,7 @@ const GraphPaper = styled.rect`
 `;
 
 const GraphLine = styled.path`
-  stroke: rgb(3, 105, 161);
+  stroke: rgba(18, 81, 25, 1);
   stroke-width: 2;
   fill: none;
   stroke-dasharray: 1000;
@@ -192,7 +192,7 @@ const GraphLine = styled.path`
 `;
 
 const SensorDot = styled.circle`
-  fill: rgb(3, 105, 161);
+  fill: rgba(18, 81, 25, 1);
   offset-path: path(
     "M20,75 C40,45 60,105 80,65 C100,25 120,85 140,55 C160,25 180,95 190,75"
   );
@@ -206,7 +206,7 @@ const Dot = styled.span`
   width: 6px;
   height: 6px;
   margin-bottom: 5px;
-  background: rgb(3, 105, 161);
+  background: rgba(18, 81, 25, 1);
   border-radius: 50%;
   animation: ${pulseDots} 1s infinite;
 

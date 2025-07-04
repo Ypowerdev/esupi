@@ -14,22 +14,25 @@ export const CloseEventForm = ({ onSubmit, onCancel }: CloseEventFormProps) => {
     formState: { errors },
   } = useForm<CloseEventFormData>({
     defaultValues: {
-      comment: ''
-    }
+      comment: "",
+    },
   });
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <div className="mb-4">
-        <label htmlFor="comment" className="block text-sm font-medium text-gray-700 mb-1">
+        <label
+          htmlFor="comment"
+          className="block text-sm font-medium text-gray-700 mb-1"
+        >
           Комментарий*
         </label>
         <textarea
           id="comment"
           className={`w-full px-3 py-2 border resize-none ${
-            errors.comment ? 'border-red-500' : 'border-gray-300'
+            errors.comment ? "border-red-500" : "border-gray-300"
           } rounded-md shadow-sm focus:outline-none focus:ring-2 ${
-            errors.comment ? 'focus:ring-red-500' : 'focus:ring-blue-500'
+            errors.comment ? "focus:ring-red-500" : "focus:ring-blue-500"
           } focus:border-transparent`}
           {...register("comment", { required: "Это поле обязательно" })}
         />
@@ -41,7 +44,7 @@ export const CloseEventForm = ({ onSubmit, onCancel }: CloseEventFormProps) => {
       <div className="flex justify-end space-x-3">
         <button
           type="submit"
-          className="px-4 py-2 text-sm font-medium text-white bg-sky-700 rounded-md hover:bg-sky-700"
+          className="px-4 py-2 text-sm font-medium text-white bg-green-800 rounded-md hover:bg-green-700"
         >
           Отправить
         </button>

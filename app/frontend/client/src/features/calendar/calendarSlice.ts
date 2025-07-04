@@ -38,18 +38,20 @@ const calendarSlice = createSlice({
       state.events.push(action.payload);
     },
     editEvent: (state, action: PayloadAction<CalendarEvent>) => {
-      const cleanId = action.payload.id.replace(/\D/g, "");
-
-      state.events = state.events.map((event) =>
-        event.id === cleanId
-          ? {
-              ...event,
-              title: action.payload.title,
-              start: action.payload.start,
-              slotDuration: action.payload.slotDuration,
-            }
-          : event
-      );
+      console.log(action);
+      state.events = state.events.map((event) => {
+        if (String(event.id) === String(action.payload.id)) {
+          console.log("doh");
+          return {
+            ...event,
+            title: action.payload.title,
+            slotDuration: action.payload.slotDuration,
+            start: action.payload.start,
+          };
+        } else {
+          return event;
+        }
+      });
     },
     deleteEvent: (state, action: PayloadAction<string>) => {
       console.log(action.payload, state.events);

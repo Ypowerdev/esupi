@@ -59,12 +59,12 @@
   cursor: pointer;
   transition: background-color linear 0.1s;
   height: 100px;
-  overflow: hidden;
+  /* overflow: hidden; */
   padding: 0px 13px;
 }
 .fc-daygrid-day-events {
   max-height: 120px;
-  overflow-y: auto;
+  /* overflow-y: auto; */
   scrollbar-width: none;
 }
 
@@ -77,14 +77,18 @@
   border-radius: 16px;
 }
 
-/* .fc-daygrid-day-frame:hover {
+.fc-daygrid-day-frame:hover {
   background-color: rgba(167, 184, 169, 0.1);
-} */
+}
 
 .fc-event {
   max-width: fit-content;
-  overflow: hidden;
+  /* overflow: hidden; */
   white-space: nowrap;
+}
+
+.fc-daygrid-dot-event {
+  padding: 0;
 }
 
 .fc-event-title {
@@ -102,13 +106,14 @@
   border-color: rgba(18, 81, 25, 1);
   border-radius: 6.25rem !important;
 }
-.fc .fc-today-button {
+
+.fc .fc-toolbar button {
   font-size: 1rem;
-  padding: 0.5rem 1.5rem;
+  padding: 0.5rem 1.3rem;
   margin-right: 1.5rem;
 }
 .fc .fc-icon {
-  width: 1.125rem;
+  width: 6px;
 }
 
 .fc .fc-button:hover {
@@ -128,10 +133,10 @@
 }
 .fc .fc-button-group .fc-button:last-child {
   margin-right: 0;
-  width: 2.5rem;
+  width: 20px;
 }
 .fc .fc-button-group .fc-button:first-child {
-  width: 2.5rem;
+  width: 20px;
   margin-left: 0px;
 }
 .fc .fc-button-group .fc-icon {
@@ -148,9 +153,14 @@
   align-items: center;
   justify-content: start;
 }
+.fc-daygrid-event-harness:hover {
+  background-color: rgb(178, 185, 179);
+}
+
 .fc-daygrid-day-events {
   font-size: 16px;
 }
+
 .fc-direction-ltr .fc-daygrid-event .fc-event-time {
   width: 38px;
   font-weight: 600;
@@ -160,6 +170,9 @@
 .fc-event {
   margin-left: 0px !important;
 }
+.fc-event:hover {
+  background-color: transparent !important;
+}
 .fc-event-title {
   font-weight: 400 !important;
 }
@@ -167,12 +180,13 @@
 .fc-daygrid-event-dot {
   background-color: rgba(18, 81, 25, 1) !important;
   border-color: rgba(18, 81, 25, 1) !important;
-  width: 0.1px !important;
-  height: 22px !important;
-  border-top-left-radius: 5px;
-  border-bottom-left-radius: 5px;
+  width: 0.0001px !important;
+  height: 21.6px !important;
+  border-top-left-radius: 5.3px;
+  border-bottom-left-radius: 5.3px;
   border-top-right-radius: 0;
   border-bottom-right-radius: 0;
+  margin-bottom: 1px;
   margin-left: 0 !important;
   padding-left: 0 !important;
   margin-right: 6px;
@@ -180,6 +194,12 @@
 .fc-day-today {
   background-color: rgba(18, 81, 25, 0.1) !important;
 }
+/* .fc .fc-daygrid-day-frame,
+.fc-scrollgrid-sync-inner {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: unset;
+} */
 
 .rdp-root {
   padding: 7px;
