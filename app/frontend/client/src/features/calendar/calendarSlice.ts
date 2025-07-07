@@ -4,7 +4,7 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 interface CalendarState {
   events: CalendarEvent[];
-  currentEvent: CalendarEvent | null;
+  currentEvent: CalendarEvent;
 }
 
 const initialState: CalendarState = {
@@ -24,7 +24,7 @@ const initialState: CalendarState = {
   ],
   currentEvent: {} as CalendarEvent,
 };
-console.log("state", initialState);
+
 const calendarSlice = createSlice({
   name: "calendar",
   initialState,
@@ -38,15 +38,16 @@ const calendarSlice = createSlice({
       state.events.push(action.payload);
     },
     editEvent: (state, action: PayloadAction<CalendarEvent>) => {
-      console.log(action);
+      console.log("a", action);
       state.events = state.events.map((event) => {
         if (String(event.id) === String(action.payload.id)) {
-          console.log("doh");
           return {
             ...event,
+            id: action.payload,
             title: action.payload.title,
             slotDuration: action.payload.slotDuration,
-            start: action.payload.start,
+            start: new Date(action.payload.start),
+            end: new Date(action.payload.end),
           };
         } else {
           return event;

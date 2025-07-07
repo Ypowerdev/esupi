@@ -29,10 +29,10 @@ export function getFormattedSlot(date: Date | null): string {
   let endTime;
   switch (startTime) {
     case "09:00":
-      endTime = "13:00";
+      endTime = "09:30";
       break;
     case "10:00":
-      endTime = "14:00";
+      endTime = "10:30";
       break;
   }
 

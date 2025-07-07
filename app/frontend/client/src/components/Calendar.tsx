@@ -4,9 +4,10 @@ import dayGridPlugin from "@fullcalendar/daygrid";
 import interactionPlugin from "@fullcalendar/interaction";
 import { CalendarApi, CalendarOptions } from "@fullcalendar/core";
 import { CalendarEvent } from "@/types";
-import { formatISO } from "date-fns";
+import { format, formatISO } from "date-fns";
 import { pluralizePeople } from "@/lib/utils";
 import { forwardRef, useImperativeHandle, useRef, useState } from "react";
+import { EventCard } from "./EventCard";
 
 interface CustomCalendarProps extends Omit<CalendarOptions, "events"> {
   events?: CalendarEvent[];
@@ -22,24 +23,68 @@ export const Calendar = forwardRef<CalendarApi, CustomCalendarProps>(
 
     useImperativeHandle(ref, () => calendarRef.current!.getApi(), []);
 
-    const { events = [], dateClick, eventClick, eventDrop } = props;
+    const { events, dateClick, eventClick, eventDrop } = props;
+    console.log("events", events);
     function groupByTime(events: CalendarEvent[]) {
       const grouped = new Map<string, CalendarEvent[]>();
       events.forEach((e) => {
-        const key = formatISO(new Date(e.start));
+        console.log("e", e);
+        const key = format(new Date(e.start), "yyyy-MM-dd");
         if (!grouped.has(key)) grouped.set(key, []);
         grouped.get(key)!.push(e);
       });
       return Array.from(grouped.entries()).map(([start, group], idx) => ({
         id: `${idx}`,
-        title: pluralizePeople(group.length),
-        start,
+        title:
+          currentView === "dayGridMonth"
+            ? pluralizePeople(group.length)
+            : group.map((item) => item.title).join(", "),
+        start: new Date(start),
       }));
     }
 
     const visibleEvents =
-      currentView === "dayGridMonth" ? groupByTime(events) : events;
+      currentView === "dayGridMonth" ? groupByTime(events ?? []) : events;
 
+    const renderEventContent = (arg: any, currentView: string) => {
+      console.log("arg", arg);
+
+      const group = arg.event;
+      console.log("gr", group);
+      if (!group) return null;
+
+      return (
+        <div
+          className="relative bg-[rgb(178, 185, 179)] rounded-md px-4 py-1 text-sm text-black-900 flex items-center gap-2"
+          style={{
+            backgroundColor: "rgba(18, 81, 25, 0.1)",
+            width: "190px",
+          }}
+          onMouseEnter={(e) =>
+            (e.currentTarget.style.backgroundColor = "rgb(178, 185, 179)")
+          }
+          onMouseLeave={(e) =>
+            (e.currentTarget.style.backgroundColor = "rgba(18, 81, 25, 0.1)")
+          }
+        >
+          <div
+            className="absolute left-0"
+            style={{
+              backgroundColor: "rgba(18, 81, 25, 1)",
+              width: "4px",
+              height: "27px",
+              borderTopLeftRadius: "6px",
+              borderBottomLeftRadius: "6px",
+              borderTopRightRadius: "0px",
+              borderBottomRightRadius: "0px",
+              top: "0px",
+            }}
+          />
+          <span className="font-semibold">{arg.timeText}</span>
+          <span>{arg.event.title}</span>
+        </div>
+      );
+    };
     return (
       <FullCalendar
         headerToolbar={{
@@ -55,6 +100,9 @@ export const Calendar = forwardRef<CalendarApi, CustomCalendarProps>(
         locale="ru"
         dayMaxEvents={false}
         firstDay={1}
+        validRange={{
+          start: new Date(),
+        }}
         eventTimeFormat={{
           hour: "2-digit",
           minute: "2-digit",
@@ -67,6 +115,7 @@ export const Calendar = forwardRef<CalendarApi, CustomCalendarProps>(
           day: "день",
           list: "лист",
         }}
+        eventContent={(arg) => renderEventContent(arg, currentView)}
         events={visibleEvents}
         dateClick={dateClick}
         eventClick={eventClick}

@@ -13,7 +13,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { FaRegClock } from "react-icons/fa6";
 import { EventCard } from "./EventCard";
 
 interface CustomCalendarProps extends Omit<CalendarOptions, "events"> {
@@ -26,14 +25,16 @@ interface CustomCalendarProps extends Omit<CalendarOptions, "events"> {
 export const Calendar = forwardRef<CalendarApi, CustomCalendarProps>(
   (props, ref) => {
     const calendarRef = useRef<FullCalendar | null>(null);
+    const [heightsByDate, setHeightsByDate] = useState<
+      Record<string, number[]>
+    >({});
 
-    const [heights, setHeights] = useState<number[]>([]);
-
-    const setHeightAtIndex = (index: number, height: number) => {
-      setHeights((prev) => {
-        const copy = [...prev];
-        copy[index] = height;
-        return copy;
+    const setHeightAtIndex = (date: string, index: number, height: number) => {
+      setHeightsByDate((prev) => {
+        const current = prev[date] || [];
+        const updated = [...current];
+        updated[index] = height;
+        return { ...prev, [date]: updated };
       });
     };
 
@@ -42,7 +43,6 @@ export const Calendar = forwardRef<CalendarApi, CustomCalendarProps>(
     useImperativeHandle(ref, () => calendarRef.current!.getApi(), []);
 
     const { events = [], dateClick, eventClick, eventDrop } = props;
-    console.log(props);
 
     function groupByMounth(events: CalendarEvent[]) {
       const grouped = new Map<string, CalendarEvent[]>();
@@ -59,6 +59,7 @@ export const Calendar = forwardRef<CalendarApi, CustomCalendarProps>(
     }
 
     function groupByWeek(events: CalendarEvent[]) {
+      console.log("ev", events);
       const grouped = new Map<
         string,
         {
@@ -108,21 +109,25 @@ export const Calendar = forwardRef<CalendarApi, CustomCalendarProps>(
     const renderEventContent = (arg: any, currentView: string) => {
       console.log("arg", arg);
       if (currentView === "dayGridWeek") {
-        const group = arg.event.extendedProps.groups?.[0];
+        const date = format(new Date(arg.event.start), "yyyy-MM-dd");
         const index = arg.event.extendedProps.index || 0;
+        const group = arg.event.extendedProps.groups?.[0];
         if (!group) return null;
 
-        const spacing = -28;
-        const topOffset = heights
-          .slice(0, index)
-          .reduce((sum, h) => sum + (h ?? 0) + spacing, 0);
-        console.log("top", topOffset);
         return (
-          <div style={{ position: "relative", top: `${topOffset}px` }}>
-            <EventCard group={group} />
+          <div
+            style={{ position: "relative", height: "auto", minHeight: "30px" }}
+          >
+            <EventCard
+              group={group}
+              index={index}
+              date={date}
+              setHeight={setHeightAtIndex}
+            />
           </div>
         );
       }
+
       // Для dayGridMonth
       return (
         <div
@@ -184,7 +189,6 @@ export const Calendar = forwardRef<CalendarApi, CustomCalendarProps>(
           minute: "2-digit",
           hour12: false,
         }}
-        eventDisplay="list-item"
         buttonText={{
           today: "сегодня",
           month: "месяц",
@@ -192,6 +196,7 @@ export const Calendar = forwardRef<CalendarApi, CustomCalendarProps>(
           day: "день",
           list: "лист",
         }}
+        height="100%"
         slotEventOverlap={false}
         eventOverlap={false}
         eventContent={(arg) => renderEventContent(arg, currentView)}
@@ -199,7 +204,7 @@ export const Calendar = forwardRef<CalendarApi, CustomCalendarProps>(
         dateClick={dateClick}
         eventClick={eventClick}
         eventDrop={eventDrop}
-        {...events}
+        // {...events}
       />
     );
   }

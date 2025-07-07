@@ -19,12 +19,10 @@ import {
   setCurrentEvent,
 } from "@/features/calendar/calendarSlice";
 import { useAppDispatch, useAppSelector } from "@/hooks/hooks";
-import { Calendar } from "@/components/Calendar";
+import { Calendar } from "@/components/CalendarTwo";
 
-const slots = ["09:00-13:00", "10:00-14:00"];
-let ad = "10:00-14:00";
+const slots = ["09:00-09:59", "10:00-10:59"];
 
-console.log("ad", ad.split("-")[1]);
 export default function HomePage() {
   const { user } = useAuth();
   const dispatch = useAppDispatch();
@@ -133,6 +131,7 @@ export default function HomePage() {
         dateClick={handleSelectDay}
         eventClick={handleEventClick}
         eventDrop={(eventDropInfo) => {
+          console.log("info", eventDropInfo);
           dispatch(
             setCurrentEvent({
               id: eventDropInfo.event.id,
@@ -142,7 +141,9 @@ export default function HomePage() {
               slotDuration: getFormattedSlot(eventDropInfo.event.start),
             })
           );
-          setCurrentClickDay(getFormattedDate(eventDropInfo.event.start));
+          setCurrentClickDay(
+            getFormattedDate(new Date(eventDropInfo.event.start!))
+          );
           setEditEventModal(true);
         }}
         droppable={true}
@@ -151,10 +152,7 @@ export default function HomePage() {
         firstDay={1}
         fixedWeekCount={false}
         weekends={false}
-        // запрещает отображение и взаимодействие с прошлыми датами
-        validRange={{
-          start: new Date(),
-        }}
+        eventOverlap={false}
         viewDidMount={(args) => {
           setCalendarView(args.view.type);
           if (args.view.type === "dayGridWeek" && pendingEventClick) {
@@ -211,7 +209,7 @@ export default function HomePage() {
               <h3 className="text-lg font-semibold">{currentEvent!.title}</h3>
             </div>
             <div className="flex items-center text-gray-600 mb-1">
-              <span>{getFormattedDate(currentEvent!.start)}</span>
+              <span>{getFormattedDate(currentEvent.start)}</span>
             </div>
             <div className="flex items-center text-gray-600">
               <span>{currentEvent!.slotDuration}</span>
