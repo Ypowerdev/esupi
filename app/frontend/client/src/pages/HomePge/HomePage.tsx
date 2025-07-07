@@ -47,12 +47,12 @@ export default function HomePage() {
       dispatch(
         addEvent({
           id: String(events.length),
-          title: `${data.lastName} ${data.firstName}`,
+          title: `${data.lastName} ${data.firstName} ${data.middleName}`,
           start: new Date(
             `${currentClickDay}T${data.slotDuration.split("-")[0]}`
           ),
           end: new Date(
-            `${currentClickDay}T${data.slotDuration.split("-")[0]}`
+            `${currentClickDay}T${data.slotDuration.split("-")[1]}`
           ),
           slotDuration: data.slotDuration,
         })
@@ -65,15 +65,22 @@ export default function HomePage() {
     }
   };
 
+  const handleClick = (id: string) => {
+    const event = events.find((e) => e.id === id);
+    if (event) {
+      dispatch(setCurrentEvent(event));
+      setCurrentClickDay("");
+      setViewEventModal(true);
+    }
+  };
   const handleEditEvent = (data: FormData) => {
+    const eventDate = currentClickDay || getFormattedDate(currentEvent.start); // <-- если день не выбран, использовать дату текущего события
     dispatch(
       editEvent({
-        id: String(currentEvent!.id),
-        title: `${data.lastName} ${data.firstName}`,
-        start: new Date(
-          `${currentClickDay}T${data.slotDuration.split("-")[0]}`
-        ),
-        end: new Date(`${currentClickDay}T${data.slotDuration.split("-")[1]}`),
+        id: String(currentEvent.id),
+        title: `${data.lastName} ${data.firstName} ${data.middleName}`,
+        start: new Date(`${eventDate}T${data.slotDuration.split("-")[0]}`),
+        end: new Date(`${eventDate}T${data.slotDuration.split("-")[1]}`),
         slotDuration: data.slotDuration,
       })
     );
@@ -81,7 +88,6 @@ export default function HomePage() {
   };
 
   const handleDeleteEvent = (id: string) => {
-    console.log("delete", id);
     dispatch(deleteEvent(id));
     setViewEventModal(false);
     toast({ title: "Запись удалена!", variant: "default" });
@@ -93,7 +99,6 @@ export default function HomePage() {
   };
 
   const handleEventClick = (info: EventClickArg) => {
-    console.log("eventcl", info);
     const calendarApi = calendarRef.current;
     if (!calendarApi) return;
 
@@ -104,16 +109,11 @@ export default function HomePage() {
       calendarApi.changeView("dayGridWeek", info.event.start);
       setPendingEventClick(info);
     } else {
-      dispatch(
-        setCurrentEvent({
-          id: info.event.id,
-          title: info.event.title,
-          start: info.event.start ?? new Date(),
-          end: info.event.end ?? new Date(),
-          slotDuration: getFormattedSlot(info.event.start),
-        })
-      );
-      setViewEventModal(true);
+      const event = events.find((e) => e.id === info.event.id);
+      if (event) {
+        dispatch(setCurrentEvent(event));
+        setViewEventModal(true);
+      }
     }
   };
 
@@ -143,6 +143,7 @@ export default function HomePage() {
           setCurrentClickDay(getFormattedDate(eventDropInfo.event.start));
           setEditEventModal(true);
         }}
+        handleClick={handleClick}
         droppable={true}
         events={events}
         showNonCurrentDates={false}

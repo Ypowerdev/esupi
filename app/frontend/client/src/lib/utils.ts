@@ -51,7 +51,6 @@ export function pluralizePeople(count: number): string {
 }
 
 export function groupByWeek(events: CalendarEvent[]) {
-  console.log("ev", events);
   const grouped = new Map<
     string,
     {
@@ -110,4 +109,16 @@ export function groupByMounth(events: CalendarEvent[]) {
     title: pluralizePeople(group.length),
     start,
   }));
+}
+
+export function getInitials(words: string): string {
+  const parts = words.trim().split(/\s+/);
+  return parts
+    .map((word, index) => {
+      if (index === 0) {
+        return word.charAt(0).toUpperCase() + word.slice(1);
+      }
+      return word.charAt(0).toUpperCase() + ".";
+    })
+    .join(" ");
 }

@@ -31,25 +31,20 @@ const calendarSlice = createSlice({
 
   reducers: {
     addEvent: (state, action: PayloadAction<CalendarEvent>) => {
-      console.log("Comparing item.id and payload:");
-      state.events.forEach((item) => {
-        console.log("item.id:", item.id, "payload:", action.payload);
-      });
       state.events.push(action.payload);
     },
     editEvent: (state, action: PayloadAction<CalendarEvent>) => {
-      state.events = state.events.map((event) => {
-        if (String(event.id) === String(action.payload.id)) {
-          return {
-            ...event,
-            title: action.payload.title,
-            slotDuration: action.payload.slotDuration,
-            start: new Date(action.payload.start),
-          };
-        } else {
-          return event;
-        }
-      });
+      state.events = state.events.map((event) =>
+        String(event.id) === String(action.payload.id)
+          ? {
+              ...event,
+              title: action.payload.title,
+              slotDuration: action.payload.slotDuration,
+              start: action.payload.start,
+              end: action.payload.end,
+            }
+          : event
+      );
     },
     deleteEvent: (state, action: PayloadAction<string>) => {
       console.log(action.payload, state.events);
@@ -59,7 +54,6 @@ const calendarSlice = createSlice({
       });
     },
     setCurrentEvent: (state, action: PayloadAction<CalendarEvent>) => {
-      console.log("payload", action.payload);
       state.currentEvent = action.payload;
     },
   },

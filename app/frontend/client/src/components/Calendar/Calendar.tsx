@@ -3,10 +3,8 @@ import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import interactionPlugin from "@fullcalendar/interaction";
 import { CalendarApi, CalendarOptions } from "@fullcalendar/core";
-
 import { groupByMounth, groupByWeek } from "@/lib/utils";
 import { forwardRef, useImperativeHandle, useRef, useState } from "react";
-
 import { CalendarEvent } from "@/types/Calendar/Calendar";
 import { DayGridWeekCard } from "../DayGridWeekCard/DayGridWeekCard";
 import { DayGridMounthCard } from "../DayGridMounthCard/DayGridMounthCard";
@@ -16,22 +14,33 @@ interface CustomCalendarProps extends Omit<CalendarOptions, "events"> {
   dateClick?: CalendarOptions["dateClick"];
   eventClick?: CalendarOptions["eventClick"];
   eventDrop?: CalendarOptions["eventDrop"];
+  handleClick: (id: string) => void;
 }
 
 export const Calendar = forwardRef<CalendarApi, CustomCalendarProps>(
   (props, ref) => {
     const calendarRef = useRef<FullCalendar | null>(null);
     const [currentView, setCurrentView] = useState("dayGridMonth");
-    const { events = [], dateClick, eventClick, eventDrop } = props;
+    const {
+      events = [],
+      dateClick,
+      eventClick,
+      eventDrop,
+      handleClick,
+    } = props;
 
     useImperativeHandle(ref, () => calendarRef.current!.getApi(), []);
 
-    const renderEventContent = (arg: any, currentView: string) => {
+    const renderEventContent = (
+      arg: any,
+      currentView: string,
+      handleClick: (id: string) => void
+    ) => {
       if (currentView === "dayGridWeek") {
         const group = arg.event.extendedProps.groups?.[0];
         if (!group) return null;
 
-        return <DayGridWeekCard group={group} />;
+        return <DayGridWeekCard group={group} handleClick={handleClick} />;
       }
 
       // Для dayGridMonth
@@ -75,7 +84,9 @@ export const Calendar = forwardRef<CalendarApi, CustomCalendarProps>(
         height="100%"
         slotEventOverlap={false}
         eventOverlap={false}
-        eventContent={(arg) => renderEventContent(arg, currentView)}
+        eventContent={(arg) =>
+          renderEventContent(arg, currentView, handleClick)
+        }
         events={visibleEvents}
         dateClick={dateClick}
         eventClick={eventClick}
