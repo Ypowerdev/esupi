@@ -1,8 +1,8 @@
 import { useState } from "react";
-import Sidebar from "@/components/Sidebar";
-import Header from "@/components/Header";
+import Sidebar from "@/components/SideBar/Sidebar";
+import Header from "@/components/Header/Header";
 import { useAuth } from "@/hooks/use-auth";
-import Loader from "@/components/Loader";
+import Loader from "@/components/Loader/Loader";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(true);

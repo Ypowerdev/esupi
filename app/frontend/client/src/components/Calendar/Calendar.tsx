@@ -1,0 +1,87 @@
+// Calendar.tsx
+import FullCalendar from "@fullcalendar/react";
+import dayGridPlugin from "@fullcalendar/daygrid";
+import interactionPlugin from "@fullcalendar/interaction";
+import { CalendarApi, CalendarOptions } from "@fullcalendar/core";
+
+import { groupByMounth, groupByWeek } from "@/lib/utils";
+import { forwardRef, useImperativeHandle, useRef, useState } from "react";
+
+import { CalendarEvent } from "@/types/Calendar/Calendar";
+import { DayGridWeekCard } from "../DayGridWeekCard/DayGridWeekCard";
+import { DayGridMounthCard } from "../DayGridMounthCard/DayGridMounthCard";
+
+interface CustomCalendarProps extends Omit<CalendarOptions, "events"> {
+  events?: CalendarEvent[];
+  dateClick?: CalendarOptions["dateClick"];
+  eventClick?: CalendarOptions["eventClick"];
+  eventDrop?: CalendarOptions["eventDrop"];
+}
+
+export const Calendar = forwardRef<CalendarApi, CustomCalendarProps>(
+  (props, ref) => {
+    const calendarRef = useRef<FullCalendar | null>(null);
+    const [currentView, setCurrentView] = useState("dayGridMonth");
+    const { events = [], dateClick, eventClick, eventDrop } = props;
+
+    useImperativeHandle(ref, () => calendarRef.current!.getApi(), []);
+
+    const renderEventContent = (arg: any, currentView: string) => {
+      if (currentView === "dayGridWeek") {
+        const group = arg.event.extendedProps.groups?.[0];
+        if (!group) return null;
+
+        return <DayGridWeekCard group={group} />;
+      }
+
+      // Для dayGridMonth
+      return <DayGridMounthCard arg={arg} />;
+    };
+
+    const visibleEvents =
+      currentView === "dayGridMonth"
+        ? groupByMounth(events)
+        : currentView === "dayGridWeek"
+        ? groupByWeek(events)
+        : events;
+
+    return (
+      <FullCalendar
+        headerToolbar={{
+          right: "prev,next today",
+          center: "title",
+          left: currentView === "dayGridWeek" ? "dayGridMonth" : "",
+        }}
+        datesSet={(arg) => setCurrentView(arg.view.type)}
+        ref={calendarRef}
+        plugins={[dayGridPlugin, interactionPlugin]}
+        initialView="dayGridMonth"
+        editable
+        locale="ru"
+        dayMaxEvents={false}
+        firstDay={1}
+        eventTimeFormat={{
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        }}
+        buttonText={{
+          today: "сегодня",
+          month: "месяц",
+          week: "неделя",
+          day: "день",
+          list: "лист",
+        }}
+        height="100%"
+        slotEventOverlap={false}
+        eventOverlap={false}
+        eventContent={(arg) => renderEventContent(arg, currentView)}
+        events={visibleEvents}
+        dateClick={dateClick}
+        eventClick={eventClick}
+        eventDrop={eventDrop}
+        // {...events}
+      />
+    );
+  }
+);

@@ -1,6 +1,5 @@
 import { useForm } from "react-hook-form";
-import { CalendarEvent, CloseEventFormData } from "@/types";
-import { getFormattedTime } from "@/lib/utils";
+import { CloseEventFormData } from "@/types/Form/Form";
 
 interface CloseEventFormProps {
   onSubmit: (data: CloseEventFormData) => void;

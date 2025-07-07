@@ -51,10 +51,6 @@ export default function AuthPage() {
       <div className="relative flex w-full max-w-7.5xl bg-white rounded-xl">
         <div className="w-[1340px] h-[420px] rounded-xl shadow-[0_0_30px_rgba(0,0,0,0.1)]">
           <div className="min-w-[600px] lg:w-1/3 p-8 lg:p-12 ">
-            {/* <h1 className="text-3xl font-bold text-black-500 mb-4">
-              ЕСУПИ 1.0
-            </h1> */}
-
             <Card>
               <CardHeader>
                 <CardTitle>Вход в систему</CardTitle>

@@ -1,5 +1,5 @@
 import { RootState } from "@/app/store";
-import { CalendarEvent } from "@/types";
+import { CalendarEvent } from "@/types/Calendar/Calendar";
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 interface CalendarState {
@@ -38,16 +38,13 @@ const calendarSlice = createSlice({
       state.events.push(action.payload);
     },
     editEvent: (state, action: PayloadAction<CalendarEvent>) => {
-      console.log("a", action);
       state.events = state.events.map((event) => {
         if (String(event.id) === String(action.payload.id)) {
           return {
             ...event,
-            id: action.payload,
             title: action.payload.title,
             slotDuration: action.payload.slotDuration,
             start: new Date(action.payload.start),
-            end: new Date(action.payload.end),
           };
         } else {
           return event;

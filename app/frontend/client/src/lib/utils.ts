@@ -1,4 +1,6 @@
+import { CalendarEvent } from "@/types/Calendar/Calendar";
 import { type ClassValue, clsx } from "clsx";
+import { format, formatISO } from "date-fns";
 import { twMerge } from "tailwind-merge";
 
 export function cn(...inputs: ClassValue[]) {
@@ -46,4 +48,66 @@ export function pluralizePeople(count: number): string {
   }
 
   return `${count} человек`;
+}
+
+export function groupByWeek(events: CalendarEvent[]) {
+  console.log("ev", events);
+  const grouped = new Map<
+    string,
+    {
+      date: string;
+      timeRange: string;
+      people: { id: string; title: string }[];
+    }
+  >();
+
+  for (const event of events) {
+    const date = format(new Date(event.start), "yyyy-MM-dd");
+    const startTime = format(new Date(event.start), "HH:mm");
+    const endTime = format(new Date(event.end), "HH:mm");
+    const timeRange = `${startTime}-${endTime}`;
+    const key = `${date}-${timeRange}`;
+
+    if (!grouped.has(key)) {
+      grouped.set(key, { date, timeRange, people: [] });
+    }
+
+    grouped.get(key)!.people.push({ id: event.id, title: event.title });
+  }
+
+  return Array.from(grouped.values()).map(
+    ({ date, timeRange, people }, idx) => ({
+      id: `event-${date}-${timeRange}`,
+      start: `${date}T${timeRange.split("-")[0]}:00`,
+      end: `${date}T${timeRange.split("-")[1]}:00`,
+      title: people.map((p) => p.title).join(", "),
+      extendedProps: {
+        index: idx,
+        groups: [
+          {
+            id: `group-${idx}`,
+            time: timeRange,
+            names: people.map((person) => ({
+              id: person.id,
+              value: person.title,
+            })),
+          },
+        ],
+      },
+    })
+  );
+}
+
+export function groupByMounth(events: CalendarEvent[]) {
+  const grouped = new Map<string, CalendarEvent[]>();
+  events.forEach((e) => {
+    const key = formatISO(new Date(e.start));
+    if (!grouped.has(key)) grouped.set(key, []);
+    grouped.get(key)!.push(e);
+  });
+  return Array.from(grouped.entries()).map(([start, group], idx) => ({
+    id: `${idx}`,
+    title: pluralizePeople(group.length),
+    start,
+  }));
 }
