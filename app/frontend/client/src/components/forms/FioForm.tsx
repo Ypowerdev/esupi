@@ -134,7 +134,7 @@ export const FioForm = ({
               className={`w-full px-3 py-2 border rounded-md ${
                 errors.email ? "border-red-500" : "border-gray-300"
               }`}
-              placeholder="Введите имя"
+              placeholder="Введите email"
               {...register("email", { required: "Это поле обязательно" })}
             />
             {errors.email && (
@@ -157,7 +157,7 @@ export const FioForm = ({
               className={`w-full px-3 py-2 border rounded-md ${
                 errors.phone ? "border-red-500" : "border-gray-300"
               }`}
-              placeholder="Введите имя"
+              placeholder="Введите номер телефона"
               {...register("phone", { required: "Это поле обязательно" })}
             />
             {errors.phone && (
