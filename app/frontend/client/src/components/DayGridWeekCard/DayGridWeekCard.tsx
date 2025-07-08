@@ -1,6 +1,4 @@
-// EventCard.tsx
 import { getInitials } from "@/lib/utils";
-import { CalendarOptions, EventClickArg } from "@fullcalendar/core/index.js";
 import { useRef } from "react";
 import { FaRegClock } from "react-icons/fa6";
 
@@ -22,39 +20,45 @@ export function DayGridWeekCard({ group, handleClick }: IEventCardProps) {
 
   return (
     <div
-      className="absolute left-0 max-h-[100%]"
+      className="bg-[#1251191A] pr-2"
       style={{
-        backgroundColor: "rgba(18, 81, 25, 1)",
-        width: "4px",
-        borderTopLeftRadius: "6px",
-        borderBottomLeftRadius: "6px",
-        borderTopRightRadius: "0px",
-        borderBottomRightRadius: "0px",
-        top: "0px",
+        width: "100%",
+        display: "block",
+        boxSizing: "border-box",
         position: "relative",
+        borderRadius: "4px",
       }}
     >
-      <div style={{ height: "auto", minHeight: "30px" }}>
-        <div
-          ref={ref}
-          className="bg-[#1251191A] rounded-md px-3 py-2 shadow-sm w-[190px]"
-        >
-          <div className="pl-3 flex items-center gap-2 text-black font-semibold">
-            <FaRegClock />
-            {group.time.split("-")[0]}
-          </div>
-          <ul className="pl-6 text-black text-sm list-disc marker:text-green-800">
-            {group.names.map((name) => (
-              <li
-                className="pt-1 marker:hover:text-green-700 hover:text-green-800"
-                key={name.id}
-                onClick={() => handleClick(name.id)}
-              >
-                {getInitials(name.value)}
-              </li>
-            ))}
-          </ul>
+      {/* Зелёная полоска слева */}
+      <div
+        className="absolute left-0 top-0 h-full"
+        style={{
+          backgroundColor: "rgba(18, 81, 25, 1)",
+          width: "4px",
+          borderTopLeftRadius: "6px",
+          borderBottomLeftRadius: "6px",
+        }}
+      />
+
+      {/* Контент карточки */}
+      <div ref={ref} className="rounded-md px-3 py-2 shadow-sm">
+        <div className="flex items-center gap-3 text-black font-semibold mb-2">
+          <FaRegClock className="text-green-900" />
+          {group.time.split("-")[0]}
         </div>
+        <ul className="pl-6 text-black text-sm list-disc marker:text-green-800 list-insides">
+          {group.names.map((name) => (
+            <li
+              key={name.id}
+              onClick={() => handleClick(name.id)}
+              className="leading-5 hover:text-green-800"
+            >
+              <span className="truncate inline-block w-full align-middle">
+                {getInitials(name.value)}
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );

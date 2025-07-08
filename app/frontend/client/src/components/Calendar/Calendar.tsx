@@ -1,4 +1,3 @@
-// Calendar.tsx
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import interactionPlugin from "@fullcalendar/interaction";
@@ -58,8 +57,8 @@ export const Calendar = forwardRef<CalendarApi, CustomCalendarProps>(
       <FullCalendar
         headerToolbar={{
           right: "prev,next today",
-          center: "title",
-          left: currentView === "dayGridWeek" ? "dayGridMonth" : "",
+          center: currentView === "dayGridWeek" ? "title" : "",
+          left: currentView === "dayGridWeek" ? "dayGridMonth" : "title",
         }}
         datesSet={(arg) => setCurrentView(arg.view.type)}
         ref={calendarRef}
@@ -73,6 +72,12 @@ export const Calendar = forwardRef<CalendarApi, CustomCalendarProps>(
           hour: "2-digit",
           minute: "2-digit",
           hour12: false,
+        }}
+        dayHeaderFormat={{ weekday: "long" }}
+        dayCellContent={(arg) => {
+          const day = arg.date.getDate();
+          console.log("arg", arg.dayNumberText);
+          return <div className="pr-1 pt-1 text-[16px] font-normal">{day}</div>;
         }}
         buttonText={{
           today: "сегодня",
