@@ -2,44 +2,9 @@ import React from "react";
 import { useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
-import { FiUsers, FiCheckSquare, FiSettings } from "react-icons/fi";
-import {
-  AiOutlineCalendar,
-  AiOutlineUser,
-  AiOutlinePullRequest,
-  AiOutlineUserAdd,
-  AiOutlineFileDone,
-} from "react-icons/ai";
-
-interface NavItemProps {
-  path: string;
-  label: string;
-  icon: React.ReactElement;
-  isActive?: boolean;
-  onClick?: () => void;
-}
-
-const NavItem = ({ path, label, icon, isActive, onClick }: NavItemProps) => (
-  <a
-    onClick={onClick}
-    className={cn(
-      "group flex items-center px-4 py-2 text-base font-medium cursor-pointer",
-      isActive
-        ? "bg-green-800 text-white"
-        : "text-neutral-500 hover:bg-neutral-100"
-    )}
-  >
-    <span
-      className={cn(
-        "mr-3 text-xl",
-        isActive ? "text-white" : "text-neutral-500"
-      )}
-    >
-      {icon}
-    </span>
-    {label}
-  </a>
-);
+import { NavItem } from "./NavItem";
+import { navItemsByRole } from "./NavItemsByRole";
+import { INavItemProps } from "@/types/NavItem/NavItem";
 
 interface SidebarProps {
   isOpen: boolean;
@@ -53,104 +18,20 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
     ? user.roles.filter((role) => role !== "ROLE_USER")[0]
     : "";
 
-  let navItems: NavItemProps[] = [];
+  let navItems: INavItemProps[] = [];
 
   switch (userRole) {
     case "ROLE_ADMIN":
-      navItems = [
-        {
-          path: "/home",
-          label: "Календарь",
-          icon: <AiOutlineCalendar />,
-        },
-        {
-          path: "/home-28",
-          label: "Кандидаты",
-          icon: <FiUsers />,
-        },
-        {
-          path: "/home-27",
-          label: "Результаты",
-          icon: <FiCheckSquare />,
-        },
-        {
-          path: "/home-26",
-          label: "Пользователи",
-          icon: <AiOutlineUser />,
-        },
-        {
-          path: "/home-25",
-          label: "Настройки",
-          icon: <FiSettings />,
-        },
-      ];
+      navItems = navItemsByRole.ROLE_ADMIN;
       break;
     case "ROLE_HR":
-      navItems = [
-        {
-          path: "/home",
-          label: "Календарь",
-          icon: <AiOutlineCalendar />,
-        },
-        {
-          path: "/home-24",
-          label: "Мои кандидаты",
-          icon: <FiUsers />,
-        },
-        {
-          path: "/home-23",
-          label: "Запрос слота",
-          icon: <AiOutlinePullRequest />,
-        },
-      ];
+      navItems = navItemsByRole.ROLE_HR;
       break;
     case "ROLE_CURATOR":
-      navItems = [
-        {
-          path: "/home",
-          label: "Календарь",
-          icon: <AiOutlineCalendar />,
-        },
-        {
-          path: "/home-22",
-          label: "Записи кандидатов",
-          icon: <FiUsers />,
-        },
-        {
-          path: "/home-21",
-          label: "Добавить HR-специалиста",
-          icon: <AiOutlineUserAdd />,
-        },
-        {
-          path: "/home-10",
-          label: "Добавить полиграфолога",
-          icon: <AiOutlineUserAdd />,
-        },
-        {
-          path: "/home-11",
-          label: "Добавить кандидата",
-          icon: <AiOutlineUserAdd />,
-        },
-      ];
+      navItems = navItemsByRole.ROLE_CURATOR;
       break;
     case "ROLE_POLYGRAPHOLOGIST":
-      navItems = [
-        {
-          path: "/home",
-          label: "Календарь",
-          icon: <AiOutlineCalendar />,
-        },
-        {
-          path: "/home-12",
-          label: "Мои кандидаты",
-          icon: <FiUsers />,
-        },
-        {
-          path: "/home-13",
-          label: "Заключения",
-          icon: <AiOutlineFileDone />,
-        },
-      ];
+      navItems = navItemsByRole.ROLE_POLYGRAPHOLOGIST;
       break;
     default:
       navItems = [];

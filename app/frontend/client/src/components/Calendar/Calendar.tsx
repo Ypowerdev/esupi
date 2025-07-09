@@ -86,8 +86,6 @@ export const Calendar = forwardRef<CalendarApi, CustomCalendarProps>(
           day: "день",
           list: "лист",
         }}
-        height="100%"
-        slotEventOverlap={false}
         eventOverlap={false}
         eventContent={(arg) =>
           renderEventContent(arg, currentView, handleClick)
@@ -96,6 +94,15 @@ export const Calendar = forwardRef<CalendarApi, CustomCalendarProps>(
         dateClick={dateClick}
         eventClick={eventClick}
         eventDrop={eventDrop}
+        droppable={true}
+        showNonCurrentDates={false}
+        fixedWeekCount={false}
+        // weekends={false}
+        // запрещает отображение и взаимодействие с прошлыми датами
+        // validRange={{
+        //   start: new Date(),
+        // }}
+
         // {...events}
       />
     );
