@@ -1,10 +1,9 @@
 export const DayGridMounthCard = ({ arg }: any) => {
   return (
     <div
-      className="relative bg-[rgb(178, 185, 179)] max-w-[100%] rounded-sm px-4 py-1 text-sm text-black-900 flex items-center gap-2"
+      className="relative bg-[rgb(178, 185, 179)] rounded-sm px-4 py-1 text-sm text-black-900 flex items-center gap-2 w-[190px]"
       style={{
         backgroundColor: "rgba(18, 81, 25, 0.1)",
-        width: "100%",
         display: "block",
       }}
       onMouseEnter={(e) =>

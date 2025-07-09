@@ -144,17 +144,7 @@ export default function HomePage() {
           setEditEventModal(true);
         }}
         handleClick={handleClick}
-        droppable={true}
         events={events}
-        showNonCurrentDates={false}
-        firstDay={1}
-        fixedWeekCount={false}
-        weekends={false}
-        // запрещает отображение и взаимодействие с прошлыми датами
-        validRange={{
-          start: new Date(),
-        }}
-        eventOverlap={false}
         viewDidMount={(args) => {
           setCalendarView(args.view.type);
           if (args.view.type === "dayGridWeek" && pendingEventClick) {
@@ -162,7 +152,6 @@ export default function HomePage() {
             setPendingEventClick(null);
           }
         }}
-        slotEventOverlap={false}
       />
       <Modal
         isOpen={addEventModal}

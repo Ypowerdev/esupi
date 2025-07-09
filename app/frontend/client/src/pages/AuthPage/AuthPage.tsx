@@ -1,12 +1,6 @@
 import { useAuth } from "@/hooks/use-auth";
 import { Redirect } from "wouter";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LoginDescription } from "@/components/LoginDescription/LoginDescription";
 import { LoginForm } from "@/components/LoginForm/LoginForm";
 

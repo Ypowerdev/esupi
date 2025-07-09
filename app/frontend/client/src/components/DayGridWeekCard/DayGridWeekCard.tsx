@@ -20,13 +20,11 @@ export function DayGridWeekCard({ group, handleClick }: IEventCardProps) {
 
   return (
     <div
-      className="bg-[#1251191A] pr-2"
+      className="bg-[#1251191A] pr-2 rounded-sm w-[190px]"
       style={{
-        width: "100%",
         display: "block",
         boxSizing: "border-box",
         position: "relative",
-        borderRadius: "4px",
       }}
     >
       {/* Зелёная полоска слева */}

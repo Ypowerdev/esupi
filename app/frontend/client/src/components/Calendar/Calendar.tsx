@@ -76,7 +76,7 @@ export const Calendar = forwardRef<CalendarApi, CustomCalendarProps>(
         dayHeaderFormat={{ weekday: "long" }}
         dayCellContent={(arg) => {
           const day = arg.date.getDate();
-          console.log("arg", arg.dayNumberText);
+
           return <div className="pr-1 pt-1 text-[16px] font-normal">{day}</div>;
         }}
         buttonText={{
@@ -97,6 +97,7 @@ export const Calendar = forwardRef<CalendarApi, CustomCalendarProps>(
         droppable={true}
         showNonCurrentDates={false}
         fixedWeekCount={false}
+
         // weekends={false}
         // запрещает отображение и взаимодействие с прошлыми датами
         // validRange={{
