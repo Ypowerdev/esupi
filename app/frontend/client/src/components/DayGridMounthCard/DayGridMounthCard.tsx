@@ -1,18 +1,6 @@
 export const DayGridMounthCard = ({ arg }: any) => {
   return (
-    <div
-      className="relative bg-[rgb(178, 185, 179)] rounded-sm px-4 py-1 text-sm text-black-900 flex items-center gap-2 w-[190px]"
-      style={{
-        backgroundColor: "rgba(18, 81, 25, 0.1)",
-        display: "block",
-      }}
-      onMouseEnter={(e) =>
-        (e.currentTarget.style.backgroundColor = "rgb(178, 185, 179)")
-      }
-      onMouseLeave={(e) =>
-        (e.currentTarget.style.backgroundColor = "rgba(18, 81, 25, 0.1)")
-      }
-    >
+    <div className="relative bg-[#1251191A] hover:bg-[rgba(178,185,179,1)] rounded-sm px-4 py-1 text-sm text-black-900 flex items-center gap-2 w-[190px]">
       <div
         className="absolute left-0"
         style={{

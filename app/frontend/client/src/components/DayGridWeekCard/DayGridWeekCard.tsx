@@ -19,15 +19,7 @@ export function DayGridWeekCard({ group, handleClick }: IEventCardProps) {
   const ref = useRef<HTMLDivElement>(null);
 
   return (
-    <div
-      className="bg-[#1251191A] pr-2 rounded-sm w-[190px]"
-      style={{
-        display: "block",
-        boxSizing: "border-box",
-        position: "relative",
-      }}
-    >
-      {/* Зелёная полоска слева */}
+    <div className="bg-[#1251191A] pr-2 rounded-sm w-[190px]">
       <div
         className="absolute left-0 top-0 h-full"
         style={{
@@ -38,7 +30,6 @@ export function DayGridWeekCard({ group, handleClick }: IEventCardProps) {
         }}
       />
 
-      {/* Контент карточки */}
       <div ref={ref} className="rounded-md px-3 py-2 shadow-sm">
         <div className="flex items-center gap-3 text-black font-semibold mb-2">
           <FaRegClock className="text-green-900" />
