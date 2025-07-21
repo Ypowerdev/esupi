@@ -1,3 +1,5 @@
+import { ElokalesKeys } from "@/types/Enums/ElokalesKeys";
+import { ERoutesPath } from "@/types/Enums/RoutesPath";
 import {
   AiOutlineCalendar,
   AiOutlineUser,
@@ -9,39 +11,91 @@ import { FiUsers, FiCheckSquare, FiSettings } from "react-icons/fi";
 
 export const navItemsByRole = {
   ROLE_ADMIN: [
-    { path: "/home", label: "Календарь", icon: <AiOutlineCalendar /> },
-    { path: "/home-28", label: "Кандидаты", icon: <FiUsers /> },
-    { path: "/home-27", label: "Результаты", icon: <FiCheckSquare /> },
-    { path: "/home-26", label: "Пользователи", icon: <AiOutlineUser /> },
-    { path: "/home-25", label: "Настройки", icon: <FiSettings /> },
+    {
+      path: ERoutesPath.HOME,
+      label: ElokalesKeys.CALENDAR,
+      icon: <AiOutlineCalendar />,
+    },
+    {
+      path: ERoutesPath.HOME_CANDIDATES,
+      label: ElokalesKeys.CANDIDATES,
+      icon: <FiUsers />,
+    },
+    {
+      path: ERoutesPath.HOME_RESULTS,
+      label: ElokalesKeys.RESULTS,
+      icon: <FiCheckSquare />,
+    },
+    {
+      path: ERoutesPath.HOME_USERS,
+      label: ElokalesKeys.USERS,
+      icon: <AiOutlineUser />,
+    },
+    {
+      path: ERoutesPath.HOME_SETTINGS,
+      label: ElokalesKeys.SETTINGS,
+      icon: <FiSettings />,
+    },
   ],
   ROLE_HR: [
-    { path: "/home", label: "Календарь", icon: <AiOutlineCalendar /> },
-    { path: "/home-24", label: "Мои кандидаты", icon: <FiUsers /> },
-    { path: "/home-23", label: "Запрос слота", icon: <AiOutlinePullRequest /> },
+    {
+      path: ERoutesPath.HOME,
+      label: ElokalesKeys.CALENDAR,
+      icon: <AiOutlineCalendar />,
+    },
+    {
+      path: ERoutesPath.HOME_MY_CANDIDATES_HR,
+      label: ElokalesKeys.MY_CANDIDATES,
+      icon: <FiUsers />,
+    },
+    {
+      path: ERoutesPath.HOME_SLOT_REQUEST,
+      label: ElokalesKeys.SLOT_REQUEST,
+      icon: <AiOutlinePullRequest />,
+    },
   ],
   ROLE_CURATOR: [
-    { path: "/home", label: "Календарь", icon: <AiOutlineCalendar /> },
-    { path: "/home-22", label: "Записи кандидатов", icon: <FiUsers /> },
     {
-      path: "/home-21",
-      label: "Добавить HR-специалиста",
+      path: ERoutesPath.HOME,
+      label: ElokalesKeys.CALENDAR,
+      icon: <AiOutlineCalendar />,
+    },
+    {
+      path: ERoutesPath.HOME_CANDIDATES_CURATOR,
+      label: ElokalesKeys.RECORDS,
+      icon: <FiUsers />,
+    },
+    {
+      path: ERoutesPath.HOME_ADD_HR,
+      label: ElokalesKeys.ADD_HR,
       icon: <AiOutlineUserAdd />,
     },
     {
-      path: "/home-10",
-      label: "Добавить полиграфолога",
+      path: ERoutesPath.HOME_ADD_POLYGRAPH,
+      label: ElokalesKeys.ADD_POLYGRAPH,
       icon: <AiOutlineUserAdd />,
     },
     {
-      path: "/home-11",
-      label: "Добавить кандидата",
+      path: ERoutesPath.HOME_ADD_CANDIDATE,
+      label: ElokalesKeys.ADD_CANDIDATE,
       icon: <AiOutlineUserAdd />,
     },
   ],
   ROLE_POLYGRAPHOLOGIST: [
-    { path: "/home", label: "Календарь", icon: <AiOutlineCalendar /> },
-    { path: "/home-12", label: "Мои кандидаты", icon: <FiUsers /> },
-    { path: "/home-13", label: "Заключения", icon: <AiOutlineFileDone /> },
+    {
+      path: ERoutesPath.HOME,
+      label: ElokalesKeys.CALENDAR,
+      icon: <AiOutlineCalendar />,
+    },
+    {
+      path: ERoutesPath.HOME_MY_CANDIDATES_POLY,
+      label: ElokalesKeys.MY_CANDIDATES,
+      icon: <FiUsers />,
+    },
+    {
+      path: ERoutesPath.HOME_CONCLUSIONS,
+      label: ElokalesKeys.RESULTS,
+      icon: <AiOutlineFileDone />,
+    },
   ],
 };

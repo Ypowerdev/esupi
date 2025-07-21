@@ -42,9 +42,7 @@ export function DayGridWeekCard({ group, handleClick }: IEventCardProps) {
               onClick={() => handleClick(name.id)}
               className="leading-5 hover:text-green-800"
             >
-              <span className="truncate inline-block w-full align-middle">
-                {getInitials(name.value)}
-              </span>
+              <span>{getInitials(name.value)}</span>
             </li>
           ))}
         </ul>
