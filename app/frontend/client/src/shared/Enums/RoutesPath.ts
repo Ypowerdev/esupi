@@ -1,6 +1,6 @@
 export enum ERoutesPath {
   HOME = "/home",
-  HOME_CANDIDATES = "/home-28",
+  HOME_INTERVIEWEES = "/home-28",
   HOME_RESULTS = "/home-27",
   HOME_USERS = "/home-26",
   HOME_SETTINGS = "/home-25",

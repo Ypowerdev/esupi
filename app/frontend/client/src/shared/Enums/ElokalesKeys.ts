@@ -1,6 +1,5 @@
 export enum ElokalesKeys {
   CALENDAR = "Календарь",
-  CANDIDATES = "Кандидаты",
   RESULTS = "Результаты",
   USERS = "Пользователи",
   SETTINGS = "Настройки",
@@ -11,4 +10,5 @@ export enum ElokalesKeys {
   ADD_POLYGRAPH = "Добавить полиграфолога",
   ADD_CANDIDATE = "Добавить кандидата",
   CONCLUSIONS = "Заключения",
+  INTERVIEWEES = "Опрашиваемые лица",
 }

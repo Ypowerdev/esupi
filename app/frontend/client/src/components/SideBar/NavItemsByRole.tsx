@@ -17,8 +17,8 @@ export const navItemsByRole = {
       icon: <AiOutlineCalendar />,
     },
     {
-      path: ERoutesPath.HOME_CANDIDATES,
-      label: ElokalesKeys.CANDIDATES,
+      path: ERoutesPath.HOME_INTERVIEWEES,
+      label: ElokalesKeys.INTERVIEWEES,
       icon: <FiUsers />,
     },
     {
