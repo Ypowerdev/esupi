@@ -1,5 +1,5 @@
-import { ElokalesKeys } from "@/types/Enums/ElokalesKeys";
-import { ERoutesPath } from "@/types/Enums/RoutesPath";
+import { ElokalesKeys } from "@/shared/Enums/ElokalesKeys";
+import { ERoutesPath } from "@/shared/Enums/RoutesPath";
 import {
   AiOutlineCalendar,
   AiOutlineUser,

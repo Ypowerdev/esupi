@@ -1,5 +1,5 @@
 import { useForm } from "react-hook-form";
-import { FormData } from "@/types/Form/Form";
+import { FormData } from "@/shared/types/Form/Form";
 import { getFormattedDate } from "@/lib/utils";
 import {
   Select,
@@ -9,7 +9,7 @@ import {
   SelectItem,
 } from "../ui/select";
 import DateInput from "../ui/date-input";
-import { CalendarEvent } from "@/types/Calendar/Calendar";
+import { CalendarEvent } from "@/shared/types/Calendar/Calendar";
 
 interface FioFormProps {
   isEdit?: boolean;

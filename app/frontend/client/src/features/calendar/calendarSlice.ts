@@ -1,5 +1,5 @@
 import { RootState } from "@/app/store";
-import { CalendarEvent } from "@/types/Calendar/Calendar";
+import { CalendarEvent } from "@/shared/types/Calendar/Calendar";
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 interface CalendarState {

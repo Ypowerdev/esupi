@@ -4,7 +4,7 @@ import interactionPlugin from "@fullcalendar/interaction";
 import { CalendarApi, CalendarOptions } from "@fullcalendar/core";
 import { groupByMounth, groupByWeek } from "@/lib/utils";
 import { forwardRef, useImperativeHandle, useRef, useState } from "react";
-import { CalendarEvent } from "@/types/Calendar/Calendar";
+import { CalendarEvent } from "@/shared/types/Calendar/Calendar";
 import { DayGridWeekCard } from "../DayGridWeekCard/DayGridWeekCard";
 import { DayGridMounthCard } from "../DayGridMounthCard/DayGridMounthCard";
 

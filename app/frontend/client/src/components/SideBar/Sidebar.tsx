@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { NavItem } from "./NavItem";
 import { navItemsByRole } from "./NavItemsByRole";
-import { INavItemProps } from "@/types/NavItem/NavItem";
+import { INavItemProps } from "@/shared/types/NavItem/NavItem";
 
 interface SidebarProps {
   isOpen: boolean;

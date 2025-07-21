@@ -1,4 +1,4 @@
-import { CalendarEvent } from "@/types/Calendar/Calendar";
+import { CalendarEvent } from "@/shared/types/Calendar/Calendar";
 import { type ClassValue, clsx } from "clsx";
 import { format, formatISO } from "date-fns";
 import { twMerge } from "tailwind-merge";

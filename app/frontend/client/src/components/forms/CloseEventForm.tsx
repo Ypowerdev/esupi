@@ -1,5 +1,5 @@
 import { useForm } from "react-hook-form";
-import { CloseEventFormData } from "@/types/Form/Form";
+import { CloseEventFormData } from "@/shared/types/Form/Form";
 
 interface CloseEventFormProps {
   onSubmit: (data: CloseEventFormData) => void;

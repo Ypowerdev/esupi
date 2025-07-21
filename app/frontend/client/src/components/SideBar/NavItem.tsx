@@ -1,6 +1,6 @@
 import React from "react";
 import { cn } from "@/lib/utils";
-import { INavItemProps } from "@/types/NavItem/NavItem";
+import { INavItemProps } from "@/shared/types/NavItem/NavItem";
 
 export const NavItem = ({
   path,

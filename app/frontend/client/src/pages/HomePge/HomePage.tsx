@@ -5,7 +5,7 @@ import { CloseEventForm } from "@/components/forms/CloseEventForm";
 import { DateClickArg } from "@fullcalendar/interaction";
 import { EventClickArg } from "@fullcalendar/core";
 import { useRef, useState } from "react";
-import { FormData, CloseEventFormData } from "@/types/Form/Form";
+import { FormData, CloseEventFormData } from "@/shared/types/Form/Form";
 import { getFormattedDate, getFormattedSlot } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { Redirect } from "wouter";
