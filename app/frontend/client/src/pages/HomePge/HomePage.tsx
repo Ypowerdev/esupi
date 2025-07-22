@@ -160,6 +160,8 @@ export default function HomePage() {
       >
         <FioForm
           slots={slots}
+          userRoles={user.roles}
+          currentClickDay={currentClickDay}
           onSubmit={handleAddEvent}
           onCancel={() => setAddEventModal(false)}
         />
@@ -174,6 +176,8 @@ export default function HomePage() {
             isEdit={true}
             event={currentEvent ?? undefined}
             slots={slots}
+            userRoles={user.roles}
+            currentClickDay={currentClickDay}
             onSubmit={handleEditEvent}
             onCancel={() => setEditEventModal(false)}
           />

@@ -11,3 +11,8 @@ export interface FormData {
 export interface CloseEventFormData {
   comment: string;
 }
+
+export interface AddSlotFormData {
+  id: string;
+  currentClickDay: string;
+}
