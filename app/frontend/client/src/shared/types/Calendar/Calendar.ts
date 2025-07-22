@@ -3,7 +3,22 @@ export interface CalendarEvent {
   title: string;
   start: Date;
   end: Date;
+  recordType?: string;
+  email?: string;
+  phone?: string;
+  date?: string; // Дата рождения
   slotDuration: string;
+
+  // Поля должности (Плановый + Входной + Перевод)
+  department?: string;
+  institutionType?: string;
+  division?: string;
+  position?: string;
+
+  // Только для "Входной"
+  resumeFile?: File | null;
+  resumeLink?: string;
+  hrComment?: string;
 }
 
 export interface Appointment {
