@@ -5,7 +5,12 @@ import { CloseEventForm } from "@/components/forms/CloseEventForm/CloseEventForm
 import { DateClickArg } from "@fullcalendar/interaction";
 import { EventClickArg } from "@fullcalendar/core";
 import { useRef, useState } from "react";
-import { FormData, CloseEventFormData } from "@/shared/types/Form/Form";
+import {
+  FormData,
+  CloseEventFormData,
+  Specialist,
+  AddSlotFormData,
+} from "@/shared/types/Form/Form";
 import { getFormattedDate, getFormattedSlot } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { Redirect } from "wouter";
@@ -20,10 +25,16 @@ import {
 } from "@/features/calendar/calendarSlice";
 import { useAppDispatch, useAppSelector } from "@/hooks/hooks";
 import { Calendar } from "@/components/Calendar/Calendar";
+import { AddSlotForm } from "@/components/forms/AddSlotForm/AddSlotForm";
 
 const slots = ["09:00-13:00", "10:00-14:00"];
 const types = ["Плановый", "Входной", "Перевод"];
 const entrySubtype = ["Внутренний", "Внешний"];
+const specialists: Specialist[] = [
+  { id: "1", name: "test" },
+  { id: "2", name: "test2" },
+  { id: "3", name: "test3" },
+];
 
 export default function HomePage() {
   const { user } = useAuth();
@@ -37,6 +48,7 @@ export default function HomePage() {
   const [closeEventModal, setCloseEventModal] = useState(false);
   const [currentClickDay, setCurrentClickDay] = useState("");
   const [calendarView, setCalendarView] = useState("");
+  const [showAddSlotModal, setShowAddSlotModal] = useState(false);
   const [pendingEventClick, setPendingEventClick] =
     useState<EventClickArg | null>(null);
 
@@ -128,6 +140,11 @@ export default function HomePage() {
     toast({ title: "Запись закрыта!", variant: "default" });
   };
 
+  const handleSlotSubmit = (value: AddSlotFormData) => {
+    console.log(value);
+    setShowAddSlotModal(false);
+  };
+
   return (
     <div className="w-full h-full pr-8 pt-6">
       <Calendar
@@ -168,7 +185,7 @@ export default function HomePage() {
           types={types}
           entrySubtype={entrySubtype}
           userRoles={user.roles}
-          currentClickDay={currentClickDay}
+          setShowAddSlotModal={setShowAddSlotModal}
           onSubmit={handleAddEvent}
           onCancel={() => setAddEventModal(false)}
         />
@@ -186,12 +203,24 @@ export default function HomePage() {
             types={types}
             entrySubtype={entrySubtype}
             userRoles={user.roles}
-            currentClickDay={currentClickDay}
+            setShowAddSlotModal={setShowAddSlotModal}
             onSubmit={handleEditEvent}
             onCancel={() => setEditEventModal(false)}
           />
         </Modal>
       )}
+      <Modal
+        isOpen={showAddSlotModal}
+        onClose={() => setShowAddSlotModal(false)}
+        title="Открыть скрытый слот"
+      >
+        <AddSlotForm
+          currentClickDay={currentClickDay}
+          specialists={specialists}
+          onSubmit={handleSlotSubmit}
+          onCancel={() => setShowAddSlotModal(false)}
+        />
+      </Modal>
       <Modal
         isOpen={closeEventModal}
         onClose={() => setCloseEventModal(false)}

@@ -26,3 +26,8 @@ export interface AddSlotFormData {
   id: string;
   currentClickDay: string;
 }
+
+export type Specialist = {
+  id: string;
+  name: string;
+}
