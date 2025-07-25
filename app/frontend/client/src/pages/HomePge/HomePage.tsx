@@ -1,7 +1,7 @@
 import Loader from "@/components/Loader/Loader";
 import { Modal } from "@/components/Modal/Modal";
-import { FioForm } from "@/components/forms/FioForm";
-import { CloseEventForm } from "@/components/forms/CloseEventForm";
+import { FioForm } from "@/components/forms/FioForm/FioForm";
+import { CloseEventForm } from "@/components/forms/CloseEventForm/CloseEventForm";
 import { DateClickArg } from "@fullcalendar/interaction";
 import { EventClickArg } from "@fullcalendar/core";
 import { useRef, useState } from "react";
@@ -22,6 +22,8 @@ import { useAppDispatch, useAppSelector } from "@/hooks/hooks";
 import { Calendar } from "@/components/Calendar/Calendar";
 
 const slots = ["09:00-13:00", "10:00-14:00"];
+const types = ["Плановый", "Входной", "Перевод"];
+const entrySubtype = ["Внутренний", "Внешний"];
 
 export default function HomePage() {
   const { user } = useAuth();
@@ -47,7 +49,8 @@ export default function HomePage() {
       dispatch(
         addEvent({
           id: String(events.length),
-          title: `${data.lastName} ${data.firstName} ${data.middleName}`,
+          title: `${data.fullName}`,
+
           start: new Date(
             `${currentClickDay}T${data.slotDuration.split("-")[0]}`
           ),
@@ -78,7 +81,8 @@ export default function HomePage() {
     dispatch(
       editEvent({
         id: String(currentEvent.id),
-        title: `${data.lastName} ${data.firstName} ${data.middleName}`,
+
+        title: `${data.fullName}`,
         start: new Date(`${eventDate}T${data.slotDuration.split("-")[0]}`),
         end: new Date(`${eventDate}T${data.slotDuration.split("-")[1]}`),
         slotDuration: data.slotDuration,
@@ -109,7 +113,7 @@ export default function HomePage() {
       calendarApi.changeView("dayGridWeek", info.event.start);
       setPendingEventClick(info);
     } else {
-      const event = events.find((e) => e.id === info.event.id);
+      const event = events.find((e: { id: string }) => e.id === info.event.id);
       if (event) {
         dispatch(setCurrentEvent(event));
         setViewEventModal(true);
@@ -134,6 +138,7 @@ export default function HomePage() {
           dispatch(
             setCurrentEvent({
               id: eventDropInfo.event.id,
+
               title: eventDropInfo.event.title,
               start: new Date(eventDropInfo.event.start ?? ""),
               end: new Date(eventDropInfo.event.end ?? ""),
@@ -160,6 +165,8 @@ export default function HomePage() {
       >
         <FioForm
           slots={slots}
+          types={types}
+          entrySubtype={entrySubtype}
           userRoles={user.roles}
           currentClickDay={currentClickDay}
           onSubmit={handleAddEvent}
@@ -176,6 +183,8 @@ export default function HomePage() {
             isEdit={true}
             event={currentEvent ?? undefined}
             slots={slots}
+            types={types}
+            entrySubtype={entrySubtype}
             userRoles={user.roles}
             currentClickDay={currentClickDay}
             onSubmit={handleEditEvent}

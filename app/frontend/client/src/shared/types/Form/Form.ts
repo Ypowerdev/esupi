@@ -1,12 +1,22 @@
 export interface FormData {
-  id: string;
-  lastName: string;
-  firstName: string;
+  id?: string;
+  recordType: string;
+  entrySubtype?: string[];
+  fullName: string;
   email: string;
   phone: string;
-  middleName?: string;
-  slotDuration: string;
   date: string;
+  slotDuration: string;
+  department?: string;
+  institutionType?: string;
+  division?: string;
+  position?: string;
+  resumeOption?: "link" | "file";
+  resumeLink?: string;
+  resumeFile?: File | null;
+  commentType?: "sb" | "hr";
+  hrComment?: string;
+  sbComment?: string;
 }
 export interface CloseEventFormData {
   comment: string;
