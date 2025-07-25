@@ -20,6 +20,7 @@ export interface FormData {
 }
 export interface CloseEventFormData {
   comment: string;
+  isNotShowUp: boolean;
 }
 
 export interface AddSlotFormData {
