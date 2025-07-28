@@ -70,6 +70,9 @@ export default function HomePage() {
             `${currentClickDay}T${data.slotDuration.split("-")[1]}`
           ),
           slotDuration: data.slotDuration,
+          specialistName: user.username,
+          poligrafologistName: "Иванов Иван Иванович", // с целью заглушки
+          hrComment: "Коммент заглушка с целью проверки отображения", // с целью заглушки
         })
       );
       setAddEventModal(false);
@@ -98,6 +101,9 @@ export default function HomePage() {
         start: new Date(`${eventDate}T${data.slotDuration.split("-")[0]}`),
         end: new Date(`${eventDate}T${data.slotDuration.split("-")[1]}`),
         slotDuration: data.slotDuration,
+        specialistName: user.username,
+        poligrafologistName: "Иванов Иван Иванович", // с целью заглушки
+        hrComment: "Коммент заглушка с целью проверки отображения", // с целью заглушки
       })
     );
     setEditEventModal(false);
@@ -160,6 +166,7 @@ export default function HomePage() {
               start: new Date(eventDropInfo.event.start ?? ""),
               end: new Date(eventDropInfo.event.end ?? ""),
               slotDuration: getFormattedSlot(eventDropInfo.event.start),
+              specialistName: user.username,
             })
           );
           setCurrentClickDay(getFormattedDate(eventDropInfo.event.start));
@@ -237,16 +244,56 @@ export default function HomePage() {
           onClose={() => setViewEventModal(false)}
           title="Детальная информация о записи"
         >
-          <div className="border rounded-lg p-4 shadow-sm">
+          <div>
             <div className="flex justify-between items-start mb-3">
               <h3 className="text-lg font-semibold">{currentEvent!.title}</h3>
             </div>
-            <div className="flex items-center text-gray-600 mb-1">
-              <span>{getFormattedDate(currentEvent!.start)}</span>
+
+            <div className="mb-1 flex gap-4">
+              <div className="flex items-center text-gray-600">
+                <span>{currentEvent!.slotDuration}</span>
+              </div>
+              <div className="flex items-center text-gray-600">
+                <span>{getFormattedDate(currentEvent!.start)}</span>
+              </div>
             </div>
-            <div className="flex items-center text-gray-600">
-              <span>{currentEvent!.slotDuration}</span>
+
+            <div>
+              <div className="block text-sm font-medium text-gray-700 mb-1">
+                HR-специалист:
+              </div>
+              <input
+                type="text"
+                disabled={true}
+                className="w-full  text-gray-600 px-3  py-2 border rounded-md mb-1"
+                placeholder="нет данных"
+                value={currentEvent.specialistName}
+              />
             </div>
+            <div>
+              <div className="block text-sm font-medium text-gray-700 mb-1">
+                Полиграфологист:
+              </div>
+              <input
+                type="text"
+                disabled={true}
+                className="w-full  text-gray-600 px-3  py-2 border rounded-md mb-1"
+                value={currentEvent.poligrafologistName}
+              />
+            </div>
+            {!!currentEvent.hrComment && (
+              <div>
+                <div className="block text-sm font-medium text-gray-700 mb-1">
+                  Комментарий:
+                </div>
+                <textarea
+                  className="w-full text-gray-600 px-3 py-2 border rounded-md min-h-28 max-h-96"
+                  disabled={true}
+                  rows={3}
+                  value={currentEvent?.hrComment}
+                />
+              </div>
+            )}
           </div>
           <div className="flex space-x-10 mt-4">
             <button

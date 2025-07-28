@@ -8,6 +8,8 @@ export interface CalendarEvent {
   phone?: string;
   date?: string; // Дата рождения
   slotDuration: string;
+  specialistName: string; 
+  poligrafologistName?: string;
 
   // Поля должности (Плановый + Входной + Перевод)
   department?: string;
