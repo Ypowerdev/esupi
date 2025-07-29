@@ -7,29 +7,51 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/Modal/Modal";
 import { useForm } from "react-hook-form";
+import { ITableHeaderColumn } from "@/shared/types/TableHeader/TableHeader";
+import { TableHeaderCustom } from "@/shared/ui/TableHeaderCustom/TableHeaderCustom";
+import { useAppDispatch, useAppSelector } from "@/hooks/hooks";
+import {
+  addPolygrapher,
+  deletePolygrapher,
+  Polygrapher,
+  selectPolygraphers,
+} from "@/features/polygraphers/polygraphersSlice";
+import { MdDelete } from "react-icons/md";
 
-interface Polygrapher {
-  id: number;
+interface ScheduleItem {
+  day: string;
+  maxClients: number;
+}
+
+interface PolygrapherFormData {
   name: string;
   phone: string;
   email: string;
-  schedule: { day: string; maxClients: number }[];
+  schedule: ScheduleItem[];
 }
+
+const columns: ITableHeaderColumn[] = [
+  { id: "id", label: "#", align: "center", width: "50px" },
+  { id: "fullName", label: "ФИО", align: "left" },
+  { id: "phone", label: "Телефон", align: "left" },
+  { id: "email", label: "Email", align: "left" },
+  {
+    id: "availability",
+    label: "Доступность (записей в неделю)",
+    align: "center",
+  },
+  { id: "icon", label: "", align: "left" },
+];
 
 export default function PolygraphersPage() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [polygraphers, setPolygraphers] = useState<Polygrapher[]>([]);
+  const polygraphers = useAppSelector(selectPolygraphers);
+
+  const dispatch = useAppDispatch();
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const filtered = polygraphers.filter((p) =>
@@ -51,8 +73,13 @@ export default function PolygraphersPage() {
     },
   });
 
-  const onSubmit = (data: Polygrapher) => {
-    setPolygraphers((prev) => [...prev, { ...data, id: prev.length + 1 }]);
+  const onSubmit = (data: PolygrapherFormData) => {
+    dispatch(
+      addPolygrapher({
+        id: polygraphers.length + 1,
+        ...data,
+      })
+    );
     reset();
     setIsModalOpen(false);
   };
@@ -84,17 +111,7 @@ export default function PolygraphersPage() {
         <CardContent>
           <div className="overflow-x-auto rounded-md border">
             <Table className="w-full border-collapse">
-              <TableHeader className="bg-gray-100">
-                <TableRow>
-                  <TableHead className="border px-4 py-2">#</TableHead>
-                  <TableHead className="border px-4 py-2">ФИО</TableHead>
-                  <TableHead className="border px-4 py-2">Телефон</TableHead>
-                  <TableHead className="border px-4 py-2">Email</TableHead>
-                  <TableHead className="border px-4 py-2">
-                    Доступность (записей в неделю)
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
+              <TableHeaderCustom columns={columns} />
               <TableBody>
                 {filtered.map((p, idx) => (
                   <TableRow key={p.id} className="even:bg-gray-50">
@@ -112,6 +129,14 @@ export default function PolygraphersPage() {
                       {p.schedule
                         .map((s) => `${s.day}: ${s.maxClients}`)
                         .join(", ")}
+                    </TableCell>
+                    <TableCell className="border px-4 py-2 text-center">
+                      <Button
+                        variant="ghost"
+                        onClick={() => dispatch(deletePolygrapher(p.id))}
+                      >
+                        <MdDelete className="h-5 w-5 text-green-800" />
+                      </Button>
                     </TableCell>
                   </TableRow>
                 ))}
