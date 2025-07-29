@@ -21,6 +21,7 @@ import {
   ITableHeaderColumn,
   TableHeaderCustom,
 } from "@/shared/ui/TableHeaderCustom/TableHeaderCustom";
+import { navigate } from "wouter/use-browser-location";
 
 interface Employee {
   id: number;
@@ -77,7 +78,11 @@ export default function IntervieweesPage() {
               <TableHeaderCustom columns={columns} />
               <TableBody>
                 {filteredEmployees.map((employee, idx) => (
-                  <TableRow key={employee.id} className="even:bg-gray-50">
+                  <TableRow
+                    onClick={() => navigate(`/home-28/${employee.id}`)}
+                    key={employee.id}
+                    className="even:bg-gray-50"
+                  >
                     <TableCell className="border px-4 py-2 text-sm">
                       {idx + 1}
                     </TableCell>
