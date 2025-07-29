@@ -77,6 +77,7 @@ export default function HomePage() {
     }
   };
   const handleEditEvent = (data: FormData) => {
+    console.log("data", data);
     const eventDate = currentClickDay || getFormattedDate(currentEvent.start); // <-- если день не выбран, использовать дату текущего события
     dispatch(
       editEvent({

@@ -3,6 +3,8 @@ import AuthPage from "@/pages/AuthPage/AuthPage";
 import AuthPageBackground from "@/pages/AuthPageBackrounnd/AuthPageBackground";
 import NotFoundPage from "@/pages/NotFoundPage/NotFoundPage";
 import HomePage from "@/pages/HomePge/HomePage";
+import IntervieweesPage from "@/pages/IntervieweesPage/IntervieweesPage";
+import PolygraphersPage from "@/pages/PolygraphersPage/PolygraphersPage";
 
 export function AppRouter() {
   return (
@@ -10,6 +12,8 @@ export function AppRouter() {
       <Route path="/" component={AuthPage} />
       <Route path="/background" component={AuthPageBackground} />
       <Route path="/home" component={HomePage} />
+      <Route path="/home-28" component={IntervieweesPage} />
+      <Route path="/home-26" component={PolygraphersPage} />
       <Route component={NotFoundPage} />
     </Switch>
   );
