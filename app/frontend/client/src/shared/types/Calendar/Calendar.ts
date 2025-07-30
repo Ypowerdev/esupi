@@ -21,6 +21,7 @@ export interface CalendarEvent {
   resumeFile?: File | null;
   resumeLink?: string;
   hrComment?: string;
+  sbComment?: string;
 }
 
 export interface Appointment {

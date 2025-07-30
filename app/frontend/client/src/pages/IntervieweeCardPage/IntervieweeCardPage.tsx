@@ -1,21 +1,19 @@
-import { useParams } from "wouter";
+import { useLocation, useParams } from "wouter";
 import { useAppSelector } from "@/hooks/hooks";
 import { selectEvents } from "@/features/calendar/calendarSlice";
+import { InfoItem } from "@/shared/ui/InfoItem/InfoItem";
+import { getFormattedDate } from "@/lib/utils";
 
 export default function IntervieweeCardPage() {
   const { id: intervieweeId } = useParams<{ id: string }>();
+  const [, setLocation] = useLocation();
   const {
-    id,
     title,
     start,
-    end,
-    recordType,
     email,
     phone,
     date,
     slotDuration,
-    specialistName,
-    poligrafologistName,
     department,
     institutionType,
     division,
@@ -23,29 +21,97 @@ export default function IntervieweeCardPage() {
     resumeFile,
     resumeLink,
     hrComment,
-  } = useAppSelector(selectEvents)[Number(intervieweeId)]; /* FIXME: Убрать не используемое после разработки */
+    sbComment,
+  } = useAppSelector(selectEvents)[Number(intervieweeId)];
+
+  const resumeblob = resumeFile
+    ? new Blob([resumeFile], { type: "text/plain" })
+    : null;
+  const resumeUrl = resumeblob && URL.createObjectURL(resumeblob);
+
+  const goBack = () => {
+    if (window.history.length > 1) {
+      window.history.back();
+    } else {
+      setLocation("/");
+    }
+  };
 
   return (
     <div className="h-full pr-8 pt-6 w-full">
-      <div className="flex justify-start items-center mb-6 mt-5">
+      <div className="flex gap-8 mb-8">
         <h1 className="text-2xl font-bold">{title}</h1>
-        <div className="text-2xl items-center ml-4">
-          {/*TODO: обсудить какие будут статусы и как их отображать */}
-          статус опроса
+        <div className="ml-0 mt-2">✅</div>
+
+        <button
+          onClick={goBack}
+          className="ml-auto px-4 py-2 rounded border border-gray-300 text-gray-700 hover:bg-gray-100 transition"
+          aria-label="Назад"
+          type="button"
+        >
+          ← Назад
+        </button>
+      </div>
+
+      <div className="flex gap-8 mb-6 text-lg">
+        <div>
+          Дата:
+          <span className="font-medium">{getFormattedDate(start) || "—"}</span>
         </div>
-        <div className="text-2xl items-center ml-4">
-          {slotDuration}
-        </div>
-        <div className="text-2xl items-center ml-4">
-          {}
+        <div>
+          Слот: <span className="font-medium">{slotDuration || "—"}</span>
         </div>
       </div>
-      <div>Основные данные опрашиваемого:</div>
-      <div></div>
-      Страница на этапе разработки
-      <br />
-      На странице будет отображена детальная информация об опрашиваемом лице c
-      id: {id}
+
+      <section className="mb-8">
+        <h2 className="text-xl font-bold mb-3">
+          Основные данные опрашиваемого:
+        </h2>
+        <InfoItem label="Дата рождения" value={date} />
+        <InfoItem label="Телефон" value={phone} />
+        <InfoItem label="Email" value={email} />
+      </section>
+
+      <section className="mb-8">
+        <h2 className="text-xl font-bold mb-3">Дополнительные сведения:</h2>
+        <InfoItem label="Департамент" value={department} />
+        <InfoItem label="Тип учреждения" value={institutionType} />
+        <InfoItem label="Отдел/управление" value={division} />
+        <InfoItem label="Должность" value={position} />
+
+        <div className="my-8">
+          <h2 className="text-xl font-bold mb-3">Связанные документы:</h2>
+          <div className="flex gap-3 mt-2">
+            {resumeLink && (
+              <a
+                href={resumeLink}
+                rel="noopener"
+                className="underline text-blue-600 hover:text-blue-800 text-sm"
+              >
+                {resumeLink}
+              </a>
+            )}
+            {resumeFile && resumeUrl && (
+              <a
+                href={resumeUrl}
+                download={resumeFile.name}
+                className="underline text-blue-600 hover:text-blue-800 text-sm"
+              >
+                {resumeFile.name}
+              </a>
+            )}
+          </div>
+          {!resumeLink && !resumeFile && (
+            <div className="text-gray-400 text-sm mt-1">Нет данных</div>
+          )}
+        </div>
+      </section>
+
+      <section>
+        <h2 className="text-xl font-bold mb-3">Комментарии:</h2>
+        <InfoItem label="Комментарий от HR" value={hrComment} />
+        <InfoItem label="Комментарий от СБ" value={sbComment} />
+      </section>
     </div>
   );
 }
