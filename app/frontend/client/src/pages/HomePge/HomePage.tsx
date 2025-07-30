@@ -62,7 +62,10 @@ export default function HomePage() {
         addEvent({
           id: String(events.length),
           title: `${data.fullName}`,
-
+          extendedProps: {
+            date: data.extendedProps.date,
+            phone: data.extendedProps.phone,
+          },
           start: new Date(
             `${currentClickDay}T${data.slotDuration.split("-")[0]}`
           ),
@@ -92,19 +95,19 @@ export default function HomePage() {
     }
   };
   const handleEditEvent = (data: FormData) => {
-    console.log("data", data);
     const eventDate = currentClickDay || getFormattedDate(currentEvent.start); // <-- если день не выбран, использовать дату текущего события
     dispatch(
       editEvent({
         id: String(currentEvent.id),
-
-        title: `${data.fullName}`,
+        title: data.fullName,
         start: new Date(`${eventDate}T${data.slotDuration.split("-")[0]}`),
         end: new Date(`${eventDate}T${data.slotDuration.split("-")[1]}`),
         slotDuration: data.slotDuration,
         specialistName: user.username,
-        poligrafologistName: "Иванов Иван Иванович", // с целью заглушки
-        hrComment: "Коммент заглушка с целью проверки отображения", // с целью заглушки
+        extendedProps: {
+          date: data?.extendedProps?.date ?? "",
+          phone: data?.extendedProps.phone ?? "",
+        },
       })
     );
     setEditEventModal(false);
@@ -162,14 +165,18 @@ export default function HomePage() {
           dispatch(
             setCurrentEvent({
               id: eventDropInfo.event.id,
-
               title: eventDropInfo.event.title,
               start: new Date(eventDropInfo.event.start ?? ""),
               end: new Date(eventDropInfo.event.end ?? ""),
               slotDuration: getFormattedSlot(eventDropInfo.event.start),
               specialistName: user.username,
+              extendedProps: {
+                date: eventDropInfo.event.extendedProps.date,
+                phone: eventDropInfo.event.extendedProps.phone,
+              },
             })
           );
+
           setCurrentClickDay(getFormattedDate(eventDropInfo.event.start));
           setEditEventModal(true);
         }}
