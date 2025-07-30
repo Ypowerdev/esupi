@@ -1,0 +1,335 @@
+import Loader from "@/components/Loader/Loader";
+import { Modal } from "@/components/Modal/Modal";
+import { FioForm } from "@/components/forms/FioForm/FioForm";
+import { CloseEventForm } from "@/components/forms/CloseEventForm/CloseEventForm";
+import { DateClickArg } from "@fullcalendar/interaction";
+import { EventClickArg } from "@fullcalendar/core";
+import { useRef, useState } from "react";
+import {
+  FormData,
+  CloseEventFormData,
+  Specialist,
+  AddSlotFormData,
+} from "@/shared/types/Form/Form";
+import { getFormattedDate, getFormattedSlot } from "@/lib/utils";
+import { useAuth } from "@/hooks/use-auth";
+import { Redirect } from "wouter";
+import { toast } from "@/hooks/use-toast";
+import {
+  addEvent,
+  editEvent,
+  deleteEvent,
+  selectEvents,
+  selectCurrentEvent,
+  setCurrentEvent,
+} from "@/features/calendar/calendarSlice";
+import { useAppDispatch, useAppSelector } from "@/hooks/hooks";
+import { Calendar } from "@/components/Calendar/Calendar";
+import { AddSlotForm } from "@/components/forms/AddSlotForm/AddSlotForm";
+
+const slots = ["09:00-13:00", "10:00-14:00"];
+const types = ["Плановый", "Входной", "Перевод"];
+const entrySubtype = ["Внутренний", "Внешний"];
+const specialists: Specialist[] = [
+  { id: "1", name: "test" },
+  { id: "2", name: "test2" },
+  { id: "3", name: "test3" },
+];
+
+export default function HomePage() {
+  const { user } = useAuth();
+  const dispatch = useAppDispatch();
+  const events = useAppSelector(selectEvents);
+  const currentEvent = useAppSelector(selectCurrentEvent);
+  const [isLoading, setIsLoading] = useState(false);
+  const [addEventModal, setAddEventModal] = useState(false);
+  const [viewEventModal, setViewEventModal] = useState(false);
+  const [editEventModal, setEditEventModal] = useState(false);
+  const [closeEventModal, setCloseEventModal] = useState(false);
+  const [currentClickDay, setCurrentClickDay] = useState("");
+  const [calendarView, setCalendarView] = useState("");
+  const [showAddSlotModal, setShowAddSlotModal] = useState(false);
+  const [pendingEventClick, setPendingEventClick] =
+    useState<EventClickArg | null>(null);
+
+  const calendarRef = useRef<any>(null);
+
+  if (!user) return <Redirect to="/" />;
+
+  const handleAddEvent = async (data: FormData) => {
+    try {
+      dispatch(
+        addEvent({
+          id: String(events.length),
+          title: `${data.fullName}`,
+          extendedProps: {
+            date: data.extendedProps.date,
+            phone: data.extendedProps.phone,
+          },
+          start: new Date(
+            `${currentClickDay}T${data.slotDuration.split("-")[0]}`
+          ),
+          end: new Date(
+            `${currentClickDay}T${data.slotDuration.split("-")[1]}`
+          ),
+          slotDuration: data.slotDuration,
+          specialistName: user.username,
+        })
+      );
+      setAddEventModal(false);
+    } catch (error) {
+      toast({ title: "Ошибка создания записи!", variant: "destructive" });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleClick = (id: string) => {
+    const event = events.find((e) => e.id === id);
+    if (event) {
+      dispatch(setCurrentEvent(event));
+      setCurrentClickDay("");
+      setViewEventModal(true);
+    }
+  };
+  const handleEditEvent = (data: FormData) => {
+    const eventDate = currentClickDay || getFormattedDate(currentEvent.start); // <-- если день не выбран, использовать дату текущего события
+    dispatch(
+      editEvent({
+        id: String(currentEvent.id),
+        title: data.fullName,
+        start: new Date(`${eventDate}T${data.slotDuration.split("-")[0]}`),
+        end: new Date(`${eventDate}T${data.slotDuration.split("-")[1]}`),
+        slotDuration: data.slotDuration,
+        specialistName: user.username,
+        extendedProps: {
+          date: data?.extendedProps?.date ?? "",
+          phone: data?.extendedProps.phone ?? "",
+        },
+      })
+    );
+    setEditEventModal(false);
+  };
+
+  const handleDeleteEvent = (id: string) => {
+    dispatch(deleteEvent(id));
+    setViewEventModal(false);
+    toast({ title: "Запись удалена!", variant: "default" });
+  };
+
+  const handleSelectDay = (info: DateClickArg) => {
+    setCurrentClickDay(info.dateStr);
+    setAddEventModal(true);
+  };
+
+  const handleEventClick = (info: EventClickArg) => {
+    const calendarApi = calendarRef.current;
+    if (!calendarApi) return;
+
+    const currentView = calendarApi.view?.type;
+    setCalendarView(currentView);
+
+    if (currentView !== "dayGridWeek") {
+      calendarApi.changeView("dayGridWeek", info.event.start);
+      setPendingEventClick(info);
+    } else {
+      const event = events.find((e: { id: string }) => e.id === info.event.id);
+      if (event) {
+        dispatch(setCurrentEvent(event));
+        setViewEventModal(true);
+      }
+    }
+  };
+
+  const handleCloseEvent = (data: CloseEventFormData) => {
+    if (!currentEvent) return;
+    dispatch(deleteEvent(currentEvent.id));
+    setCloseEventModal(false);
+    toast({ title: "Запись закрыта!", variant: "default" });
+  };
+
+  const handleSlotSubmit = (value: AddSlotFormData) => {
+    console.log(value);
+    setShowAddSlotModal(false);
+  };
+
+  return (
+    <div className="w-full h-full pr-8 pt-6">
+      <Calendar
+        ref={calendarRef}
+        dateClick={handleSelectDay}
+        eventClick={handleEventClick}
+        eventDrop={(eventDropInfo) => {
+          dispatch(
+            setCurrentEvent({
+              id: eventDropInfo.event.id,
+              title: eventDropInfo.event.title,
+              start: new Date(eventDropInfo.event.start ?? ""),
+              end: new Date(eventDropInfo.event.end ?? ""),
+              slotDuration: getFormattedSlot(eventDropInfo.event.start),
+              specialistName: user.username,
+              extendedProps: {
+                date: eventDropInfo.event.extendedProps.date,
+                phone: eventDropInfo.event.extendedProps.phone,
+              },
+            })
+          );
+
+          setCurrentClickDay(getFormattedDate(eventDropInfo.event.start));
+          setEditEventModal(true);
+        }}
+        handleClick={handleClick}
+        events={events}
+        viewDidMount={(args) => {
+          setCalendarView(args.view.type);
+          if (args.view.type === "dayGridWeek" && pendingEventClick) {
+            handleEventClick(pendingEventClick);
+            setPendingEventClick(null);
+          }
+        }}
+      />
+      <Modal
+        isOpen={addEventModal}
+        onClose={() => setAddEventModal(false)}
+        title="Введите данные кандидата"
+      >
+        <FioForm
+          slots={slots}
+          types={types}
+          entrySubtype={entrySubtype}
+          userRoles={user.roles}
+          setShowAddSlotModal={setShowAddSlotModal}
+          onSubmit={handleAddEvent}
+          onCancel={() => setAddEventModal(false)}
+        />
+      </Modal>
+      {calendarView === "dayGridWeek" && (
+        <Modal
+          isOpen={editEventModal}
+          onClose={() => setEditEventModal(false)}
+          title="Редактирование записи"
+        >
+          <FioForm
+            isEdit={true}
+            event={currentEvent ?? undefined}
+            slots={slots}
+            types={types}
+            entrySubtype={entrySubtype}
+            userRoles={user.roles}
+            setShowAddSlotModal={setShowAddSlotModal}
+            onSubmit={handleEditEvent}
+            onCancel={() => setEditEventModal(false)}
+          />
+        </Modal>
+      )}
+      <Modal
+        isOpen={showAddSlotModal}
+        onClose={() => setShowAddSlotModal(false)}
+        title="Открыть скрытый слот"
+      >
+        <AddSlotForm
+          currentClickDay={currentClickDay}
+          specialists={specialists}
+          onSubmit={handleSlotSubmit}
+          onCancel={() => setShowAddSlotModal(false)}
+        />
+      </Modal>
+      <Modal
+        isOpen={closeEventModal}
+        onClose={() => setCloseEventModal(false)}
+        title="Оставьте комментарий"
+      >
+        <CloseEventForm
+          onSubmit={handleCloseEvent}
+          onCancel={() => setCloseEventModal(false)}
+        />
+      </Modal>
+      {calendarView === "dayGridWeek" && viewEventModal && (
+        <Modal
+          isOpen={viewEventModal}
+          onClose={() => setViewEventModal(false)}
+          title="Детальная информация о записи"
+        >
+          <div>
+            <div className="flex justify-between items-start mb-3">
+              <h3 className="text-lg font-semibold">{currentEvent!.title}</h3>
+            </div>
+
+            <div className="mb-1 flex gap-4">
+              <div className="flex items-center text-gray-600">
+                <span>{currentEvent!.slotDuration}</span>
+              </div>
+              <div className="flex items-center text-gray-600">
+                <span>{getFormattedDate(currentEvent!.start)}</span>
+              </div>
+            </div>
+
+            <div>
+              <div className="block text-sm font-medium text-gray-700 mb-1">
+                HR-специалист:
+              </div>
+              <input
+                type="text"
+                disabled={true}
+                className="w-full  text-gray-600 px-3  py-2 border rounded-md mb-1"
+                placeholder="нет данных"
+                value={currentEvent.specialistName}
+              />
+            </div>
+            <div>
+              <div className="block text-sm font-medium text-gray-700 mb-1">
+                Полиграфологист:
+              </div>
+              <input
+                type="text"
+                disabled={true}
+                className="w-full  text-gray-600 px-3  py-2 border rounded-md mb-1"
+                value={currentEvent.poligrafologistName}
+              />
+            </div>
+            {!!currentEvent.hrComment && (
+              <div>
+                <div className="block text-sm font-medium text-gray-700 mb-1">
+                  Комментарий:
+                </div>
+                <textarea
+                  className="w-full text-gray-600 px-3 py-2 border rounded-md min-h-28 max-h-96"
+                  disabled={true}
+                  rows={3}
+                  value={currentEvent?.hrComment}
+                />
+              </div>
+            )}
+          </div>
+          <div className="flex space-x-10 mt-4">
+            <button
+              onClick={() => {
+                setEditEventModal(true);
+                setViewEventModal(false);
+              }}
+              className="px-4 py-2 bg-green-800 text-white rounded hover:bg-green-700 transition-colors"
+            >
+              Редактировать
+            </button>
+            <button
+              onClick={() => handleDeleteEvent(currentEvent!.id)}
+              className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-800 transition-colors"
+            >
+              Удалить
+            </button>
+            <button
+              onClick={() => {
+                setViewEventModal(false);
+                setCloseEventModal(true);
+              }}
+              className="px-4 py-2 bg-neutral-500 text-white rounded hover:bg-neutral-600 transition-colors"
+            >
+              Закрыть запись
+            </button>
+          </div>
+        </Modal>
+      )}
+      <Loader isLoading={isLoading} />
+    </div>
+  );
+}

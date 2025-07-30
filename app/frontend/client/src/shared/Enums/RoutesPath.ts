@@ -1,0 +1,15 @@
+export enum ERoutesPath {
+  HOME = "/home",
+  HOME_INTERVIEWEES = "/home-28",
+  HOME_RESULTS = "/home-27",
+  HOME_USERS = "/home-26",
+  HOME_SETTINGS = "/home-25",
+  HOME_MY_CANDIDATES_HR = "/home-24",
+  HOME_SLOT_REQUEST = "/home-23",
+  HOME_CANDIDATES_CURATOR = "/home-22",
+  HOME_ADD_HR = "/home-21",
+  HOME_ADD_POLYGRAPH = "/home-10",
+  HOME_ADD_CANDIDATE = "/home-11",
+  HOME_MY_CANDIDATES_POLY = "/home-12",
+  HOME_CONCLUSIONS = "/home-13",
+}
