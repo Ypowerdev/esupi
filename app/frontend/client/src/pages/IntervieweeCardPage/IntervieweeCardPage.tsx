@@ -3,6 +3,10 @@ import { useAppSelector } from "@/hooks/hooks";
 import { selectEvents } from "@/features/calendar/calendarSlice";
 import { InfoItem } from "@/shared/ui/InfoItem/InfoItem";
 import { getFormattedDate } from "@/lib/utils";
+import { FiCheckCircle } from "react-icons/fi";
+import { MdErrorOutline, MdWarningAmber } from "react-icons/md";
+import { Tooltip, TooltipTrigger } from "@radix-ui/react-tooltip";
+import { TooltipContent } from "@/components/ui/tooltip";
 
 export default function IntervieweeCardPage() {
   const { id: intervieweeId } = useParams<{ id: string }>();
@@ -17,6 +21,7 @@ export default function IntervieweeCardPage() {
     institutionType,
     division,
     position,
+    status,
     resumeFile,
     resumeLink,
     hrComment,
@@ -36,11 +41,46 @@ export default function IntervieweeCardPage() {
     }
   };
 
+  const renderStatusIcon = (status?: string) => {
+    const currentStatus = status ?? "completed";
+
+    let icon = null;
+    let tooltipText = "";
+
+    switch (currentStatus) {
+      case "completed":
+        icon = <FiCheckCircle className="h-6 w-6 text-green-600" />;
+        tooltipText = "Отработано полностью";
+        break;
+      case "no-report":
+        icon = <MdErrorOutline className="h-6 w-6 text-red-500" />;
+        tooltipText = "Не подгружен отчет/не заполнена карточка тестируемого";
+        break;
+      case "no-decision":
+        icon = <MdWarningAmber className="h-6 w-6 text-yellow-500" />;
+        tooltipText = "Не стоит «решение руководства» (админа)";
+        break;
+    }
+
+    return (
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <div className="flex items-center justify-center cursor-pointer">
+            {icon}
+          </div>
+        </TooltipTrigger>
+        <TooltipContent side="top" align="center">
+          {tooltipText}
+        </TooltipContent>
+      </Tooltip>
+    );
+  };
+
   return (
     <div className="h-full pr-8 pt-6 w-full">
       <div className="flex gap-8 mb-8">
         <h1 className="text-2xl font-bold">{title}</h1>
-        <div className="ml-0 mt-2">✅</div>
+        <div className="ml-0 mt-2">{renderStatusIcon(status)}</div>
 
         <button
           onClick={goBack}
@@ -54,11 +94,20 @@ export default function IntervieweeCardPage() {
 
       <div className="flex gap-8 mb-6 text-lg">
         <div>
-          Дата:
-          <span className="font-medium">{getFormattedDate(start) || "—"}</span>
+          Дата опроса:
+          <span className="font-medium ml-2">
+            {start
+              ? new Date(start).toLocaleDateString("ru-RU", {
+                  day: "2-digit",
+                  month: "2-digit",
+                  year: "numeric",
+                })
+              : "—"}
+          </span>
         </div>
         <div>
-          Слот: <span className="font-medium">{slotDuration || "—"}</span>
+          Время опроса:{" "}
+          <span className="font-medium">{slotDuration || "—"}</span>
         </div>
       </div>
 
@@ -66,7 +115,14 @@ export default function IntervieweeCardPage() {
         <h2 className="text-xl font-bold mb-3">
           Основные данные опрашиваемого:
         </h2>
-        <InfoItem label="Дата рождения" value={extendedProps.date} />
+        <InfoItem
+          label="Дата рождения"
+          value={new Date(extendedProps.date).toLocaleDateString("ru-RU", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+          })}
+        />
         <InfoItem label="Телефон" value={extendedProps.phone} />
         <InfoItem label="Email" value={email} />
       </section>

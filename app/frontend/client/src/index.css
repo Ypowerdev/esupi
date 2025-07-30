@@ -28,7 +28,7 @@
 /* Стили для тонкого скроллбара */
 .custom-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: #a40000 #f0f0f0;
+  scrollbar-color: rgba(18, 81, 25, 1) #f0f0f0;
 }
 
 .custom-scrollbar::-webkit-scrollbar {
@@ -42,9 +42,9 @@
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: #a40000;
+  background-color: rgba(18, 81, 25, 1);
   border-radius: 4px;
-}
+} 
 
 .fc {
   width: 100%;
