@@ -12,6 +12,7 @@ import DateInput from "../../ui/date-input";
 import { CalendarEvent } from "@/shared/types/Calendar/Calendar";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { schema } from "./shema/shema";
+import { Input } from "@/components/ui/input";
 
 interface FioFormProps {
   isEdit?: boolean;
@@ -36,7 +37,6 @@ export const FioForm = ({
   onSubmit,
   onCancel,
 }: FioFormProps) => {
-  console.log("ev", event);
   const {
     register,
     handleSubmit,
@@ -50,6 +50,10 @@ export const FioForm = ({
       fullName: event?.title ?? "",
       slotDuration: event?.slotDuration ?? "",
       recordType: event?.recordType ?? "",
+      extendedProps: {
+        date: event?.extendedProps?.date ?? "",
+        phone: event?.extendedProps?.phone ?? "",
+      },
       resumeOption: "link",
       commentType: "hr",
     },
@@ -107,7 +111,7 @@ export const FioForm = ({
           >
             ФИО *
           </label>
-          <input
+          <Input
             id="fullName"
             type="text"
             className={`w-full px-3 py-2 border rounded-md ${
@@ -137,61 +141,40 @@ export const FioForm = ({
                   Дата рождения*
                 </label>
                 <DateInput
-                  {...register("date")}
-                  value={watch("date")}
+                  {...register("extendedProps.date")}
+                  value={watch("extendedProps.date") ?? ""}
                   onDateChange={(date) =>
-                    setValue("date", getFormattedDate(date), {
+                    setValue("extendedProps.date", getFormattedDate(date), {
                       shouldValidate: true,
                     })
                   }
                 />
               </div>
-              {/* <div className="mb-1 flex gap-4">
-                <div className="w-1/2">
-                  <label
-                    htmlFor="email"
-                    className="block text-sm font-medium text-gray-700 mb-1"
-                  >
-                    Email*
-                  </label>
-                  <input
-                    id="email"
-                    type="text"
-                    className={`w-full px-3 py-2 border rounded-md ${
-                      errors.email ? "border-red-500" : "border-gray-300"
-                    }`}
-                    placeholder="Введите email"
-                    {...register("email")}
-                  />
-                  {errors.email && (
-                    <p className="mt-0.25 text-xs text-red-500">
-                      {errors.email.message}
-                    </p>
-                  )}
-                </div>
-                <div className="w-1/2">
-                  <label
-                    htmlFor="phone"
-                    className="block text-sm font-medium text-gray-700 mb-1"
-                  >
-                    Номер телефона*
-                  </label>
-                  <input
-                    id="phone"
-                    type="text"
-                    className={`w-full px-3 py-2 border rounded-md ${
-                      errors.phone ? "border-red-500" : "border-gray-300"
-                    }`}
-                    placeholder="Введите номер телефона"
-                    {...register("phone")}
-                  />
-                  {errors.phone && (
-                    <p className="mt-0.25 text-xs text-red-500">
-                      {errors.phone.message}
-                    </p>
-                  )}
-                </div>
-              </div> */}
+              <div className="h-[70px] mb-2">
+                <label
+                  htmlFor="phone"
+                  className="block text-sm font-medium text-gray-700 mb-1"
+                >
+                  Номер телефона*
+                </label>
+                <Input
+                  id="phone"
+                  type="text"
+                  className={`w-full px-3 py-2 border rounded-md ${
+                    errors.extendedProps?.phone
+                      ? "border-red-500"
+                      : "border-gray-300"
+                  }`}
+                  placeholder="+7 900 000 00 00"
+                  {...register("extendedProps.phone")}
+                />
+                {errors.extendedProps?.phone && (
+                  <p className="mt-0.25 text-xs text-red-500">
+                    {errors.extendedProps.phone.message}
+                  </p>
+                )}
+              </div>
+
               <div className="mb-1 flex gap-4">
                 <div className="w-1/2">
                   <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -397,7 +380,6 @@ export const FioForm = ({
         )}
       </div>
 
-      {/* Кнопки */}
       <div className="flex justify-end space-x-3">
         {canAddTimeSlot && (
           <>

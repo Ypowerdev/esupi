@@ -5,8 +5,10 @@ export interface CalendarEvent {
   end: Date;
   recordType?: string;
   email?: string;
-  phone?: string;
-  date?: string; // Дата рождения
+  extendedProps: {
+    date: string;
+    phone: string;
+  };
   slotDuration: string;
   specialistName: string; 
   poligrafologistName?: string;
@@ -22,6 +24,7 @@ export interface CalendarEvent {
   resumeLink?: string;
   hrComment?: string;
   sbComment?: string;
+  status?: string;
 }
 
 export interface Appointment {

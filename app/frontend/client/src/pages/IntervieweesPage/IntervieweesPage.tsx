@@ -8,16 +8,18 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { useState } from "react";
+import { TableHeaderCustom } from "@/shared/ui/TableHeaderCustom/TableHeaderCustom";
+import { ITableHeaderColumn } from "@/shared/types/TableHeader/TableHeader";
+import { MdErrorOutline, MdWarningAmber } from "react-icons/md";
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { FiCheckCircle } from "react-icons/fi";
+
   ITableHeaderColumn,
   TableHeaderCustom,
 } from "@/shared/ui/TableHeaderCustom/TableHeaderCustom";
@@ -33,17 +35,52 @@ const columns: ITableHeaderColumn[] = [
   { id: "id", label: "#", width: "50px", align: "center" },
   { id: "fullName", label: "ФИО", align: "left" },
   { id: "time", label: "Время опроса", align: "left" },
+  { id: "date", label: "Дата опроса", align: "left" },
   { id: "birthDate", label: "Дата рождения", align: "left" },
   { id: "phone", label: "Телефон", align: "left" },
-  { id: "email", label: "Email", align: "left" },
+  { id: "status", label: "Статус", align: "center" },
 ];
+const renderStatusIcon = (status?: string) => {
+  const currentStatus = status ?? "completed";
+
+  let icon = null;
+  let tooltipText = "";
+
+  switch (currentStatus) {
+    case "completed":
+      icon = <FiCheckCircle className="h-6 w-6 text-green-600" />;
+      tooltipText = "Отработано полностью";
+      break;
+    case "no-report":
+      icon = <MdErrorOutline className="h-6 w-6 text-red-500" />;
+      tooltipText = "Не подгружен отчет/не заполнена карточка тестируемого";
+      break;
+    case "no-decision":
+      icon = <MdWarningAmber className="h-6 w-6 text-yellow-500" />;
+      tooltipText = "Не стоит «решение руководства» (админа)";
+      break;
+  }
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <div className="flex items-center justify-center cursor-pointer">
+          {icon}
+        </div>
+      </TooltipTrigger>
+      <TooltipContent side="top" align="center">
+        {tooltipText}
+      </TooltipContent>
+    </Tooltip>
+  );
+};
 
 export default function IntervieweesPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const events = useAppSelector(selectEvents);
 
   const filteredEmployees =
-    events?.filter((employee) =>
+    events?.filter((employee: { title: string }) =>
       employee.title.toLowerCase().includes(searchTerm.toLowerCase())
     ) || [];
 
@@ -93,13 +130,31 @@ export default function IntervieweesPage() {
                       {employee.slotDuration}
                     </TableCell>
                     <TableCell className="border px-4 py-2 text-sm">
-                      —
+                      {employee.start
+                        ? new Date(employee.start).toLocaleDateString("ru-RU", {
+                            day: "2-digit",
+                            month: "2-digit",
+                            year: "numeric",
+                          })
+                        : "—"}
                     </TableCell>
                     <TableCell className="border px-4 py-2 text-sm">
-                      {employee.phone || "—"}
+                      {employee?.extendedProps?.date
+                        ? new Date(
+                            employee.extendedProps.date
+                          ).toLocaleDateString("ru-RU", {
+                            day: "2-digit",
+                            month: "2-digit",
+                            year: "numeric",
+                          })
+                        : "—"}
                     </TableCell>
                     <TableCell className="border px-4 py-2 text-sm">
-                      {employee.email || "—"}
+                      {employee?.extendedProps.phone || "—"}
+                    </TableCell>
+
+                    <TableCell className="border px-4 py-2 text-center">
+                      {renderStatusIcon(employee.status)}
                     </TableCell>
                   </TableRow>
                 ))}

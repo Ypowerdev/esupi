@@ -1,12 +1,6 @@
 import { memo, ReactNode } from "react";
 import { TableHeader, TableRow, TableHead } from "@/components/ui/table";
-
-export interface ITableHeaderColumn {
-  id: string;
-  label: string | ReactNode;
-  width?: string;
-  align?: "left" | "center" | "right";
-}
+import { ITableHeaderColumn } from "@/shared/types/TableHeader/TableHeader";
 
 interface ITableHeaderProps {
   columns: ITableHeaderColumn[];

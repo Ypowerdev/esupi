@@ -4,8 +4,10 @@ export interface FormData {
   entrySubtype?: string[];
   fullName: string;
   email: string;
-  phone: string;
-  date: string;
+  extendedProps: {
+    date: string;
+    phone: string;
+  };
   slotDuration: string;
   department?: string;
   institutionType?: string;
