@@ -1,5 +1,5 @@
-import { useAppSelector } from "@/hooks/hooks";
-import { selectEvents } from "@/features/calendar/calendarSlice";
+import { useAppDispatch, useAppSelector } from "@/hooks/hooks";
+import { editEvent, selectEvents } from "@/features/calendar/calendarSlice";
 import { Input } from "@/components/ui/input";
 import {
   Card,
@@ -19,6 +19,13 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { FiCheckCircle } from "react-icons/fi";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 const columns: ITableHeaderColumn[] = [
   { id: "id", label: "#", width: "50px", align: "center" },
@@ -29,49 +36,48 @@ const columns: ITableHeaderColumn[] = [
   { id: "phone", label: "Телефон", align: "left" },
   { id: "status", label: "Статус", align: "center" },
 ];
-const renderStatusIcon = (status?: string) => {
-  const currentStatus = status ?? "completed";
 
-  let icon = null;
-  let tooltipText = "";
-
-  switch (currentStatus) {
-    case "completed":
-      icon = <FiCheckCircle className="h-6 w-6 text-green-600" />;
-      tooltipText = "Отработано полностью";
-      break;
-    case "no-report":
-      icon = <MdErrorOutline className="h-6 w-6 text-red-500" />;
-      tooltipText = "Не подгружен отчет/не заполнена карточка тестируемого";
-      break;
-    case "no-decision":
-      icon = <MdWarningAmber className="h-6 w-6 text-yellow-500" />;
-      tooltipText = "Не стоит «решение руководства» (админа)";
-      break;
-  }
-
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <div className="flex items-center justify-center cursor-pointer">
-          {icon}
-        </div>
-      </TooltipTrigger>
-      <TooltipContent side="top" align="center">
-        {tooltipText}
-      </TooltipContent>
-    </Tooltip>
-  );
-};
+const statusOptions = [
+  {
+    value: "completed",
+    label: "Отработано полностью",
+    icon: <FiCheckCircle className="h-5 w-5 text-green-600" />,
+  },
+  {
+    value: "no-report",
+    label: "Не подгружен отчет",
+    icon: <MdErrorOutline className="h-5 w-5 text-red-500" />,
+  },
+  {
+    value: "no-decision",
+    label: "Нет решения руководства",
+    icon: <MdWarningAmber className="h-5 w-5 text-yellow-500" />,
+  },
+];
 
 export default function IntervieweesPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const events = useAppSelector(selectEvents);
+  const dispatch = useAppDispatch();
 
   const filteredEmployees =
     events?.filter((employee: { title: string }) =>
       employee.title.toLowerCase().includes(searchTerm.toLowerCase())
     ) || [];
+
+  const handleStatusChange = (id: string, newStatus: string) => {
+    const currentEvent = events.find(
+      (event) => String(event.id) === String(id)
+    );
+    if (!currentEvent) return;
+
+    dispatch(
+      editEvent({
+        ...currentEvent,
+        status: newStatus,
+      })
+    );
+  };
 
   return (
     <div className="h-full pr-8 pt-6 w-full">
@@ -138,8 +144,44 @@ export default function IntervieweesPage() {
                       {employee?.extendedProps.phone || "—"}
                     </TableCell>
 
-                    <TableCell className="border px-4 py-2 text-center">
-                      {renderStatusIcon(employee.status)}
+                    <TableCell className="border px-4 py-2 text-center ">
+                      <Select
+                        value={employee.status || "completed"}
+                        onValueChange={(value) =>
+                          handleStatusChange(employee.id, value)
+                        }
+                      >
+                        <SelectTrigger
+                          className="w-[70px] appearance-none flex items-center justify-center border-none gap-3"
+                          style={{ appearance: "none" }}
+                        >
+                          {(() => {
+                            const selected = statusOptions.find(
+                              (s) =>
+                                s.value === (employee.status || "completed")
+                            );
+                            return (
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <div className="flex items-center justify-center cursor-pointer">
+                                    {selected?.icon}
+                                  </div>
+                                </TooltipTrigger>
+                                <TooltipContent side="top" align="center">
+                                  {selected?.label}
+                                </TooltipContent>
+                              </Tooltip>
+                            );
+                          })()}
+                        </SelectTrigger>
+                        <SelectContent>
+                          {statusOptions.map((option) => (
+                            <SelectItem key={option.value} value={option.value}>
+                              <span>{option.label}</span>
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </TableCell>
                   </TableRow>
                 ))}

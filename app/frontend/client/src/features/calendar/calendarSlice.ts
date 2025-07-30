@@ -42,6 +42,11 @@ const calendarSlice = createSlice({
               slotDuration: action.payload.slotDuration,
               start: action.payload.start,
               end: action.payload.end,
+              extendedProps: {
+                ...event.extendedProps,
+                ...action.payload.extendedProps,
+              },
+              status: action.payload.status || event.status,
             }
           : event
       );
