@@ -5,7 +5,12 @@ import { CloseEventForm } from "@/components/forms/CloseEventForm/CloseEventForm
 import { DateClickArg } from "@fullcalendar/interaction";
 import { EventClickArg } from "@fullcalendar/core";
 import { useRef, useState } from "react";
-import { FormData, CloseEventFormData } from "@/shared/types/Form/Form";
+import {
+  FormData,
+  CloseEventFormData,
+  Specialist,
+  AddSlotFormData,
+} from "@/shared/types/Form/Form";
 import { getFormattedDate, getFormattedSlot } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { Redirect } from "wouter";
@@ -20,10 +25,16 @@ import {
 } from "@/features/calendar/calendarSlice";
 import { useAppDispatch, useAppSelector } from "@/hooks/hooks";
 import { Calendar } from "@/components/Calendar/Calendar";
+import { AddSlotForm } from "@/components/forms/AddSlotForm/AddSlotForm";
 
 const slots = ["09:00-13:00", "10:00-14:00"];
 const types = ["Плановый", "Входной", "Перевод"];
 const entrySubtype = ["Внутренний", "Внешний"];
+const specialists: Specialist[] = [
+  { id: "1", name: "test" },
+  { id: "2", name: "test2" },
+  { id: "3", name: "test3" },
+];
 
 export default function HomePage() {
   const { user } = useAuth();
@@ -37,6 +48,7 @@ export default function HomePage() {
   const [closeEventModal, setCloseEventModal] = useState(false);
   const [currentClickDay, setCurrentClickDay] = useState("");
   const [calendarView, setCalendarView] = useState("");
+  const [showAddSlotModal, setShowAddSlotModal] = useState(false);
   const [pendingEventClick, setPendingEventClick] =
     useState<EventClickArg | null>(null);
 
@@ -61,6 +73,9 @@ export default function HomePage() {
             `${currentClickDay}T${data.slotDuration.split("-")[1]}`
           ),
           slotDuration: data.slotDuration,
+          specialistName: user.username,
+          poligrafologistName: "Иванов Иван Иванович", // с целью заглушки
+          hrComment: "Коммент заглушка с целью проверки отображения", // с целью заглушки
         })
       );
       setAddEventModal(false);
@@ -88,6 +103,7 @@ export default function HomePage() {
         start: new Date(`${eventDate}T${data.slotDuration.split("-")[0]}`),
         end: new Date(`${eventDate}T${data.slotDuration.split("-")[1]}`),
         slotDuration: data.slotDuration,
+        specialistName: user.username,
         extendedProps: {
           date: data?.extendedProps?.date ?? "",
           phone: data?.extendedProps.phone ?? "",
@@ -134,6 +150,11 @@ export default function HomePage() {
     toast({ title: "Запись закрыта!", variant: "default" });
   };
 
+  const handleSlotSubmit = (value: AddSlotFormData) => {
+    console.log(value);
+    setShowAddSlotModal(false);
+  };
+
   return (
     <div className="w-full h-full pr-8 pt-6">
       <Calendar
@@ -148,6 +169,7 @@ export default function HomePage() {
               start: new Date(eventDropInfo.event.start ?? ""),
               end: new Date(eventDropInfo.event.end ?? ""),
               slotDuration: getFormattedSlot(eventDropInfo.event.start),
+              specialistName: user.username,
               extendedProps: {
                 date: eventDropInfo.event.extendedProps.date,
                 phone: eventDropInfo.event.extendedProps.phone,
@@ -177,6 +199,8 @@ export default function HomePage() {
           slots={slots}
           types={types}
           entrySubtype={entrySubtype}
+          userRoles={user.roles}
+          setShowAddSlotModal={setShowAddSlotModal}
           onSubmit={handleAddEvent}
           onCancel={() => setAddEventModal(false)}
         />
@@ -193,11 +217,25 @@ export default function HomePage() {
             slots={slots}
             types={types}
             entrySubtype={entrySubtype}
+            userRoles={user.roles}
+            setShowAddSlotModal={setShowAddSlotModal}
             onSubmit={handleEditEvent}
             onCancel={() => setEditEventModal(false)}
           />
         </Modal>
       )}
+      <Modal
+        isOpen={showAddSlotModal}
+        onClose={() => setShowAddSlotModal(false)}
+        title="Открыть скрытый слот"
+      >
+        <AddSlotForm
+          currentClickDay={currentClickDay}
+          specialists={specialists}
+          onSubmit={handleSlotSubmit}
+          onCancel={() => setShowAddSlotModal(false)}
+        />
+      </Modal>
       <Modal
         isOpen={closeEventModal}
         onClose={() => setCloseEventModal(false)}
@@ -214,16 +252,56 @@ export default function HomePage() {
           onClose={() => setViewEventModal(false)}
           title="Детальная информация о записи"
         >
-          <div className="border rounded-lg p-4 shadow-sm">
+          <div>
             <div className="flex justify-between items-start mb-3">
               <h3 className="text-lg font-semibold">{currentEvent!.title}</h3>
             </div>
-            <div className="flex items-center text-gray-600 mb-1">
-              <span>{getFormattedDate(currentEvent!.start)}</span>
+
+            <div className="mb-1 flex gap-4">
+              <div className="flex items-center text-gray-600">
+                <span>{currentEvent!.slotDuration}</span>
+              </div>
+              <div className="flex items-center text-gray-600">
+                <span>{getFormattedDate(currentEvent!.start)}</span>
+              </div>
             </div>
-            <div className="flex items-center text-gray-600">
-              <span>{currentEvent!.slotDuration}</span>
+
+            <div>
+              <div className="block text-sm font-medium text-gray-700 mb-1">
+                HR-специалист:
+              </div>
+              <input
+                type="text"
+                disabled={true}
+                className="w-full  text-gray-600 px-3  py-2 border rounded-md mb-1"
+                placeholder="нет данных"
+                value={currentEvent.specialistName}
+              />
             </div>
+            <div>
+              <div className="block text-sm font-medium text-gray-700 mb-1">
+                Полиграфологист:
+              </div>
+              <input
+                type="text"
+                disabled={true}
+                className="w-full  text-gray-600 px-3  py-2 border rounded-md mb-1"
+                value={currentEvent.poligrafologistName}
+              />
+            </div>
+            {!!currentEvent.hrComment && (
+              <div>
+                <div className="block text-sm font-medium text-gray-700 mb-1">
+                  Комментарий:
+                </div>
+                <textarea
+                  className="w-full text-gray-600 px-3 py-2 border rounded-md min-h-28 max-h-96"
+                  disabled={true}
+                  rows={3}
+                  value={currentEvent?.hrComment}
+                />
+              </div>
+            )}
           </div>
           <div className="flex space-x-10 mt-4">
             <button

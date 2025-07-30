@@ -18,10 +18,12 @@ interface FioFormProps {
   isEdit?: boolean;
   event?: CalendarEvent;
   slots?: string[];
+  userRoles: string[];
   types: string[];
   entrySubtype: string[];
+  setShowAddSlotModal: (value: boolean) => void;
   onSubmit: (data: FormData) => void;
-  onCancel: () => void;
+  onCancel: VoidFunction;
 }
 
 export const FioForm = ({
@@ -30,6 +32,8 @@ export const FioForm = ({
   types,
   entrySubtype,
   isEdit = false,
+  userRoles,
+  setShowAddSlotModal,
   onSubmit,
   onCancel,
 }: FioFormProps) => {
@@ -58,6 +62,9 @@ export const FioForm = ({
   const recordType = watch("recordType");
   const resumeOptions = watch("resumeOption");
   const commentType = watch("commentType");
+  const canAddTimeSlot = userRoles.some(
+    (role) => role === "ROLE_CURATOR" || role === "ROLE_ADMIN"
+  );
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
@@ -374,6 +381,17 @@ export const FioForm = ({
       </div>
 
       <div className="flex justify-end space-x-3">
+        {canAddTimeSlot && (
+          <>
+            <button
+              type="button"
+              onClick={() => setShowAddSlotModal(true)}
+              className="px-4 py-2 mr-auto text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200"
+            >
+              Добавить слот
+            </button>
+          </>
+        )}
         <button
           type="button"
           onClick={onCancel}

@@ -9,13 +9,18 @@ interface CloseEventFormProps {
 export const CloseEventForm = ({ onSubmit, onCancel }: CloseEventFormProps) => {
   const {
     register,
+    watch,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<CloseEventFormData>({
     defaultValues: {
       comment: "",
+      isNotShowUp: false,
     },
   });
+
+  const isNotShowUp = watch("isNotShowUp");
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
@@ -41,6 +46,17 @@ export const CloseEventForm = ({ onSubmit, onCancel }: CloseEventFormProps) => {
       </div>
 
       <div className="flex justify-end space-x-3">
+        <label className="flex mr-auto items-center gap-2">
+          <input
+            type="checkbox"
+            checked={isNotShowUp}
+            onChange={() => {
+              setValue("isNotShowUp", !isNotShowUp);
+            }}
+          />
+          <span>Неявка</span>
+        </label>
+
         <button
           type="submit"
           className="px-4 py-2 text-sm font-medium text-white bg-green-800 rounded-md hover:bg-green-700"

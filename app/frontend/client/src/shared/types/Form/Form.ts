@@ -22,4 +22,15 @@ export interface FormData {
 }
 export interface CloseEventFormData {
   comment: string;
+  isNotShowUp: boolean;
+}
+
+export interface AddSlotFormData {
+  id: string;
+  currentClickDay: string;
+}
+
+export type Specialist = {
+  id: string;
+  name: string;
 }
