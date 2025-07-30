@@ -11,8 +11,7 @@ export default function IntervieweeCardPage() {
     title,
     start,
     email,
-    phone,
-    date,
+    extendedProps,
     slotDuration,
     department,
     institutionType,
@@ -67,8 +66,8 @@ export default function IntervieweeCardPage() {
         <h2 className="text-xl font-bold mb-3">
           Основные данные опрашиваемого:
         </h2>
-        <InfoItem label="Дата рождения" value={date} />
-        <InfoItem label="Телефон" value={phone} />
+        <InfoItem label="Дата рождения" value={extendedProps.date} />
+        <InfoItem label="Телефон" value={extendedProps.phone} />
         <InfoItem label="Email" value={email} />
       </section>
 

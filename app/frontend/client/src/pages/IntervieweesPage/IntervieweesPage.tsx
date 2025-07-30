@@ -19,18 +19,8 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { FiCheckCircle } from "react-icons/fi";
-
-  ITableHeaderColumn,
-  TableHeaderCustom,
-} from "@/shared/ui/TableHeaderCustom/TableHeaderCustom";
 import { navigate } from "wouter/use-browser-location";
 
-interface Employee {
-  id: number;
-  fullName: string;
-  phone: string | null;
-  email: string | null;
-}
 const columns: ITableHeaderColumn[] = [
   { id: "id", label: "#", width: "50px", align: "center" },
   { id: "fullName", label: "ФИО", align: "left" },
