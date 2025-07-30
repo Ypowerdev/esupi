@@ -101,11 +101,11 @@ export default function HomePage() {
         start: new Date(`${eventDate}T${data.slotDuration.split("-")[0]}`),
         end: new Date(`${eventDate}T${data.slotDuration.split("-")[1]}`),
         slotDuration: data.slotDuration,
+        specialistName: user.username,
         extendedProps: {
           date: data?.extendedProps?.date ?? "",
           phone: data?.extendedProps.phone ?? "",
         },
-        specialistName: user.username,
       })
     );
     setEditEventModal(false);
@@ -167,11 +167,11 @@ export default function HomePage() {
               start: new Date(eventDropInfo.event.start ?? ""),
               end: new Date(eventDropInfo.event.end ?? ""),
               slotDuration: getFormattedSlot(eventDropInfo.event.start),
+              specialistName: user.username,
               extendedProps: {
                 date: eventDropInfo.event.extendedProps.date,
                 phone: eventDropInfo.event.extendedProps.phone,
               },
-              specialistName: user.username,
             })
           );
 
