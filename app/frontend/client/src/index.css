@@ -25,11 +25,10 @@
   --radius: 0.5rem;
 }
 
-
 /* Стили для тонкого скроллбара */
 .custom-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: #a40000 #f0f0f0;
+  scrollbar-color: rgba(18, 81, 25, 1) #f0f0f0;
 }
 
 .custom-scrollbar::-webkit-scrollbar {
@@ -43,35 +42,193 @@
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: #a40000;
+  background-color: rgba(18, 81, 25, 1);
   border-radius: 4px;
-}
+} 
 
 .fc {
   width: 100%;
-  height: min(800px, 100%);
+  height: min(900px, 95%);
+}
+
+.fc-daygrid-day-top {
+  height: 22px;
 }
 
 .fc-daygrid-day-frame {
   cursor: pointer;
+  transition: background-color linear 0.1s;
+  height: 100px;
+  /* overflow: hidden; */
+  padding: 0px 13px;
+}
+.fc-daygrid-day-events {
+  max-height: 120px;
+  /* overflow-y: auto; */
+  scrollbar-width: none;
+}
 
-  transition: background-color linear .1s;
+.fc-daygrid-day-events::-webkit-scrollbar {
+  display: none;
+}
+.fc-view-harness .fc-scrollgrid {
+  background-color: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
 }
 
 .fc-daygrid-day-frame:hover {
-  background-color: rgba(188, 232, 241, 0.3);
+  background-color: rgba(167, 184, 169, 0.1);
 }
 
 .fc-event {
   max-width: fit-content;
-  overflow: hidden;
+  /* overflow: hidden; */
   white-space: nowrap;
+}
+
+.fc-daygrid-dot-event {
+  padding: 0;
 }
 
 .fc-event-title {
   text-overflow: ellipsis;
 }
+.fc-toolbar-title {
+  color: rgba(18, 81, 25, 1);
+}
+.fc-toolbar-title::first-letter {
+  text-transform: uppercase;
+}
+
+.fc .fc-button {
+  background-color: rgba(18, 81, 25, 1);
+  border-color: rgba(18, 81, 25, 1);
+  border-radius: 6.25rem !important;
+}
+
+.fc .fc-toolbar button {
+  font-size: 1rem;
+  padding: 0.5rem 1.3rem;
+  margin-right: 1.5rem;
+}
+.fc .fc-icon {
+  width: 6px;
+}
+
+.fc .fc-button:hover {
+  background-color: rgba(13, 59, 19);
+  border-color: rgba(13, 59, 19);
+}
+.fc .fc-button:disabled {
+  background-color: rgba(18, 81, 25, 1);
+  border-color: rgba(18, 81, 25, 1);
+}
+.fc .fc-button:active {
+  background-color: rgba(13, 59, 19) !important;
+  border-color: rgba(13, 59, 19);
+}
+.fc .fc-button-group .fc-button {
+  margin-right: 0.75rem;
+}
+.fc .fc-button-group .fc-button:last-child {
+  margin-right: 0;
+  width: 20px;
+}
+.fc .fc-button-group .fc-button:first-child {
+  width: 20px;
+  margin-left: 0px;
+}
+.fc .fc-button-group .fc-icon {
+  display: flex;
+  justify-content: center;
+}
+.fc-daygrid-event-harness {
+  /* background-color: rgb(18, 81, 25, 0.1); */
+  margin: 6px 6px !important;
+  border-radius: 6px;
+  min-height: 30px;
+  height: auto;
+  list-style: none !important;
+  display: flex;
+  align-items: center;
+  justify-content: start;
+}
+/* .fc-daygrid-event-harness:hover {
+  background-color: rgb(178, 185, 179);
+} */
+
+.fc-daygrid-day-events {
+  font-size: 16px;
+}
+
+.fc-direction-ltr .fc-daygrid-event .fc-event-time {
+  width: 38px;
+  font-weight: 600;
+  margin-right: 20px;
+  padding-left: 10px !important;
+}
+.fc-event {
+  margin-left: 0px !important;
+}
+.fc-event:hover {
+  background-color: transparent !important;
+}
+.fc-event-title {
+  font-weight: 400 !important;
+}
+
+.fc-daygrid-event-dot {
+  background-color: rgba(18, 81, 25, 1) !important;
+  border-color: rgba(18, 81, 25, 1) !important;
+  width: 0.0001px !important;
+  height: 21.6px !important;
+  border-top-left-radius: 5.3px;
+  border-bottom-left-radius: 5.3px;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  margin-bottom: 1px;
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+  margin-right: 6px;
+}
+.fc-day-today {
+  background-color: rgba(18, 81, 25, 0.1) !important;
+}
+
+.fc-daygrid-day-frame {
+  /* padding: 0px 15px; */
+}
+
+.fc-event {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box;
+}
+
+.fc-col-header-cell-cushion {
+  font-weight: normal;
+  text-transform: capitalize;
+  font-size: 16px;
+}
+
+.fc .fc-daygrid-day-number {
+  font-weight: normal !important;
+}
+
+/* .fc .fc-daygrid-day-frame,
+.fc-scrollgrid-sync-inner {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: unset;
+}
 
 .rdp-root {
   padding: 7px;
 }
+.fc-event {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+} */
