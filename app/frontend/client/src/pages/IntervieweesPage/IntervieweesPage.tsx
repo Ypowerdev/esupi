@@ -19,6 +19,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { FiCheckCircle } from "react-icons/fi";
+import { navigate } from "wouter/use-browser-location";
 
 const columns: ITableHeaderColumn[] = [
   { id: "id", label: "#", width: "50px", align: "center" },
@@ -104,7 +105,11 @@ export default function IntervieweesPage() {
               <TableHeaderCustom columns={columns} />
               <TableBody>
                 {filteredEmployees.map((employee, idx) => (
-                  <TableRow key={employee.id} className="even:bg-gray-50">
+                  <TableRow
+                    onClick={() => navigate(`/home-28/${employee.id}`)}
+                    key={employee.id}
+                    className="even:bg-gray-50"
+                  >
                     <TableCell className="border px-4 py-2 text-sm">
                       {idx + 1}
                     </TableCell>

@@ -74,8 +74,6 @@ export default function HomePage() {
           ),
           slotDuration: data.slotDuration,
           specialistName: user.username,
-          poligrafologistName: "Иванов Иван Иванович", // с целью заглушки
-          hrComment: "Коммент заглушка с целью проверки отображения", // с целью заглушки
         })
       );
       setAddEventModal(false);
