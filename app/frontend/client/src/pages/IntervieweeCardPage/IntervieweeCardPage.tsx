@@ -2,7 +2,6 @@ import { useLocation, useParams } from "wouter";
 import { useAppSelector } from "@/hooks/hooks";
 import { selectEvents } from "@/features/calendar/calendarSlice";
 import { InfoItem } from "@/shared/ui/InfoItem/InfoItem";
-import { Card } from "@/components/ui/card";
 import { StatusIcon } from "@/components/StatusIcon/StatusIcon";
 
 export default function IntervieweeCardPage() {
