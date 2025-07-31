@@ -12,14 +12,8 @@ import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { useState } from "react";
 import { TableHeaderCustom } from "@/shared/ui/TableHeaderCustom/TableHeaderCustom";
 import { ITableHeaderColumn } from "@/shared/types/TableHeader/TableHeader";
-import { MdErrorOutline, MdWarningAmber } from "react-icons/md";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { FiCheckCircle } from "react-icons/fi";
 import { navigate } from "wouter/use-browser-location";
+import { StatusIcon } from "@/components/StatusIcon/StatusIcon";
 
 const columns: ITableHeaderColumn[] = [
   { id: "id", label: "#", width: "50px", align: "center" },
@@ -30,40 +24,6 @@ const columns: ITableHeaderColumn[] = [
   { id: "phone", label: "Телефон", align: "left" },
   { id: "status", label: "Статус", align: "center" },
 ];
-const renderStatusIcon = (status?: string) => {
-  const currentStatus = status ?? "completed";
-
-  let icon = null;
-  let tooltipText = "";
-
-  switch (currentStatus) {
-    case "completed":
-      icon = <FiCheckCircle className="h-6 w-6 text-green-600" />;
-      tooltipText = "Отработано полностью";
-      break;
-    case "no-report":
-      icon = <MdErrorOutline className="h-6 w-6 text-red-500" />;
-      tooltipText = "Не подгружен отчет/не заполнена карточка тестируемого";
-      break;
-    case "no-decision":
-      icon = <MdWarningAmber className="h-6 w-6 text-yellow-500" />;
-      tooltipText = "Не стоит «решение руководства» (админа)";
-      break;
-  }
-
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <div className="flex items-center justify-center cursor-pointer">
-          {icon}
-        </div>
-      </TooltipTrigger>
-      <TooltipContent side="top" align="center">
-        {tooltipText}
-      </TooltipContent>
-    </Tooltip>
-  );
-};
 
 export default function IntervieweesPage() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -144,7 +104,7 @@ export default function IntervieweesPage() {
                     </TableCell>
 
                     <TableCell className="border px-4 py-2 text-center">
-                      {renderStatusIcon(employee.status)}
+                      <StatusIcon status={employee.status} />
                     </TableCell>
                   </TableRow>
                 ))}
