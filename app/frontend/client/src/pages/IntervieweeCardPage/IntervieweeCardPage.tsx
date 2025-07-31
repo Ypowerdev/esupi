@@ -4,6 +4,8 @@ import { selectEvents } from "@/features/calendar/calendarSlice";
 import { InfoItem } from "@/shared/ui/InfoItem/InfoItem";
 import { Card } from "@/components/ui/card";
 import { StatusIcon } from "@/components/StatusIcon/StatusIcon";
+import { ChangeEvent, useState } from "react";
+import { ReportSection } from "@/components/ReportSection";
 
 export default function IntervieweeCardPage() {
   const { id: intervieweeId } = useParams<{ id: string }>();
@@ -25,6 +27,11 @@ export default function IntervieweeCardPage() {
     sbComment,
   } = useAppSelector(selectEvents)[Number(intervieweeId)];
 
+  const [hrCommentEdit, setHrCommentEdit] = useState<string>(hrComment || "");
+  const [sbCommentEdit, setSbCommentEdit] = useState<string>(sbComment || "");
+  const [hrReportFile, setHrReportFile] = useState<File | null>(null);
+  const [sbReportFile, setSbReportFile] = useState<File | null>(null);
+
   const resumeblob = resumeFile
     ? new Blob([resumeFile], { type: "text/plain" })
     : null;
@@ -38,9 +45,23 @@ export default function IntervieweeCardPage() {
     }
   };
 
+  const handleCommentChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
+    e.target.id === "hr"
+      ? setHrCommentEdit(e.target.value)
+      : setSbCommentEdit(e.target.value);
+  };
+  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+    e.target.id === "hrFile"
+      ? setHrReportFile(e.target.files ? e.target.files[0] : null)
+      : setSbReportFile(e.target.files ? e.target.files[0] : null);
+  };
+
+  const handleDeleteFile = (e: { target: { id: string } }) =>
+    e.target.id === "hrDel" ? setHrReportFile(null) : setSbReportFile(null);
+
   return (
     <div className="h-full pr-4 pt-4 pb-10 w-full">
-      <Card className="h-full p-4">
+      <Card className="h-full p-4 w-full overflow-y-scroll custom-scrollbar">
         <div className="flex gap-8 mb-8">
           <h1 className="text-2xl font-bold">{title}</h1>
           <div className="ml-0 mt-2">
@@ -129,8 +150,32 @@ export default function IntervieweeCardPage() {
 
         <section>
           <h2 className="text-xl font-bold mb-3">Комментарии:</h2>
-          <InfoItem label="Комментарий от HR" value={hrComment} />
-          <InfoItem label="Комментарий от СБ" value={sbComment} />
+
+          <ReportSection
+            label="Отчёт от HR"
+            comment={hrCommentEdit}
+            onCommentChange={handleCommentChange}
+            file={hrReportFile}
+            onFileChange={handleFileChange}
+            onFileDelete={() => setHrReportFile(null)}
+            textareaId="hr"
+            fileInputId="hrFile"
+            deleteButtonId="hrDel"
+            placeholder="Введите отчёт от HR"
+          />
+
+          <ReportSection
+            label="Отчёт от СБ"
+            comment={sbCommentEdit}
+            onCommentChange={handleCommentChange}
+            file={sbReportFile}
+            onFileChange={handleFileChange}
+            onFileDelete={() => setSbReportFile(null)}
+            textareaId="sb"
+            fileInputId="sbFile"
+            deleteButtonId="sbDel"
+            placeholder="Введите отчёт от СБ"
+          />
         </section>
       </Card>
     </div>
