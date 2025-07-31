@@ -68,7 +68,7 @@ export default function IntervieweesPage() {
                   <TableRow
                     onClick={() => navigate(`/home-28/${employee.id}`)}
                     key={employee.id}
-                    className="even:bg-gray-50"
+                    className="even:bg-gray-50 cursor-pointer"
                   >
                     <TableCell className="border px-4 py-2 text-sm">
                       {idx + 1}
