@@ -13,7 +13,20 @@ import { useState } from "react";
 import { TableHeaderCustom } from "@/shared/ui/TableHeaderCustom/TableHeaderCustom";
 import { ITableHeaderColumn } from "@/shared/types/TableHeader/TableHeader";
 import { navigate } from "wouter/use-browser-location";
-import { StatusIcon } from "@/components/StatusIcon/StatusIcon";
+import { Status } from "@/shared/types/Status/Status";
+import { FiCheckCircle } from "react-icons/fi";
+import { MdErrorOutline, MdWarningAmber } from "react-icons/md";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+} from "@/components/ui/select";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 const columns: ITableHeaderColumn[] = [
   { id: "id", label: "#", width: "50px", align: "center" },
@@ -22,7 +35,7 @@ const columns: ITableHeaderColumn[] = [
   { id: "date", label: "Дата опроса", align: "left" },
   { id: "birthDate", label: "Дата рождения", align: "left" },
   { id: "phone", label: "Телефон", align: "left" },
-  { id: "status", label: "Статус", align: "center" },
+  { id: "status", label: "Статус", align: "left" },
 ];
 
 export default function IntervieweesPage() {
@@ -34,20 +47,37 @@ export default function IntervieweesPage() {
     events?.filter((employee: { title: string }) =>
       employee.title.toLowerCase().includes(searchTerm.toLowerCase())
     ) || [];
+  const statusOptions = [
+    {
+      value: "completed",
+      label: "Отработано полностью",
+      icon: <FiCheckCircle className="h-5 w-5 text-green-600" />,
+    },
+    {
+      value: "no-report",
+      label: "Не подгружен отчет",
+      icon: <MdErrorOutline className="h-5 w-5 text-red-500" />,
+    },
+    {
+      value: "no-decision",
+      label: "Нет решения руководства",
+      icon: <MdWarningAmber className="h-5 w-5 text-yellow-500" />,
+    },
+  ];
 
-  // const handleStatusChange = (id: string, newStatus: string) => {
-  //   const currentEvent = events.find(
-  //     (event) => String(event.id) === String(id)
-  //   );
-  //   if (!currentEvent) return;
+  const handleStatusChange = (id: string, newStatus: Status) => {
+    const currentEvent = events.find(
+      (event) => String(event.id) === String(id)
+    );
+    if (!currentEvent) return;
 
-  //   dispatch(
-  //     editEvent({
-  //       ...currentEvent,
-  //       status: newStatus,
-  //     })
-  //   );
-  // };
+    dispatch(
+      editEvent({
+        ...currentEvent,
+        status: newStatus,
+      })
+    );
+  };
 
   return (
     <div className="h-full pr-8 pt-6 w-full">
@@ -118,8 +148,44 @@ export default function IntervieweesPage() {
                       {employee?.extendedProps.phone || "—"}
                     </TableCell>
 
-                    <TableCell className="border px-4 py-2 text-center">
-                      <StatusIcon status={employee.status} />
+                    <TableCell className="border px-4 py-2 text-center ">
+                      <Select
+                        value={employee.status || "completed"}
+                        onValueChange={(value) =>
+                          handleStatusChange(employee.id, value as Status)
+                        }
+                      >
+                        <SelectTrigger
+                          className="w-[70px] flex justify-center border-none focus:ring-0 focus:outline-none px-6"
+                          style={{ appearance: "none" }}
+                        >
+                          {(() => {
+                            const selected = statusOptions.find(
+                              (s) =>
+                                s.value === (employee.status || "completed")
+                            );
+                            return (
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <div className="flex items-center justify-center w-full cursor-pointer ">
+                                    {selected?.icon}
+                                  </div>
+                                </TooltipTrigger>
+                                <TooltipContent side="top" align="center">
+                                  {selected?.label}
+                                </TooltipContent>
+                              </Tooltip>
+                            );
+                          })()}
+                        </SelectTrigger>
+                        <SelectContent>
+                          {statusOptions.map((option) => (
+                            <SelectItem key={option.value} value={option.value}>
+                              <span>{option.label}</span>
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </TableCell>
                   </TableRow>
                 ))}

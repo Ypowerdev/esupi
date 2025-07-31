@@ -67,7 +67,7 @@ export const FioForm = ({
   );
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)}>
+    <form onSubmit={handleSubmit(onSubmit)} className="px-2">
       {!isEdit && (
         <>
           <div className="h-[80px]">
@@ -380,7 +380,7 @@ export const FioForm = ({
         )}
       </div>
 
-      <div className="flex justify-end space-x-3">
+      <div className="flex justify-end space-x-3 mt-4">
         {canAddTimeSlot && (
           <>
             <button
