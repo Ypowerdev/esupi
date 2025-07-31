@@ -3,9 +3,9 @@ import AuthPage from "@/pages/AuthPage/AuthPage";
 import AuthPageBackground from "@/pages/AuthPageBackrounnd/AuthPageBackground";
 import NotFoundPage from "@/pages/NotFoundPage/NotFoundPage";
 import HomePage from "@/pages/HomePge/HomePage";
-import IntervieweesPage from "@/pages/IntervieweesPage/IntervieweesPage";
-import PolygraphersPage from "@/pages/PolygraphersPage/PolygraphersPage";
 import IntervieweeCardPage from "@/pages/IntervieweeCardPage/IntervieweeCardPage";
+import { IntervieweesPage } from "@/pages/IntervieweesPage/IntervieweesPage";
+import { PolygraphersPage } from "@/pages/PolygraphersPage/PolygraphersPage";
 
 export function AppRouter() {
   return (

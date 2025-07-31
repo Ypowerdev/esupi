@@ -5,6 +5,7 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 interface CalendarState {
   events: CalendarEvent[];
   currentEvent: CalendarEvent;
+  searchTerm: string;
 }
 
 const initialState: CalendarState = {
@@ -22,6 +23,7 @@ const initialState: CalendarState = {
     //   start: new Date("2025-07-02T12:00:00"),
     // },
   ],
+  searchTerm: "",
   currentEvent: {} as CalendarEvent,
 };
 
@@ -61,13 +63,22 @@ const calendarSlice = createSlice({
     setCurrentEvent: (state, action: PayloadAction<CalendarEvent>) => {
       state.currentEvent = action.payload;
     },
+    setSearchTerm(state, action: PayloadAction<string>) {
+      state.searchTerm = action.payload;
+    },
   },
 });
 
 export const selectEvents = (state: RootState) => state.calendar.events;
 export const selectCurrentEvent = (state: RootState) =>
   state.calendar.currentEvent;
+export const selectSearchTerm = (state: RootState) => state.calendar.searchTerm;
 
-export const { addEvent, editEvent, deleteEvent, setCurrentEvent } =
-  calendarSlice.actions;
+export const {
+  addEvent,
+  editEvent,
+  deleteEvent,
+  setCurrentEvent,
+  setSearchTerm,
+} = calendarSlice.actions;
 export default calendarSlice.reducer;
