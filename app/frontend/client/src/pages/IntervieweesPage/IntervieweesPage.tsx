@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { useAppSelector } from "@/hooks/hooks";
+import { navigate } from "wouter/use-browser-location";
 import { selectEvents } from "@/features/calendar/calendarSlice";
 import { Input } from "@/components/ui/input";
 import {
@@ -9,10 +11,9 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
-import { useState } from "react";
 import { TableHeaderCustom } from "@/shared/ui/TableHeaderCustom/TableHeaderCustom";
 import { ITableHeaderColumn } from "@/shared/types/TableHeader/TableHeader";
-import { navigate } from "wouter/use-browser-location";
+import { formatDateToDisplay } from "@/lib/utils";
 import { StatusIcon } from "@/components/StatusIcon/StatusIcon";
 
 const columns: ITableHeaderColumn[] = [
@@ -80,24 +81,10 @@ export default function IntervieweesPage() {
                       {employee.slotDuration}
                     </TableCell>
                     <TableCell className="border px-4 py-2 text-sm">
-                      {employee.start
-                        ? new Date(employee.start).toLocaleDateString("ru-RU", {
-                            day: "2-digit",
-                            month: "2-digit",
-                            year: "numeric",
-                          })
-                        : "—"}
+                      {formatDateToDisplay(employee.start)}
                     </TableCell>
                     <TableCell className="border px-4 py-2 text-sm">
-                      {employee?.extendedProps?.date
-                        ? new Date(
-                            employee.extendedProps.date
-                          ).toLocaleDateString("ru-RU", {
-                            day: "2-digit",
-                            month: "2-digit",
-                            year: "numeric",
-                          })
-                        : "—"}
+                      {formatDateToDisplay(employee.extendedProps.date)}
                     </TableCell>
                     <TableCell className="border px-4 py-2 text-sm">
                       {employee?.extendedProps.phone || "—"}

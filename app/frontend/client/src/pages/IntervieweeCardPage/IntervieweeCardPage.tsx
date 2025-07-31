@@ -2,6 +2,7 @@ import { useLocation, useParams } from "wouter";
 import { useAppSelector } from "@/hooks/hooks";
 import { selectEvents } from "@/features/calendar/calendarSlice";
 import { InfoItem } from "@/shared/ui/InfoItem/InfoItem";
+import { formatDateToDisplay } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
 import { StatusIcon } from "@/components/StatusIcon/StatusIcon";
 import { ChangeEvent, useState } from "react";
@@ -82,13 +83,7 @@ export default function IntervieweeCardPage() {
           <div>
             Дата опроса:
             <span className="font-medium ml-2">
-              {start
-                ? new Date(start).toLocaleDateString("ru-RU", {
-                    day: "2-digit",
-                    month: "2-digit",
-                    year: "numeric",
-                  })
-                : "—"}
+              {formatDateToDisplay(start)}
             </span>
           </div>
           <div>
@@ -103,11 +98,7 @@ export default function IntervieweeCardPage() {
           </h2>
           <InfoItem
             label="Дата рождения"
-            value={new Date(extendedProps.date).toLocaleDateString("ru-RU", {
-              day: "2-digit",
-              month: "2-digit",
-              year: "numeric",
-            })}
+            value={formatDateToDisplay(extendedProps.date)}
           />
           <InfoItem label="Телефон" value={extendedProps.phone} />
           <InfoItem label="Email" value={email} />

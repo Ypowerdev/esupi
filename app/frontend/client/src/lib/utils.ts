@@ -26,6 +26,20 @@ export function getFormattedDate(date: Date | null | undefined): string {
   return `${year}-${month}-${day}`;
 }
 
+export function formatDateToDisplay(date: Date | string | null | undefined): string {
+  if (!date) return "—"
+
+  const d = new Date(date);
+
+  if (isNaN(d.getTime())) return "—";
+
+  return d.toLocaleDateString("ru-RU", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  })
+}
+
 export function getFormattedSlot(date: Date | null): string {
   const startTime = getFormattedTime(date);
   let endTime;
