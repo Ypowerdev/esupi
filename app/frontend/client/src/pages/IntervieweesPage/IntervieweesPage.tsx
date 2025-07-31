@@ -12,20 +12,8 @@ import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { useState } from "react";
 import { TableHeaderCustom } from "@/shared/ui/TableHeaderCustom/TableHeaderCustom";
 import { ITableHeaderColumn } from "@/shared/types/TableHeader/TableHeader";
-import { MdErrorOutline, MdWarningAmber } from "react-icons/md";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { FiCheckCircle } from "react-icons/fi";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { navigate } from "wouter/use-browser-location";
+import { StatusIcon } from "@/components/StatusIcon/StatusIcon";
 
 const columns: ITableHeaderColumn[] = [
   { id: "id", label: "#", width: "50px", align: "center" },
@@ -35,24 +23,6 @@ const columns: ITableHeaderColumn[] = [
   { id: "birthDate", label: "Дата рождения", align: "left" },
   { id: "phone", label: "Телефон", align: "left" },
   { id: "status", label: "Статус", align: "center" },
-];
-
-const statusOptions = [
-  {
-    value: "completed",
-    label: "Отработано полностью",
-    icon: <FiCheckCircle className="h-5 w-5 text-green-600" />,
-  },
-  {
-    value: "no-report",
-    label: "Не подгружен отчет",
-    icon: <MdErrorOutline className="h-5 w-5 text-red-500" />,
-  },
-  {
-    value: "no-decision",
-    label: "Нет решения руководства",
-    icon: <MdWarningAmber className="h-5 w-5 text-yellow-500" />,
-  },
 ];
 
 export default function IntervieweesPage() {
@@ -65,19 +35,19 @@ export default function IntervieweesPage() {
       employee.title.toLowerCase().includes(searchTerm.toLowerCase())
     ) || [];
 
-  const handleStatusChange = (id: string, newStatus: string) => {
-    const currentEvent = events.find(
-      (event) => String(event.id) === String(id)
-    );
-    if (!currentEvent) return;
+  // const handleStatusChange = (id: string, newStatus: string) => {
+  //   const currentEvent = events.find(
+  //     (event) => String(event.id) === String(id)
+  //   );
+  //   if (!currentEvent) return;
 
-    dispatch(
-      editEvent({
-        ...currentEvent,
-        status: newStatus,
-      })
-    );
-  };
+  //   dispatch(
+  //     editEvent({
+  //       ...currentEvent,
+  //       status: newStatus,
+  //     })
+  //   );
+  // };
 
   return (
     <div className="h-full pr-8 pt-6 w-full">
@@ -110,7 +80,11 @@ export default function IntervieweesPage() {
               <TableHeaderCustom columns={columns} />
               <TableBody>
                 {filteredEmployees.map((employee, idx) => (
-                  <TableRow key={employee.id} className="even:bg-gray-50">
+                  <TableRow
+                    onClick={() => navigate(`/home-28/${employee.id}`)}
+                    key={employee.id}
+                    className="even:bg-gray-50"
+                  >
                     <TableCell className="border px-4 py-2 text-sm">
                       {idx + 1}
                     </TableCell>
@@ -144,44 +118,8 @@ export default function IntervieweesPage() {
                       {employee?.extendedProps.phone || "—"}
                     </TableCell>
 
-                    <TableCell className="border px-4 py-2 text-center ">
-                      <Select
-                        value={employee.status || "completed"}
-                        onValueChange={(value) =>
-                          handleStatusChange(employee.id, value)
-                        }
-                      >
-                        <SelectTrigger
-                          className="w-[70px] appearance-none flex items-center justify-center border-none gap-3"
-                          style={{ appearance: "none" }}
-                        >
-                          {(() => {
-                            const selected = statusOptions.find(
-                              (s) =>
-                                s.value === (employee.status || "completed")
-                            );
-                            return (
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <div className="flex items-center justify-center cursor-pointer">
-                                    {selected?.icon}
-                                  </div>
-                                </TooltipTrigger>
-                                <TooltipContent side="top" align="center">
-                                  {selected?.label}
-                                </TooltipContent>
-                              </Tooltip>
-                            );
-                          })()}
-                        </SelectTrigger>
-                        <SelectContent>
-                          {statusOptions.map((option) => (
-                            <SelectItem key={option.value} value={option.value}>
-                              <span>{option.label}</span>
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                    <TableCell className="border px-4 py-2 text-center">
+                      <StatusIcon status={employee.status} />
                     </TableCell>
                   </TableRow>
                 ))}

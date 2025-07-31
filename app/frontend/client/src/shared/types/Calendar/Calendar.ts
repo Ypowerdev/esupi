@@ -1,3 +1,5 @@
+import { Status } from "../Status";
+
 export interface CalendarEvent {
   id: string;
   title: string;
@@ -10,6 +12,8 @@ export interface CalendarEvent {
     phone: string;
   };
   slotDuration: string;
+  specialistName: string; 
+  poligrafologistName?: string;
 
   // Поля должности (Плановый + Входной + Перевод)
   department?: string;
@@ -21,7 +25,8 @@ export interface CalendarEvent {
   resumeFile?: File | null;
   resumeLink?: string;
   hrComment?: string;
-  status?: string;
+  sbComment?: string;
+  status?: Status;
 }
 
 export interface Appointment {
