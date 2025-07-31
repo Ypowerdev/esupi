@@ -27,7 +27,7 @@ export const navItemsByRole = {
       icon: <FiCheckSquare />,
     },
     {
-      path: ERoutesPath.HOME_USERS,
+      path: ERoutesPath.HOME_POLYGRAPHERS,
       label: ElokalesKeys.USERS,
       icon: <AiOutlineUser />,
     },
@@ -44,8 +44,8 @@ export const navItemsByRole = {
       icon: <AiOutlineCalendar />,
     },
     {
-      path: ERoutesPath.HOME_MY_CANDIDATES_HR,
-      label: ElokalesKeys.MY_CANDIDATES,
+      path: ERoutesPath.HOME_INTERVIEWEES,
+      label: ElokalesKeys.INTERVIEWEES,
       icon: <FiUsers />,
     },
     {
@@ -71,7 +71,7 @@ export const navItemsByRole = {
       icon: <AiOutlineUserAdd />,
     },
     {
-      path: ERoutesPath.HOME_ADD_POLYGRAPH,
+      path: ERoutesPath.HOME_POLYGRAPHERS,
       label: ElokalesKeys.ADD_POLYGRAPH,
       icon: <AiOutlineUserAdd />,
     },
@@ -89,7 +89,7 @@ export const navItemsByRole = {
     },
     {
       path: ERoutesPath.HOME_MY_CANDIDATES_POLY,
-      label: ElokalesKeys.MY_CANDIDATES,
+      label: ElokalesKeys.INTERVIEWEES,
       icon: <FiUsers />,
     },
     {

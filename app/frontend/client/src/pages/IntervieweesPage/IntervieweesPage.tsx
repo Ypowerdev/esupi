@@ -111,7 +111,7 @@ export default function IntervieweesPage() {
               <TableBody>
                 {filteredEmployees.map((employee, idx) => (
                   <TableRow
-                    onClick={() => navigate(`/home-28/${employee.id}`)}
+                    onClick={() => navigate(`/interviewees/${employee.id}`)}
                     key={employee.id}
                     className="even:bg-gray-50"
                   >

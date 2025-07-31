@@ -13,9 +13,9 @@ export function AppRouter() {
       <Route path="/" component={AuthPage} />
       <Route path="/background" component={AuthPageBackground} />
       <Route path="/home" component={HomePage} />
-      <Route path="/home-28" component={IntervieweesPage} />
-      <Route path="/home-28/:id" component={IntervieweeCardPage} />
-      <Route path="/home-26" component={PolygraphersPage} />
+      <Route path="/interviewees" component={IntervieweesPage} />
+      <Route path="/interviewees/:id" component={IntervieweeCardPage} />
+      <Route path="/polygraphers" component={PolygraphersPage} />
       <Route component={NotFoundPage} />
     </Switch>
   );
