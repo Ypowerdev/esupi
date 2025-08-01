@@ -75,6 +75,7 @@
   background-color: #fff;
   border: 1px solid #e5e7eb;
   border-radius: 16px;
+  overflow: hidden;
 }
 
 .fc-daygrid-day-frame:hover {
