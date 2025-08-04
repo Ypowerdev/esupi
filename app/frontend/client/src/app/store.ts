@@ -1,11 +1,13 @@
 import calendarSlice from "@/features/calendar/calendarSlice";
 import { configureStore } from "@reduxjs/toolkit";
 import polygraphersSlice from "@/features/polygraphers/polygraphersSlice";
+import hrSpecialistsSlice from "@/features/hrSpecialists/hrSpecialistsSlice";
 
 export const store = configureStore({
   reducer: {
     calendar: calendarSlice,
     polygraphers: polygraphersSlice,
+    hrSpecialists: hrSpecialistsSlice,
   },
 });
 

@@ -27,7 +27,7 @@ import { useAppDispatch, useAppSelector } from "@/hooks/hooks";
 import { Calendar } from "@/components/Calendar/Calendar";
 import { AddSlotForm } from "@/components/forms/AddSlotForm/AddSlotForm";
 
-const slots = ["09:00-13:00", "10:00-14:00"];
+const slots = ["09:00-13:00", "10:00-14:00", "13:00-17:00", "14:00-18:00"];
 const types = ["Плановый", "Входной", "Перевод"];
 const entrySubtype = ["Внутренний", "Внешний"];
 const specialists: Specialist[] = [
@@ -51,9 +51,11 @@ export default function HomePage() {
   const [showAddSlotModal, setShowAddSlotModal] = useState(false);
   const [pendingEventClick, setPendingEventClick] =
     useState<EventClickArg | null>(null);
-
+  const restrictedDates = useAppSelector(
+    (state) => state.calendar.restrictedDates
+  );
   const calendarRef = useRef<any>(null);
-
+  console.log("events", events);
   if (!user) return <Redirect to="/" />;
 
   const handleAddEvent = async (data: FormData) => {
@@ -118,8 +120,17 @@ export default function HomePage() {
   };
 
   const handleSelectDay = (info: DateClickArg) => {
-    setCurrentClickDay(info.dateStr);
+    const clickedDate = info.dateStr;
+
+    if (restrictedDates.includes(clickedDate)) {
+      toast({
+        title: "Запись на эту дату недоступна!",
+        variant: "destructive",
+      });
+      return;
+    }
     setAddEventModal(true);
+    setCurrentClickDay(clickedDate);
   };
 
   const handleEventClick = (info: EventClickArg) => {

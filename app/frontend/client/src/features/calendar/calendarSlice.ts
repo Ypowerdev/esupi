@@ -6,25 +6,112 @@ interface CalendarState {
   events: CalendarEvent[];
   currentEvent: CalendarEvent;
   searchTerm: string;
+  restrictedDates: string[];
 }
 
 const initialState: CalendarState = {
   events: [
-    // {
-    //   id: "1",
-    //   title: "Иванов Алексей",
-    //   slotDuration: "09:00-13:00",
-    //   start: new Date("2025-07-02T09:00:00"),
-    // },
-    // {
-    //   id: "2",
-    //   title: "Петрова Мария",
-    //   slotDuration: "12:00-16:00",
-    //   start: new Date("2025-07-02T12:00:00"),
-    // },
+    {
+      id: "0",
+      title: "Иванов Иван Иванович",
+      start: new Date("2025-08-05T09:00:00"),
+      end: new Date("2025-08-05T13:00:00"),
+      slotDuration: "09:00-13:00",
+      specialistName: "HR Петрова",
+      extendedProps: {
+        date: "2025-08-05",
+        phone: "+7 (900) 123-45-67",
+      },
+    },
+    {
+      id: "1",
+      title: "Петров Петр Петрович",
+      start: new Date("2025-08-06T10:00:00"),
+      end: new Date("2025-08-06T14:00:00"),
+      slotDuration: "10:00-14:00",
+      specialistName: "HR Иванова",
+      extendedProps: {
+        date: "2025-08-06",
+        phone: "+7 (900) 765-43-21",
+      },
+    },
+    {
+      id: "2",
+      title: "Сидоров Сидор Сидорович",
+      start: new Date("2025-08-08T09:00:00"),
+      end: new Date("2025-08-08T13:00:00"),
+      slotDuration: "09:00-13:00",
+      specialistName: "HR Кузнецова",
+      extendedProps: {
+        date: "2025-08-08",
+        phone: "+7 (900) 222-11-33",
+      },
+    },
+    {
+      id: "3",
+      title: "Алексеев Алексей Алексеевич",
+      start: new Date("2025-08-12T10:00:00"),
+      end: new Date("2025-08-12T14:00:00"),
+      slotDuration: "10:00-14:00",
+      specialistName: "HR Петрова",
+      extendedProps: {
+        date: "2025-08-12",
+        phone: "+7 (900) 333-44-55",
+      },
+    },
+    {
+      id: "4",
+      title: "Романов Роман Романович",
+      start: new Date("2025-08-14T09:00:00"),
+      end: new Date("2025-08-14T13:00:00"),
+      slotDuration: "09:00-13:00",
+      specialistName: "HR Иванова",
+      extendedProps: {
+        date: "2025-08-14",
+        phone: "+7 (900) 555-66-77",
+      },
+    },
+    {
+      id: "5",
+      title: "Кузнецов Константин Константинович",
+      start: new Date("2025-08-18T10:00:00"),
+      end: new Date("2025-08-18T14:00:00"),
+      slotDuration: "10:00-14:00",
+      specialistName: "HR Кузнецова",
+      extendedProps: {
+        date: "2025-08-18",
+        phone: "+7 (900) 777-88-99",
+      },
+    },
+    {
+      id: "6",
+      title: "Попов Павел Павлович",
+      start: new Date("2025-08-21T09:00:00"),
+      end: new Date("2025-08-21T13:00:00"),
+      slotDuration: "09:00-13:00",
+      specialistName: "HR Иванова",
+      extendedProps: {
+        date: "2025-08-21",
+        phone: "+7 (900) 888-99-00",
+      },
+    },
+    {
+      id: "7",
+      title: "Орлов Олег Олегович",
+      start: new Date("2025-08-27T10:00:00"),
+      end: new Date("2025-08-27T14:00:00"),
+      slotDuration: "10:00-14:00",
+      specialistName: "HR Петрова",
+      extendedProps: {
+        date: "2025-08-27",
+        phone: "+7 (900) 101-20-30",
+      },
+    },
   ],
+
   searchTerm: "",
   currentEvent: {} as CalendarEvent,
+  restrictedDates: ["2025-08-10", "2025-08-15"],
 };
 
 const calendarSlice = createSlice({
@@ -56,7 +143,6 @@ const calendarSlice = createSlice({
     deleteEvent: (state, action: PayloadAction<string>) => {
       console.log(action.payload, state.events);
       state.events = state.events.filter((item) => {
-        console.log(action.payload, "i", item.id);
         return item.id !== action.payload;
       });
     },

@@ -47,9 +47,9 @@ const columns: ITableHeaderColumn[] = [
 
 const statusOptions = [
   {
-    value: ECommonFields.COMPLETED,
-    label: ElokalesKeys.STATUS_COMPLETED,
-    icon: <FiCheckCircle className="h-5 w-5 text-green-600" />,
+    value: ECommonFields.NO_DECISION,
+    label: ElokalesKeys.STATUS_NO_DECISION,
+    icon: <MdWarningAmber className="h-5 w-5 text-yellow-500" />,
   },
   {
     value: ECommonFields.NO_REPORT,
@@ -57,9 +57,9 @@ const statusOptions = [
     icon: <MdErrorOutline className="h-5 w-5 text-red-500" />,
   },
   {
-    value: ECommonFields.NO_DECISION,
-    label: ElokalesKeys.STATUS_NO_DECISION,
-    icon: <MdWarningAmber className="h-5 w-5 text-yellow-500" />,
+    value: ECommonFields.COMPLETED,
+    label: ElokalesKeys.STATUS_COMPLETED,
+    icon: <FiCheckCircle className="h-5 w-5 text-green-600" />,
   },
 ];
 
@@ -119,7 +119,7 @@ export const IntervieweesPageTable = () => {
 
               <TableCell className="border px-4 py-2 text-center ">
                 <Select
-                  value={employee.status || "completed"}
+                  value={employee.status || "no-decision"}
                   onValueChange={(value) =>
                     handleStatusChange(employee.id, value as Status)
                   }
@@ -130,7 +130,7 @@ export const IntervieweesPageTable = () => {
                   >
                     {(() => {
                       const selected = statusOptions.find(
-                        (s) => s.value === (employee.status || "completed")
+                        (s) => s.value === (employee.status || "no-decision")
                       );
                       return (
                         <Tooltip>

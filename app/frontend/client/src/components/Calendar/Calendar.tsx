@@ -7,6 +7,7 @@ import { forwardRef, useImperativeHandle, useRef, useState } from "react";
 import { CalendarEvent } from "@/shared/types/Calendar/Calendar";
 import { DayGridWeekCard } from "../DayGridWeekCard/DayGridWeekCard";
 import { DayGridMounthCard } from "../DayGridMounthCard/DayGridMounthCard";
+import { useAppSelector } from "@/hooks/hooks";
 
 interface CustomCalendarProps extends Omit<CalendarOptions, "events"> {
   events?: CalendarEvent[];
@@ -20,6 +21,7 @@ export const Calendar = forwardRef<CalendarApi, CustomCalendarProps>(
   (props, ref) => {
     const calendarRef = useRef<FullCalendar | null>(null);
     const [currentView, setCurrentView] = useState("dayGridMonth");
+
     const {
       events = [],
       dateClick,
@@ -97,7 +99,6 @@ export const Calendar = forwardRef<CalendarApi, CustomCalendarProps>(
         droppable={true}
         showNonCurrentDates={false}
         fixedWeekCount={false}
-
         // weekends={false}
         // запрещает отображение и взаимодействие с прошлыми датами
         // validRange={{
