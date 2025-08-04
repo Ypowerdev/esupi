@@ -41,8 +41,8 @@ const columns: ITableHeaderColumn[] = [
     label: ElokalesKeys.BIRTH_DATE,
     align: "left",
   },
-  { id: ECommonFields.PHONE, label: ELocalesKeys.PHONE, align: "left" },
-  { id: ECommonFields.STATUS, label: ELocalesKeys.STATUS, align: "left" },
+  { id: ECommonFields.PHONE, label: ElokalesKeys.PHONE, align: "left" },
+  { id: ECommonFields.STATUS, label: ElokalesKeys.STATUS, align: "left" },
 ];
 
 const statusOptions = [
