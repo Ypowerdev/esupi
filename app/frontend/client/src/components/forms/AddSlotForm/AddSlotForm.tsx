@@ -1,6 +1,7 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AddSlotFormData, Specialist } from "@/shared/types/Form/Form";
 import { useForm } from "react-hook-form";
+import { FormLabel } from "../FormLabel";
 
 interface Props {
   currentClickDay: string;
@@ -31,9 +32,9 @@ export const AddSlotForm = ({
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <div className="mb-6">
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <FormLabel isRequired={true} isError={errors.id}>
           Выберите специалиста
-        </label>
+        </FormLabel>
         <div className="relative z-50 ">
           <Select
             {...register("id", {
