@@ -66,16 +66,23 @@ const hrSpecialistsSlice = createSlice({
     },
     editHrSpecialist: (
       state,
-      action: PayloadAction<{ id: number; data: Partial<HrSpecialist> }>
+      action: PayloadAction<{
+        id: number;
+        allowedSlots: Record<string, string[]>;
+      }>
     ) => {
-      const index = state.specialists.findIndex(
-        (hr) => hr.id === action.payload.id
-      );
-      if (index !== -1) {
-        state.specialists[index] = {
-          ...state.specialists[index],
-          ...action.payload.data,
-        };
+      const hr = state.specialists.find((hr) => hr.id === action.payload.id);
+      if (hr) {
+        hr.allowedSlots = action.payload.allowedSlots;
+      }
+    },
+    deleteSlotHrSpecialist: (
+      state,
+      action: PayloadAction<{ id: number; date: string }>
+    ) => {
+      const hr = state.specialists.find((hr) => hr.id === action.payload.id);
+      if (hr && hr.allowedSlots[action.payload.date]) {
+        delete hr.allowedSlots[action.payload.date];
       }
     },
     deleteHrSpecialist: (state, action: PayloadAction<number>) => {
@@ -112,6 +119,7 @@ export const {
   deleteHrSpecialist,
   addAllowedSlot,
   setSearchTerm,
+  deleteSlotHrSpecialist,
 } = hrSpecialistsSlice.actions;
 
 export const selectHrSpecialists = (state: RootState) =>

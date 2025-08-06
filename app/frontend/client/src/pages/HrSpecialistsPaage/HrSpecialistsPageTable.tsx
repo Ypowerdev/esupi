@@ -14,6 +14,8 @@ import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import {
   addAllowedSlot,
   deleteHrSpecialist,
+  deleteSlotHrSpecialist,
+  editHrSpecialist,
   HrSpecialist,
   selectHrSearchTerm,
   selectHrSpecialists,
@@ -24,7 +26,7 @@ import { getFormattedDate, getInitials } from "@/lib/utils";
 
 import { ITableHeaderColumn } from "@/shared/types/TableHeader/TableHeader";
 import { TableHeaderCustom } from "@/shared/ui/TableHeaderCustom/TableHeaderCustom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { MdDelete } from "react-icons/md";
 
@@ -40,7 +42,12 @@ interface FormValues {
   date: string;
   slotDuration: string;
 }
-
+type ModalState = {
+  isOpen: boolean;
+  mode: "add" | "edit";
+  date?: string;
+  hrId?: number;
+};
 export const HrSpecialistsPageTable = () => {
   const hrSpecialists = useAppSelector(selectHrSpecialists);
   const searchTerm = useAppSelector(selectHrSearchTerm);
@@ -49,8 +56,11 @@ export const HrSpecialistsPageTable = () => {
     p.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
   const [selectedHr, setSelectedHr] = useState<HrSpecialist | null>(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [date, setDate] = useState("");
+  const [modal, setModal] = useState<ModalState>({
+    isOpen: false,
+    mode: "add",
+  });
+
   const [slot, setSlot] = useState(["16:00-20:00"]);
   const {
     register,
@@ -67,21 +77,57 @@ export const HrSpecialistsPageTable = () => {
   });
   const onSubmit = (data: FormValues) => {
     if (!selectedHr) return;
-
     if (!data.date || !data.slotDuration) return;
 
-    dispatch(
-      addAllowedSlot({
-        hrId: selectedHr.id,
-        date: data.date,
-        slot: [data.slotDuration],
-      })
-    );
+    if (modal.mode === "add") {
+      dispatch(
+        addAllowedSlot({
+          hrId: selectedHr.id,
+          date: data.date,
+          slot: [data.slotDuration],
+        })
+      );
+    }
+    if (modal.mode === "edit") {
+      const updatedSlots = { ...selectedHr.allowedSlots };
+      console.log("up", updatedSlots);
+      if (modal.date && modal.date !== data.date) {
+        delete updatedSlots[modal.date];
+      }
 
-    setIsModalOpen(false);
+      updatedSlots[data.date] = [data.slotDuration];
+
+      dispatch(
+        editHrSpecialist({
+          id: selectedHr.id,
+          allowedSlots: updatedSlots,
+        })
+      );
+    }
+
+    setModal({ isOpen: false, mode: "add" });
     reset();
   };
 
+  useEffect(() => {
+    if (modal.mode === "edit" && modal.date) {
+      setValue("date", modal.date);
+      const slotsForDate = selectedHr?.allowedSlots[modal.date] || [];
+      setValue("slotDuration", slotsForDate[0] || "");
+    } else {
+      reset();
+    }
+  }, [modal, selectedHr, setValue, reset]);
+  const deleteSlot = () => {
+    if (!modal.date || !modal.hrId) return;
+    dispatch(
+      deleteSlotHrSpecialist({
+        id: modal.hrId,
+        date: modal.date,
+      })
+    );
+    setModal((prev) => ({ ...prev, isOpen: false }));
+  };
   return (
     <div className="overflow-x-auto rounded-md border">
       <Table className="w-full border-collapse">
@@ -93,7 +139,7 @@ export const HrSpecialistsPageTable = () => {
               className="even:bg-gray-50 cursor-pointer"
               onClick={() => {
                 setSelectedHr(hr);
-                setIsModalOpen(true);
+                setModal({ isOpen: true, mode: "add" });
               }}
             >
               <TableCell className="border px-4 py-2">{idx + 1}</TableCell>
@@ -103,7 +149,22 @@ export const HrSpecialistsPageTable = () => {
               <TableCell className="border px-4 py-2">
                 {Object.entries(hr.allowedSlots).map(([date, slots]) => (
                   <div key={date}>
-                    <strong>{date}:</strong> {slots.join(", ")}
+                    <strong
+                      className="leading-5 hover:text-green-800"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedHr(hr);
+                        setModal({
+                          isOpen: true,
+                          mode: "edit",
+                          date,
+                          hrId: hr.id,
+                        });
+                      }}
+                    >
+                      {date}:
+                    </strong>
+                    {slots.join(", ")}
                   </div>
                 ))}
               </TableCell>
@@ -122,11 +183,15 @@ export const HrSpecialistsPageTable = () => {
           ))}
         </TableBody>
       </Table>
-      {isModalOpen && selectedHr && (
+      {modal.isOpen && selectedHr && (
         <Modal
-          isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
-          title={`Добавить слот для ${getInitials(selectedHr.name)}`}
+          isOpen={modal.isOpen}
+          onClose={() => setModal((prev) => ({ ...prev, isOpen: false }))}
+          title={
+            modal.mode === "edit"
+              ? `Редактировать слот для ${getInitials(selectedHr.name)}`
+              : `Добавить слот для ${getInitials(selectedHr.name)}`
+          }
         >
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 px-2">
             <div>
@@ -152,7 +217,7 @@ export const HrSpecialistsPageTable = () => {
                   </SelectContent>
                 </Select>
               </div>
-            </div>{" "}
+            </div>
             <div className="mb-1 h-[70px] ">
               <Label className="text-gray-700 " htmlFor="date">
                 Дата
@@ -168,10 +233,20 @@ export const HrSpecialistsPageTable = () => {
                 }
               />
             </div>
+
             <div className="flex justify-end space-x-3 mt-8">
+              {modal.mode === "edit" && (
+                <button
+                  type="button"
+                  onClick={deleteSlot}
+                  className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600"
+                >
+                  Удалить
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => setIsModalOpen(false)}
+                onClick={() => setModal((prev) => ({ ...prev, isOpen: false }))}
                 className="px-4 py-2 bg-gray-100 rounded hover:bg-gray-200"
               >
                 Отмена
