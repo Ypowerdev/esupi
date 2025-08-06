@@ -10,6 +10,6 @@ export enum ERoutesPath {
   HOME_ADD_HR = "/home-21",
   HOME_ADD_POLYGRAPH = "/home-10",
   HOME_ADD_CANDIDATE = "/home-11",
-  HOME_MY_CANDIDATES_POLY = "/home-12",
+  HOME_MY_CANDIDATES_POLY = "/interviewees",
   HOME_CONCLUSIONS = "/home-13",
 }

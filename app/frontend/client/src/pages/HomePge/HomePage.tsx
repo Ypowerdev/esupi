@@ -27,8 +27,9 @@ import { useAppDispatch, useAppSelector } from "@/hooks/hooks";
 import { Calendar } from "@/components/Calendar/Calendar";
 import { AddSlotForm } from "@/components/forms/AddSlotForm/AddSlotForm";
 
-const slots = ["09:00-13:00", "10:00-14:00"];
-const types = ["Плановый", "Входной", "Перевод"];
+const slots = ["09:00-13:00", "10:00-14:00", "13:00-17:00", "14:00-18:00"];
+const slotForSB = ["09:00-18:00"];
+const types = ["Плановый", "Входной", "Перевод", "СБ"];
 const entrySubtype = ["Внутренний", "Внешний"];
 const specialists: Specialist[] = [
   { id: "1", name: "test" },
@@ -195,6 +196,7 @@ export default function HomePage() {
       >
         <FioForm
           slots={slots}
+          slotsForSB={slotForSB}
           types={types}
           entrySubtype={entrySubtype}
           userRoles={user.roles}
@@ -213,6 +215,7 @@ export default function HomePage() {
             isEdit={true}
             event={currentEvent ?? undefined}
             slots={slots}
+            slotsForSB={slotForSB}
             types={types}
             entrySubtype={entrySubtype}
             userRoles={user.roles}

@@ -18,6 +18,7 @@ interface FioFormProps {
   isEdit?: boolean;
   event?: CalendarEvent;
   slots?: string[];
+  slotsForSB?: string[];
   userRoles: string[];
   types: string[];
   entrySubtype: string[];
@@ -29,6 +30,7 @@ interface FioFormProps {
 export const FioForm = ({
   event,
   slots,
+  slotsForSB,
   types,
   entrySubtype,
   isEdit = false,
@@ -129,7 +131,8 @@ export const FioForm = ({
       )}
       {(recordType === "Плановый" ||
         recordType === "Входной" ||
-        recordType === "Перевод") && (
+        recordType === "Перевод" ||
+        "СБ") && (
         <>
           {!isEdit && (
             <>
@@ -362,14 +365,25 @@ export const FioForm = ({
             <SelectTrigger className="w-full px-3 py-2 border-2 border-black-800 rounded-md focus:ring-5">
               <SelectValue placeholder="Выберите слот" />
             </SelectTrigger>
-            <SelectContent>
-              {Array.isArray(slots) &&
-                slots.map((slot) => (
-                  <SelectItem key={slot} value={slot}>
-                    {slot}
-                  </SelectItem>
-                ))}
-            </SelectContent>
+            {recordType === "СБ" ? (
+              <SelectContent>
+                {Array.isArray(slotsForSB) &&
+                  slotsForSB.map((slot) => (
+                    <SelectItem key={slot} value={slot}>
+                      {slot}
+                    </SelectItem>
+                  ))}
+              </SelectContent>
+            ) : (
+              <SelectContent>
+                {Array.isArray(slots) &&
+                  slots.map((slot) => (
+                    <SelectItem key={slot} value={slot}>
+                      {slot}
+                    </SelectItem>
+                  ))}
+              </SelectContent>
+            )}
           </Select>
         </div>
 
