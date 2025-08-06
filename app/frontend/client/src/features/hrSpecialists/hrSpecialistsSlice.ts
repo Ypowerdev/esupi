@@ -6,7 +6,7 @@ export interface HrSpecialist {
   name: string;
   phone: string;
   email: string;
-  allowedSlots: string[];
+  allowedSlots: Record<string, string[]>;
 }
 
 interface HrSpecialistsState {
@@ -21,35 +21,37 @@ const initialState: HrSpecialistsState = {
       name: "Иванов Сергей Петрович",
       phone: "+7 (900) 101-10-10",
       email: "ivanov.hr@example.com",
-      allowedSlots: [],
+      allowedSlots: {},
     },
     {
       id: 2,
       name: "Петров Алексей Иванович",
       phone: "+7 (900) 202-20-20",
       email: "petrov.hr@example.com",
-      allowedSlots: [],
+      allowedSlots: {},
     },
     {
       id: 3,
       name: "Сидорова Анна Михайловна",
       phone: "+7 (900) 303-30-30",
       email: "sidorova.hr@example.com",
-      allowedSlots: [],
+      allowedSlots: {},
     },
     {
       id: 4,
       name: "Кузнецова Мария Владимировна",
       phone: "+7 (900) 404-40-40",
       email: "kuznetsova.hr@example.com",
-      allowedSlots: [],
+      allowedSlots: {
+        "2025-08-06": ["16:00-20:00"],
+      },
     },
     {
       id: 5,
       name: "Орлов Дмитрий Николаевич",
       phone: "+7 (900) 505-50-50",
       email: "orlov.hr@example.com",
-      allowedSlots: [],
+      allowedSlots: {},
     },
   ],
   searchTerm: "",
@@ -62,10 +64,41 @@ const hrSpecialistsSlice = createSlice({
     addHrSpecialist: (state, action: PayloadAction<HrSpecialist>) => {
       state.specialists.push(action.payload);
     },
+    editHrSpecialist: (
+      state,
+      action: PayloadAction<{ id: number; data: Partial<HrSpecialist> }>
+    ) => {
+      const index = state.specialists.findIndex(
+        (hr) => hr.id === action.payload.id
+      );
+      if (index !== -1) {
+        state.specialists[index] = {
+          ...state.specialists[index],
+          ...action.payload.data,
+        };
+      }
+    },
     deleteHrSpecialist: (state, action: PayloadAction<number>) => {
       state.specialists = state.specialists.filter(
         (hr) => hr.id !== action.payload
       );
+    },
+    addAllowedSlot: (
+      state,
+      action: PayloadAction<{ hrId: number; date: string; slot: string[] }>
+    ) => {
+      const hr = state.specialists.find((s) => s.id === action.payload.hrId);
+      if (hr) {
+        if (!hr.allowedSlots[action.payload.date]) {
+          hr.allowedSlots[action.payload.date] = [];
+        }
+
+        action.payload.slot.forEach((s) => {
+          if (!hr.allowedSlots[action.payload.date].includes(s)) {
+            hr.allowedSlots[action.payload.date].push(s);
+          }
+        });
+      }
     },
     setSearchTerm(state, action: PayloadAction<string>) {
       state.searchTerm = action.payload;
@@ -73,8 +106,13 @@ const hrSpecialistsSlice = createSlice({
   },
 });
 
-export const { addHrSpecialist, deleteHrSpecialist, setSearchTerm } =
-  hrSpecialistsSlice.actions;
+export const {
+  addHrSpecialist,
+  editHrSpecialist,
+  deleteHrSpecialist,
+  addAllowedSlot,
+  setSearchTerm,
+} = hrSpecialistsSlice.actions;
 
 export const selectHrSpecialists = (state: RootState) =>
   state.hrSpecialists.specialists;

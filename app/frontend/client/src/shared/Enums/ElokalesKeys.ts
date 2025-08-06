@@ -17,6 +17,7 @@ export enum ElokalesKeys {
   INTERVIEWEES = "Опрашиваемые лица",
   ADD_POLYGRAPHER = "+ Добавить полиграфолога",
   POLYGRAPHERS_LIST = "Список полиграфологов",
+  HR_SPECIALISTS_LIST = "Список HR специалистов",
   DATE = "Дата опроса",
   TIME = "Время опроса",
   TOTAL = "Всего:",

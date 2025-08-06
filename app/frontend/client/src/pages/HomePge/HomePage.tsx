@@ -26,15 +26,12 @@ import {
 import { useAppDispatch, useAppSelector } from "@/hooks/hooks";
 import { Calendar } from "@/components/Calendar/Calendar";
 import { AddSlotForm } from "@/components/forms/AddSlotForm/AddSlotForm";
+import { selectHrSpecialists } from "@/features/hrSpecialists/hrSpecialistsSlice";
 
 const slots = ["09:00-13:00", "10:00-14:00", "13:00-17:00", "14:00-18:00"];
+
 const types = ["Плановый", "Входной", "Перевод"];
 const entrySubtype = ["Внутренний", "Внешний"];
-const specialists: Specialist[] = [
-  { id: "1", name: "test" },
-  { id: "2", name: "test2" },
-  { id: "3", name: "test3" },
-];
 
 export default function HomePage() {
   const { user } = useAuth();
@@ -54,9 +51,19 @@ export default function HomePage() {
   const restrictedDates = useAppSelector(
     (state) => state.calendar.restrictedDates
   );
+  const [selectedHrId, setSelectedHrId] = useState<number | null>(null);
   const calendarRef = useRef<any>(null);
   console.log("events", events);
   if (!user) return <Redirect to="/" />;
+
+  const hrSpecialists = useAppSelector(selectHrSpecialists);
+  const getSlotsForHR = (hrId: number, date: string) => {
+    const hr = hrSpecialists.find((s) => s.id === hrId);
+    if (!hr) return slots;
+
+    const extraSlots = hr.allowedSlots[date] || [];
+    return [...slots, ...extraSlots];
+  };
 
   const handleAddEvent = async (data: FormData) => {
     try {
@@ -205,7 +212,7 @@ export default function HomePage() {
         title="Введите данные кандидата"
       >
         <FioForm
-          slots={slots}
+          slots={getSlotsForHR(Number(selectedHrId), currentClickDay)}
           types={types}
           entrySubtype={entrySubtype}
           userRoles={user.roles}
@@ -223,7 +230,7 @@ export default function HomePage() {
           <FioForm
             isEdit={true}
             event={currentEvent ?? undefined}
-            slots={slots}
+            slots={getSlotsForHR(Number(user.id), currentClickDay)}
             types={types}
             entrySubtype={entrySubtype}
             userRoles={user.roles}
@@ -240,7 +247,8 @@ export default function HomePage() {
       >
         <AddSlotForm
           currentClickDay={currentClickDay}
-          specialists={specialists}
+          setSelectedHrId={setSelectedHrId}
+          specialists={hrSpecialists}
           onSubmit={handleSlotSubmit}
           onCancel={() => setShowAddSlotModal(false)}
         />
