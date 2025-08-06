@@ -29,7 +29,7 @@ import { AddSlotForm } from "@/components/forms/AddSlotForm/AddSlotForm";
 
 const slots = ["09:00-13:00", "10:00-14:00", "13:00-17:00", "14:00-18:00"];
 const slotForSB = ["09:00-18:00"];
-const types = ["Плановый", "Входной", "Перевод", "СБ"];
+const types = ["Плановый", "Входной", "Перевод", "Служебное расследование"];
 const entrySubtype = ["Внутренний", "Внешний"];
 const specialists: Specialist[] = [
   { id: "1", name: "test" },
