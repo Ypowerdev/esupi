@@ -50,9 +50,10 @@ export default function HomePage() {
   const restrictedDates = useAppSelector(
     (state) => state.calendar.restrictedDates
   );
+
   const [selectedHrId, setSelectedHrId] = useState<number | null>(null);
   const calendarRef = useRef<any>(null);
-  console.log("events", events);
+
   if (!user) return <Redirect to="/" />;
 
   const hrSpecialists = useAppSelector(selectHrSpecialists);
