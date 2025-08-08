@@ -7,7 +7,6 @@ import { forwardRef, useImperativeHandle, useRef, useState } from "react";
 import { CalendarEvent } from "@/shared/types/Calendar/Calendar";
 import { DayGridWeekCard } from "../DayGridWeekCard/DayGridWeekCard";
 import { DayGridMounthCard } from "../DayGridMounthCard/DayGridMounthCard";
-import { useAppSelector } from "@/hooks/hooks";
 
 interface CustomCalendarProps extends Omit<CalendarOptions, "events"> {
   events?: CalendarEvent[];
@@ -15,6 +14,8 @@ interface CustomCalendarProps extends Omit<CalendarOptions, "events"> {
   eventClick?: CalendarOptions["eventClick"];
   eventDrop?: CalendarOptions["eventDrop"];
   handleClick: (id: string) => void;
+  weeklyLimit?: number | null;
+  disabledWeeks?: Record<string, number>;
 }
 
 export const Calendar = forwardRef<CalendarApi, CustomCalendarProps>(
@@ -28,8 +29,10 @@ export const Calendar = forwardRef<CalendarApi, CustomCalendarProps>(
       eventClick,
       eventDrop,
       handleClick,
+      weeklyLimit,
+      disabledWeeks,
     } = props;
-
+    console.log("dd", disabledWeeks);
     useImperativeHandle(ref, () => calendarRef.current!.getApi(), []);
 
     const renderEventContent = (
@@ -54,6 +57,26 @@ export const Calendar = forwardRef<CalendarApi, CustomCalendarProps>(
         : currentView === "dayGridWeek"
         ? groupByWeek(events)
         : events;
+
+    function getDayCellClasses(
+      date: Date,
+      disabledWeeks: Record<string, number> | undefined,
+      weeklyLimit: number | null | undefined
+    ) {
+      const weekKey = Object.keys(disabledWeeks ?? {}).find((key) => {
+        const start = new Date(key);
+        const end = new Date(start);
+        end.setDate(start.getDate() + 7);
+        return date >= start && date <= end;
+      });
+
+      const isDisabled =
+        weekKey && (disabledWeeks?.[weekKey] ?? 0) >= (weeklyLimit ?? Infinity);
+
+      return isDisabled
+        ? ["bg-gray-300", "opacity-40", "cursor-not-allowed"]
+        : [];
+    }
 
     return (
       <FullCalendar
@@ -99,6 +122,9 @@ export const Calendar = forwardRef<CalendarApi, CustomCalendarProps>(
         droppable={true}
         showNonCurrentDates={false}
         fixedWeekCount={false}
+        dayCellClassNames={(arg) =>
+          getDayCellClasses(arg.date, disabledWeeks, weeklyLimit)
+        }
         // weekends={false}
         // запрещает отображение и взаимодействие с прошлыми датами
         // validRange={{
