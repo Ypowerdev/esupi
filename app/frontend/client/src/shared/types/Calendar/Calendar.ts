@@ -1,3 +1,5 @@
+import { Status } from "../Status";
+
 export interface CalendarEvent {
   id: string;
   title: string;
@@ -24,7 +26,7 @@ export interface CalendarEvent {
   resumeLink?: string;
   hrComment?: string;
   sbComment?: string;
-  status?: string;
+  status?: Status;
 }
 
 export interface Appointment {
