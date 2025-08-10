@@ -122,3 +122,31 @@ export function getInitials(words: string): string {
     })
     .join(" ");
 }
+export const formatDateOrDash = (date?: string | number | Date): string => {
+  if (!date) return "—";
+  return new Date(date).toLocaleDateString("ru-RU", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+};
+
+export function getWeekEndSunday(date: Date): string {
+  const d = new Date(date); // создаём копию, чтобы не мутировать оригинал
+  const day = d.getDay(); // 0 — воскресенье, 6 — суббота
+  d.setDate(d.getDate() - day); // отнимаем day, чтобы попасть в прошлое воскресенье
+  return d.toISOString().split("T")[0];
+}
+
+export function getEventsCountByWeekForHr(events: any[], hrId: number) {
+  const countByWeek: Record<string, number> = {};
+
+  for (const event of events) {
+    if (event.specialistId !== hrId) continue;
+
+    const sundayStr = getWeekEndSunday(new Date(event.start));
+    countByWeek[sundayStr] = (countByWeek[sundayStr] || 0) + 1;
+  }
+
+  return countByWeek;
+}

@@ -23,11 +23,13 @@ final class ApiLoginController extends AbstractController
             ], Response::HTTP_UNAUTHORIZED);
         }
 
-        return $this->json([
+        return new JsonResponse([
             'status' => 'success',
             'data' => [
-                'user' => $user->getUserIdentifier(),
-                // 'token' => $token,
+                'id' => $user->getId(),
+                'username' => $user->getUsername(),
+                'email' => $user->getEmail(),
+                'roles' => $user->getRoles(),
             ],
         ]);
     }

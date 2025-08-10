@@ -34,14 +34,16 @@ export const Modal = ({ isOpen, onClose, children, title }: ModalProps) => {
           </svg>
         </button>
 
-        <div className="bg-white rounded-lg shadow-xl w-full min-w-[500px]">
+        <div className="bg-white rounded-lg shadow-xl w-full min-w-[550px]">
           <div className="p-6 pr-2">
             {title && (
               <h2 className="text-xl font-semibold text-gray-800 mb-4">
                 {title}
               </h2>
             )}
-            <div className="max-h-[80vh] overflow-y-auto custom-scrollbar">{children}</div>
+            <div className="max-h-[80vh] overflow-y-auto custom-scrollbar">
+              {children}
+            </div>
           </div>
         </div>
       </div>
