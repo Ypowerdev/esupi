@@ -6,7 +6,6 @@ interface CalendarState {
   events: CalendarEvent[];
   currentEvent: CalendarEvent;
   searchTerm: string;
-  restrictedDates: string[];
 }
 
 const initialState: CalendarState = {
@@ -17,7 +16,8 @@ const initialState: CalendarState = {
       start: new Date("2025-08-05T09:00:00"),
       end: new Date("2025-08-05T13:00:00"),
       slotDuration: "09:00-13:00",
-      specialistName: "HR Петрова",
+      specialistName: "hr",
+      specialistId: 2,
       extendedProps: {
         date: "2025-08-05",
         phone: "+7 (900) 123-45-67",
@@ -29,7 +29,8 @@ const initialState: CalendarState = {
       start: new Date("2025-08-06T10:00:00"),
       end: new Date("2025-08-06T14:00:00"),
       slotDuration: "10:00-14:00",
-      specialistName: "HR Иванова",
+      specialistName: "hr",
+      specialistId: 2,
       extendedProps: {
         date: "2025-08-06",
         phone: "+7 (900) 765-43-21",
@@ -41,7 +42,8 @@ const initialState: CalendarState = {
       start: new Date("2025-08-08T09:00:00"),
       end: new Date("2025-08-08T13:00:00"),
       slotDuration: "09:00-13:00",
-      specialistName: "HR Кузнецова",
+      specialistName: "hr",
+      specialistId: 2,
       extendedProps: {
         date: "2025-08-08",
         phone: "+7 (900) 222-11-33",
@@ -53,7 +55,8 @@ const initialState: CalendarState = {
       start: new Date("2025-08-12T10:00:00"),
       end: new Date("2025-08-12T14:00:00"),
       slotDuration: "10:00-14:00",
-      specialistName: "HR Петрова",
+      specialistName: "hr",
+      specialistId: 2,
       extendedProps: {
         date: "2025-08-12",
         phone: "+7 (900) 333-44-55",
@@ -65,7 +68,8 @@ const initialState: CalendarState = {
       start: new Date("2025-08-14T09:00:00"),
       end: new Date("2025-08-14T13:00:00"),
       slotDuration: "09:00-13:00",
-      specialistName: "HR Иванова",
+      specialistName: "hr",
+      specialistId: 2,
       extendedProps: {
         date: "2025-08-14",
         phone: "+7 (900) 555-66-77",
@@ -78,6 +82,7 @@ const initialState: CalendarState = {
       end: new Date("2025-08-18T14:00:00"),
       slotDuration: "10:00-14:00",
       specialistName: "HR Кузнецова",
+      specialistId: 3,
       extendedProps: {
         date: "2025-08-18",
         phone: "+7 (900) 777-88-99",
@@ -90,6 +95,7 @@ const initialState: CalendarState = {
       end: new Date("2025-08-21T13:00:00"),
       slotDuration: "09:00-13:00",
       specialistName: "HR Иванова",
+      specialistId: 4,
       extendedProps: {
         date: "2025-08-21",
         phone: "+7 (900) 888-99-00",
@@ -102,6 +108,7 @@ const initialState: CalendarState = {
       end: new Date("2025-08-27T14:00:00"),
       slotDuration: "10:00-14:00",
       specialistName: "HR Петрова",
+      specialistId: 1,
       extendedProps: {
         date: "2025-08-27",
         phone: "+7 (900) 101-20-30",
@@ -111,7 +118,6 @@ const initialState: CalendarState = {
 
   searchTerm: "",
   currentEvent: {} as CalendarEvent,
-  restrictedDates: ["2025-08-10", "2025-08-15"],
 };
 
 const calendarSlice = createSlice({
