@@ -11,6 +11,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class AdminUserController extends AbstractController
@@ -20,7 +21,7 @@ final class AdminUserController extends AbstractController
     public function createUser(
         Request $request,
         UserPasswordHasherInterface $passwordHasher,
-        ?User $currentUser,
+        #[CurrentUser] ?User $currentUser,
         EntityManagerInterface $em
     ): jsonResponse {
         if (!$currentUser) {
@@ -28,6 +29,12 @@ final class AdminUserController extends AbstractController
         }
 
         $data = json_decode($request->getContent(), true);
+
+        $existingUser = $em->getRepository(User::class)->findOneBy(['email' => $data['email']]);
+
+        if ($existingUser) {
+            return $this->json(['error' => 'Пользователь с таким email уже существует'], 400);
+        }
 
         $user = new User();
         $user->setUsername($data['username']);
