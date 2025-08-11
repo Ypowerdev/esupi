@@ -14,6 +14,8 @@ import { CalendarEvent } from "@/shared/types/Calendar/Calendar";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { schema } from "./shema/shema";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 
 interface FioFormProps {
   isEdit?: boolean;
@@ -68,11 +70,11 @@ export const FioForm = ({
   );
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)}>
+    <form onSubmit={handleSubmit(onSubmit)} className="px-2">
       {!isEdit && (
         <>
           <div className="h-[80px]">
-            <FormLabel isRequired={true} isError={errors.recordType}>
+            <FormLabel isRequired={true} isError={errors.recordType} htmlFor="recordType">
               Тип записи
             </FormLabel>
             <div className="relative z-50 ">
@@ -186,7 +188,7 @@ export const FioForm = ({
 
               <div className="mb-1 flex gap-4">
                 <div className="w-1/2">
-                  <FormLabel>Департамент</FormLabel>
+                  <FormLabel htmlFor="department">Департамент</FormLabel>
                   <input
                     type="text"
                     className="w-full px-3 py-2 border rounded-md"
@@ -195,7 +197,7 @@ export const FioForm = ({
                   />
                 </div>
                 <div className="w-1/2">
-                  <FormLabel>Тип учреждения</FormLabel>
+                  <FormLabel  htmlFor="institutionType">Тип учреждения</FormLabel>
                   <input
                     type="text"
                     className="w-full px-3 py-2 border rounded-md"
@@ -206,7 +208,7 @@ export const FioForm = ({
               </div>
               <div className="mb-1 flex gap-4">
                 <div className="w-1/2">
-                  <FormLabel>Отдел / управление</FormLabel>
+                  <FormLabel htmlFor="division">Отдел / управление</FormLabel>
                   <input
                     type="text"
                     className="w-full px-3 py-2 border rounded-md"
@@ -215,7 +217,7 @@ export const FioForm = ({
                   />
                 </div>
                 <div className="w-1/2">
-                  <FormLabel>Должность</FormLabel>
+                  <FormLabel htmlFor="position">Должность</FormLabel>
                   <input
                     type="text"
                     className="w-full px-3 py-2 border rounded-md"
@@ -258,7 +260,7 @@ export const FioForm = ({
 
                 {resumeOptions === "link" && (
                   <div className="w-full">
-                    <FormLabel>Ссылка на резюме</FormLabel>
+                    <FormLabel className="block text-sm font-medium">Ссылка на резюме</FormLabel>
                     <input
                       type="text"
                       className="w-full px-3 py-2 border rounded-md h-[50px]"
@@ -316,7 +318,7 @@ export const FioForm = ({
 
               {commentType === "hr" && (
                 <div className="mb-4">
-                  <textarea
+                  <Textarea
                     {...register("hrComment")}
                     className="w-full px-3 py-2 border rounded-md"
                     rows={3}
@@ -327,7 +329,7 @@ export const FioForm = ({
 
               {commentType === "sb" && (
                 <div className="mb-4">
-                  <textarea
+                  <Textarea
                     {...register("sbComment")}
                     className="w-full px-3 py-2 border rounded-md"
                     rows={3}

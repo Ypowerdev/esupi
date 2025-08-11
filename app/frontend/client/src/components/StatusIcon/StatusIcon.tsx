@@ -1,7 +1,11 @@
 import React from "react";
 import { FiCheckCircle } from "react-icons/fi";
 import { MdErrorOutline, MdWarningAmber } from "react-icons/md";
-import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+} from "@/components/ui/tooltip";
 import { StatusIconProps } from "@/shared/types/Status";
 
 const STATUS_DATA = {

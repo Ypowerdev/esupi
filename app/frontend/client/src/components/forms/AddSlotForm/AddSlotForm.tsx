@@ -1,4 +1,10 @@
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { AddSlotFormData, Specialist } from "@/shared/types/Form/Form";
 import { useForm } from "react-hook-form";
 import { FormLabel } from "../FormLabel";
@@ -8,13 +14,15 @@ interface Props {
   specialists: Specialist[];
   onSubmit: (data: AddSlotFormData) => void;
   onCancel: VoidFunction;
+  setSelectedHrId: (id: number | null) => void;
 }
 
 export const AddSlotForm = ({
-    currentClickDay,
-    specialists,
-    onSubmit,
-    onCancel
+  currentClickDay,
+  specialists,
+  setSelectedHrId,
+  onSubmit,
+  onCancel,
 }: Props) => {
   const {
     register,
@@ -28,7 +36,7 @@ export const AddSlotForm = ({
       currentClickDay: currentClickDay,
     },
   });
-  
+
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <div className="mb-6">
@@ -41,7 +49,10 @@ export const AddSlotForm = ({
               required: "Это поле обязательно",
             })}
             value={watch("id")}
-            onValueChange={(value) => setValue("id", value)}
+            onValueChange={(value) => {
+              setValue("id", value);
+              setSelectedHrId(Number(value));
+            }}
           >
             <SelectTrigger className="w-full px-3 py-2 border-2 border-black-800 rounded-md focus:ring-5">
               <SelectValue placeholder="Выберите специалиста" />
@@ -49,7 +60,7 @@ export const AddSlotForm = ({
             <SelectContent>
               {Array.isArray(specialists) &&
                 specialists.map((specialist) => (
-                  <SelectItem key={specialist.id} value={specialist.id}>
+                  <SelectItem key={specialist.id} value={String(specialist.id)}>
                     {specialist.name}
                   </SelectItem>
                 ))}
@@ -57,9 +68,7 @@ export const AddSlotForm = ({
           </Select>
         </div>
         {errors.id && (
-          <p className="mt-1 text-sm text-red-500">
-            {errors.id.message}
-          </p>
+          <p className="mt-1 text-sm text-red-500">{errors.id.message}</p>
         )}
       </div>
 

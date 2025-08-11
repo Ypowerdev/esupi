@@ -44,7 +44,7 @@
 .custom-scrollbar::-webkit-scrollbar-thumb {
   background-color: rgba(18, 81, 25, 1);
   border-radius: 4px;
-} 
+}
 
 .fc {
   width: 100%;
@@ -157,6 +157,9 @@
   align-items: center;
   justify-content: start;
 }
+.custom-scrollbar {
+  scrollbar-gutter: stable;
+}
 /* .fc-daygrid-event-harness:hover {
   background-color: rgb(178, 185, 179);
 } */
@@ -219,19 +222,9 @@
 .fc .fc-daygrid-day-number {
   font-weight: normal !important;
 }
-
-/* .fc .fc-daygrid-day-frame,
-.fc-scrollgrid-sync-inner {
-  white-space: normal;
-  overflow: visible;
-  text-overflow: unset;
+.restricted-day {
+  background-color: #f2f2f2 !important;
+  opacity: 0.6;
+  pointer-events: none; /* запрещает клик */
+  cursor: not-allowed;
 }
-
-.rdp-root {
-  padding: 7px;
-}
-.fc-event {
-  border: none !important;
-  background: transparent !important;
-  box-shadow: none !important;
-} */
