@@ -13,6 +13,8 @@ import { CalendarEvent } from "@/shared/types/Calendar/Calendar";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { schema } from "./shema/shema";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 
 interface FioFormProps {
   isEdit?: boolean;
@@ -69,13 +71,13 @@ export const FioForm = ({
   );
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)}>
+    <form onSubmit={handleSubmit(onSubmit)} className="px-2">
       {!isEdit && (
         <>
           <div className="h-[80px]">
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <Label className="text-gray-700" htmlFor="recordType">
               Тип записи *
-            </label>
+            </Label>
             <div className="relative z-50 ">
               <Select
                 {...register("recordType")}
@@ -107,12 +109,9 @@ export const FioForm = ({
       )}
       {(recordType || isEdit) && (
         <div className="mb-1 h-[80px]">
-          <label
-            htmlFor="fullName"
-            className="block text-sm font-medium text-gray-700 mb-1"
-          >
+          <Label htmlFor="fullName" className="text-gray-700">
             ФИО *
-          </label>
+          </Label>
           <Input
             id="fullName"
             type="text"
@@ -137,12 +136,9 @@ export const FioForm = ({
           {!isEdit && (
             <>
               <div className="mb-1 h-[70px]">
-                <label
-                  htmlFor="date"
-                  className="block text-sm font-medium text-gray-700 mb-1"
-                >
-                  Дата рождения*
-                </label>
+                <Label className="text-gray-700" htmlFor="date">
+                  Дата рождения *
+                </Label>
                 <DateInput
                   {...register("extendedProps.date")}
                   value={watch("extendedProps.date") ?? ""}
@@ -154,12 +150,9 @@ export const FioForm = ({
                 />
               </div>
               <div className="h-[70px] mb-2">
-                <label
-                  htmlFor="phone"
-                  className="block text-sm font-medium text-gray-700 mb-1"
-                >
-                  Номер телефона*
-                </label>
+                <Label className="text-gray-700" htmlFor="phone">
+                  Номер телефона *
+                </Label>
                 <Input
                   id="phone"
                   type="text"
@@ -180,10 +173,10 @@ export const FioForm = ({
 
               <div className="mb-1 flex gap-4">
                 <div className="w-1/2">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <Label className="text-gray-700" htmlFor="department">
                     Департамент
-                  </label>
-                  <input
+                  </Label>
+                  <Input
                     type="text"
                     className="w-full px-3 py-2 border rounded-md"
                     placeholder="Введите департамент"
@@ -191,10 +184,10 @@ export const FioForm = ({
                   />
                 </div>
                 <div className="w-1/2">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <Label className="text-gray-700" htmlFor="institutionType">
                     Тип учреждения
-                  </label>
-                  <input
+                  </Label>
+                  <Input
                     type="text"
                     className="w-full px-3 py-2 border rounded-md"
                     placeholder="ГБУ, ПО, РАНО и т.д."
@@ -204,10 +197,10 @@ export const FioForm = ({
               </div>
               <div className="mb-1 flex gap-4">
                 <div className="w-1/2">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <Label className="text-gray-700" htmlFor="division">
                     Отдел / управление
-                  </label>
-                  <input
+                  </Label>
+                  <Input
                     type="text"
                     className="w-full px-3 py-2 border rounded-md"
                     placeholder="Введите отдел или управление"
@@ -215,10 +208,10 @@ export const FioForm = ({
                   />
                 </div>
                 <div className="w-1/2">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <Label className="text-gray-700" htmlFor="position">
                     Должность
-                  </label>
-                  <input
+                  </Label>
+                  <Input
                     type="text"
                     className="w-full px-3 py-2 border rounded-md"
                     placeholder="Введите должность"
@@ -238,7 +231,7 @@ export const FioForm = ({
 
                 <div className="flex gap-6 mb-3">
                   <label className="flex items-center gap-2">
-                    <input
+                    <Input
                       type="radio"
                       value="link"
                       {...register("resumeOption")}
@@ -265,7 +258,7 @@ export const FioForm = ({
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Ссылка на резюме
                     </label>
-                    <input
+                    <Input
                       type="text"
                       className="w-full px-3 py-2 border rounded-md h-[50px]"
                       placeholder="https://hh.ru/..."
@@ -291,9 +284,7 @@ export const FioForm = ({
               </div>
 
               <div className="mb-2">
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Комментарий
-                </label>
+                <Label className="text-gray-700">Комментарий</Label>
                 <div className="flex gap-4">
                   <label className="flex items-center gap-2">
                     <input
@@ -326,7 +317,7 @@ export const FioForm = ({
 
               {commentType === "hr" && (
                 <div className="mb-4">
-                  <textarea
+                  <Textarea
                     {...register("hrComment")}
                     className="w-full px-3 py-2 border rounded-md"
                     rows={3}
@@ -337,7 +328,7 @@ export const FioForm = ({
 
               {commentType === "sb" && (
                 <div className="mb-4">
-                  <textarea
+                  <Textarea
                     {...register("sbComment")}
                     className="w-full px-3 py-2 border rounded-md"
                     rows={3}
@@ -351,9 +342,7 @@ export const FioForm = ({
       )}
 
       <div className="mb-1 h-[70px]">
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Время записи*
-        </label>
+        <Label className="text-gray-700"> Время записи*</Label>
         <div className="relative z-50 ">
           <Select
             {...register("slotDuration")}
@@ -394,7 +383,7 @@ export const FioForm = ({
         )}
       </div>
 
-      <div className="flex justify-end space-x-3">
+      <div className="flex justify-end space-x-3 mt-4">
         {canAddTimeSlot && (
           <>
             <button

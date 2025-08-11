@@ -4,14 +4,18 @@ import { FioForm } from "@/components/forms/FioForm/FioForm";
 import { CloseEventForm } from "@/components/forms/CloseEventForm/CloseEventForm";
 import { DateClickArg } from "@fullcalendar/interaction";
 import { EventClickArg } from "@fullcalendar/core";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   FormData,
   CloseEventFormData,
   Specialist,
   AddSlotFormData,
 } from "@/shared/types/Form/Form";
-import { getFormattedDate, getFormattedSlot } from "@/lib/utils";
+import {
+  getEventsCountByWeekForHr,
+  getFormattedDate,
+  getFormattedSlot,
+} from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { Redirect } from "wouter";
 import { toast } from "@/hooks/use-toast";
@@ -26,19 +30,17 @@ import {
 import { useAppDispatch, useAppSelector } from "@/hooks/hooks";
 import { Calendar } from "@/components/Calendar/Calendar";
 import { AddSlotForm } from "@/components/forms/AddSlotForm/AddSlotForm";
+import { selectHrSpecialists } from "@/features/hrSpecialists/hrSpecialistsSlice";
+import { selectWeeklyLimit } from "@/features/availableRecords/availableRecords";
 
 const slots = ["09:00-13:00", "10:00-14:00", "13:00-17:00", "14:00-18:00"];
 const slotForSB = ["09:00-18:00"];
 const types = ["Плановый", "Входной", "Перевод", "Служебное расследование"];
 const entrySubtype = ["Внутренний", "Внешний"];
-const specialists: Specialist[] = [
-  { id: "1", name: "test" },
-  { id: "2", name: "test2" },
-  { id: "3", name: "test3" },
-];
 
 export default function HomePage() {
   const { user } = useAuth();
+  console.log("user", user);
   const dispatch = useAppDispatch();
   const events = useAppSelector(selectEvents);
   const currentEvent = useAppSelector(selectCurrentEvent);
@@ -53,9 +55,26 @@ export default function HomePage() {
   const [pendingEventClick, setPendingEventClick] =
     useState<EventClickArg | null>(null);
 
+  const mockUserId = 2;
+  const mockDepartmentId = 3;
+  const weeklyLimit = useAppSelector((state) =>
+    selectWeeklyLimit(state, mockUserId, mockDepartmentId)
+  );
+
+  const eventCountByWeek = getEventsCountByWeekForHr(events, mockUserId);
+  const [selectedHrId, setSelectedHrId] = useState<number | null>(null);
   const calendarRef = useRef<any>(null);
 
   if (!user) return <Redirect to="/" />;
+
+  const hrSpecialists = useAppSelector(selectHrSpecialists);
+  const getSlotsForHR = (hrId: number, date: string) => {
+    const hr = hrSpecialists.find((s) => s.id === hrId);
+    if (!hr) return slots;
+
+    const extraSlots = hr.allowedSlots[date] || [];
+    return [...slots, ...extraSlots];
+  };
 
   const handleAddEvent = async (data: FormData) => {
     try {
@@ -75,6 +94,7 @@ export default function HomePage() {
           ),
           slotDuration: data.slotDuration,
           specialistName: user.username,
+          specialistId: user.id,
         })
       );
       setAddEventModal(false);
@@ -117,10 +137,31 @@ export default function HomePage() {
     setViewEventModal(false);
     toast({ title: "Запись удалена!", variant: "default" });
   };
+  function getWeekKey(date: Date): string {
+    // Получаем воскресенье недели, в которую попадает дата
+    const d = new Date(date);
+    const day = d.getDay(); // 0 — вс, 6 — сб
+    d.setDate(d.getDate() + 7); // ближайшее воскресенье
+    return d.toISOString().split("T")[0];
+  }
 
   const handleSelectDay = (info: DateClickArg) => {
-    setCurrentClickDay(info.dateStr);
+    const date = new Date(info.dateStr);
+    const prevSunday = new Date(date);
+    prevSunday.setDate(date.getDate() - ((date.getDay() + 7) % 7 || 7));
+    const key = prevSunday.toISOString().split("T")[0];
+    const count = eventCountByWeek?.[key] ?? 0;
+
+    if (weeklyLimit && count >= weeklyLimit) {
+      toast({
+        title: "Запись на эту дату недоступна!",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setAddEventModal(true);
+    setCurrentClickDay(info.dateStr);
   };
 
   const handleEventClick = (info: EventClickArg) => {
@@ -150,7 +191,6 @@ export default function HomePage() {
   };
 
   const handleSlotSubmit = (value: AddSlotFormData) => {
-    console.log(value);
     setShowAddSlotModal(false);
   };
 
@@ -158,6 +198,8 @@ export default function HomePage() {
     <div className="w-full h-full pr-8 pt-6">
       <Calendar
         ref={calendarRef}
+        weeklyLimit={weeklyLimit}
+        disabledWeeks={eventCountByWeek}
         dateClick={handleSelectDay}
         eventClick={handleEventClick}
         eventDrop={(eventDropInfo) => {
@@ -232,7 +274,8 @@ export default function HomePage() {
       >
         <AddSlotForm
           currentClickDay={currentClickDay}
-          specialists={specialists}
+          setSelectedHrId={setSelectedHrId}
+          specialists={hrSpecialists}
           onSubmit={handleSlotSubmit}
           onCancel={() => setShowAddSlotModal(false)}
         />

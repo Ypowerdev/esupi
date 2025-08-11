@@ -31,6 +31,9 @@ export interface AddSlotFormData {
 }
 
 export type Specialist = {
-  id: string;
+  id: number;
   name: string;
-}
+  phone: string;
+  email: string;
+  allowedSlots: Record<string, string[]>;
+};
