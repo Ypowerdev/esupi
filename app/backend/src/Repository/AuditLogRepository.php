@@ -2,39 +2,39 @@
 
 namespace App\Repository;
 
-use App\Entity\CandidateResult;
+use App\Entity\AuditLog;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
- * @extends ServiceEntityRepository<CandidateResult>
+ * @extends ServiceEntityRepository<AuditLog>
  */
-class CandidateResultRepository extends ServiceEntityRepository
+class AuditLogRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
     {
-        parent::__construct($registry, CandidateResult::class);
+        parent::__construct($registry, AuditLog::class);
     }
 
     //    /**
-    //     * @return CandidateResult[] Returns an array of CandidateResult objects
+    //     * @return AuditLog[] Returns an array of AuditLog objects
     //     */
     //    public function findByExampleField($value): array
     //    {
-    //        return $this->createQueryBuilder('c')
-    //            ->andWhere('c.exampleField = :val')
+    //        return $this->createQueryBuilder('a')
+    //            ->andWhere('a.exampleField = :val')
     //            ->setParameter('val', $value)
-    //            ->orderBy('c.id', 'ASC')
+    //            ->orderBy('a.id', 'ASC')
     //            ->setMaxResults(10)
     //            ->getQuery()
     //            ->getResult()
     //        ;
     //    }
 
-    //    public function findOneBySomeField($value): ?CandidateResult
+    //    public function findOneBySomeField($value): ?AuditLog
     //    {
-    //        return $this->createQueryBuilder('c')
-    //            ->andWhere('c.exampleField = :val')
+    //        return $this->createQueryBuilder('a')
+    //            ->andWhere('a.exampleField = :val')
     //            ->setParameter('val', $value)
     //            ->getQuery()
     //            ->getOneOrNullResult()
