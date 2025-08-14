@@ -14,38 +14,39 @@ class Candidate
     #[ORM\Column(type: 'integer')]
     private ?int $id = null;
 
-    #[ORM\Column(type: 'string', length: 255, nullable: false)]
-    private string $firstName;
+    #[ORM\Column(name: "fio_1", type: "string", length: 255, nullable: false)]
+    private string $fio1;
 
-    #[ORM\Column(type: 'string', length: 255, nullable: false)]
-    private string $secondName;
+    #[ORM\Column(name: "fio_2", type: "string", length: 255, nullable: false)]
+    private string $fio2;
 
-    #[ORM\Column(type: 'string', length: 255, nullable: true)]
-    private ?string $middleName;
-
-    #[ORM\Column(type: 'string', length: 255, nullable: true)]
-    private ?string $phone = null;
-
-    #[ORM\Column(type: 'string', length: 255, nullable: true)]
-    private ?string $email = null;
+    #[ORM\Column(name: "fio_3", type: 'string', length: 255, nullable: true)]
+    private ?string $fio3 = null;
 
     #[ORM\Column(type: 'date', nullable: true)]
     private ?\DateTimeInterface $birthDate = null;
 
     #[ORM\Column(type: 'string', length: 255, nullable: true)]
-    private ?string $resumePath = null;
+    private ?string $email = null;
 
-    #[ORM\ManyToOne(targetEntity: Department::class)]
-    #[ORM\JoinColumn(name: 'department_id', referencedColumnName: 'id', nullable: true)]
-    private ?Department $department = null;
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    private ?string $phone = null;
 
-    #[ORM\ManyToOne(targetEntity: SubDept::class)]
-    #[ORM\JoinColumn(name: 'sub_depts_id', referencedColumnName: 'id', nullable: true)]
-    private ?SubDept $subDept = null;
+    #[ORM\Column(name: 'resume_url',type: 'string', length: 255, nullable: true)]
+    private ?string $resumeUrl = null;
+
+    #[ORM\Column(name: 'resume_file_path', type: 'string', length: 255, nullable: true)]
+    private ?string $resumeFilePath = null;
 
     #[ORM\ManyToOne(targetEntity: User::class)]
-    #[ORM\JoinColumn(name: 'created_by', referencedColumnName: 'id')]
+    #[ORM\JoinColumn(name: 'created_by', referencedColumnName: 'id', nullable: false)]
     private ?User $createdBy = null;
+
+    #[ORM\Column(type: Types::DATETIME_MUTABLE, options: ['default' => 'CURRENT_TIMESTAMP'])]
+    private \DateTimeInterface $createdAt;
+
+    #[ORM\Column(type: Types::DATETIME_MUTABLE, options: ['default' => 'CURRENT_TIMESTAMP'])]
+    private \DateTimeInterface $updatedAt;
 
     public function getId(): ?int
     {
@@ -54,29 +55,29 @@ class Candidate
 
     public function getFullName(): string
     {
-        $name = "{$this->secondName} {$this->firstName}";
-        if ($this->middleName) {
-            $name .= " {$this->middleName}";
+        $name = "{$this->fio1} {$this->fio2}";
+        if ($this->fio3) {
+            $name .= " {$this->fio3}";
         }
 
         return $name;
     }
 
-    public function setSecondName(string $secondName): static
+    public function setSecondName(string $fio2): static
     {
-        $this->secondName = $secondName;
+        $this->fio2 = $fio2;
         return $this;
     }
 
-    public function setFirstName(string $firstName): static
+    public function setFirstName(string $fio1): static
     {
-        $this->firstName = $firstName;
+        $this->fio1 = $fio1;
         return $this;
     }
 
-    public function setMiddleName(string $middleName): static
+    public function setMiddleName(string $fio3): static
     {
-        $this->middleName = $middleName;
+        $this->fio3= $fio3;
         return $this;
     }
 
@@ -118,31 +119,9 @@ class Candidate
         return $this->resumePath;
     }
 
-    public function setResumePath(?string $resumePath): static
+    public function setResumeFilePath(?string $resumeFilePath): static
     {
-        $this->resumePath = $resumePath;
-        return $this;
-    }
-
-    public function getDepartment(): ?Department
-    {
-        return $this->department;
-    }
-
-    public function setDepartment(?Department $department): static
-    {
-        $this->department = $department;
-        return $this;
-    }
-
-    public function getSubDept(): ?SubDept
-    {
-        return $this->subDept;
-    }
-
-    public function setSubDept(?SubDept $subDept): static
-    {
-        $this->subDept = $subDept;
+        $this->resumeFilePath = $resumeFilePath;
         return $this;
     }
 
@@ -154,6 +133,28 @@ class Candidate
     public function setCreatedBy(?User $createdBy): static
     {
         $this->createdBy = $createdBy;
+        return $this;
+    }
+
+    public function getCreatedAt(): \DateTimeInterface
+    {
+        return $this->createdAt;
+    }
+
+    public function setCreatedAt(\DateTimeInterface $createdAt): static
+    {
+        $this->createdAt = $createdAt;
+        return $this;
+    }
+
+    public function getUpdatedAt(): \DateTimeInterface
+    {
+        return $this->updatedAt;
+    }
+
+    public function setUpdatedAt(\DateTimeInterface $updatedAt): static
+    {
+        $this->updatedAt = $updatedAt;
         return $this;
     }
 }

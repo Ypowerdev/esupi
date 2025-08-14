@@ -22,32 +22,31 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: Types::TEXT, unique: true, nullable: false)]
     private string $username;
 
-    #[ORM\Column(type: Types::TEXT, unique: true, nullable: false)]
-    private string $email;
+    #[ORM\Column(type: Types::TEXT, nullable: false)]
+    private string $passwordHash;
 
     #[ORM\Column(type: Types::TEXT, nullable: false)]
     private string $fullName;
 
-    #[ORM\Column(type: Types::TEXT, nullable: false)]
-    private string $passwordHash;
-
-    #[ORM\Column(type: Types::DATETIME_MUTABLE, options: ['default' => 'CURRENT_TIMESTAMP'])]
-    private \DateTimeInterface $createdAt;
-
     #[ORM\ManyToMany(targetEntity: Role::class)]
-    #[ORM\JoinTable(name: "user_roles",
+    #[ORM\JoinTable(name: "roles",
         joinColumns: [new ORM\JoinColumn(name: "user_id", referencedColumnName: "id")],
         inverseJoinColumns: [new ORM\JoinColumn(name: "role_id", referencedColumnName: "id")]
     )]
     private Collection $roles;
 
+    #[ORM\Column(type: Types::TEXT, unique: true, nullable: false)]
+    private string $email;
+
     #[ORM\ManyToOne(targetEntity: Department::class)]
     #[ORM\JoinColumn(name: 'department_id', referencedColumnName: 'id')]
     private ?Department $department = null;
 
-    #[ORM\ManyToOne(targetEntity: SubDept::class)]
-    #[ORM\JoinColumn(name: 'sub_depts_id', referencedColumnName: 'id')]
-    private ?SubDept $subDept = null;
+    #[ORM\Column(type: Types::DATETIME_MUTABLE, options: ['default' => 'CURRENT_TIMESTAMP'])]
+    private \DateTimeInterface $createdAt;
+
+    #[ORM\OneToOne(targetEntity: PPriority::class, mappedBy: 'user')]
+    private ?PPriority $p_priority = null;
 
     public function __construct()
     {
@@ -160,20 +159,26 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    public function getSubDept(): ?SubDept
-    {
-        return $this->subDept;
-    }
-
-    public function setSubDept(?SubDept $subDept): static
-    {
-        $this->subDept = $subDept;
-        return $this;
-    }
 
     public function eraseCredentials(): void
     {
         // Очищаем временные/чувствительные данные, если есть
+    }
+
+    public function getPriority(): ?PPriority
+    {
+        return $this->p_priority;
+    }
+
+    public function setPriority(?PPriority $priority): static
+    {
+        if ($priority !== null && $priority->getUser() !== $this) {
+            $priority->setUser($this);
+        }
+
+        $this->p_priority = $priority;
+
+        return $this;
     }
 
 }
