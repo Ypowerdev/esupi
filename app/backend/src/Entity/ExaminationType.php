@@ -8,6 +8,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ExaminationTypeRepository::class)]
+#[ORM\Table(name: 'examination_types')]
 class ExaminationType
 {
     #[ORM\Id]
@@ -27,7 +28,8 @@ class ExaminationType
         length: 50,
         unique: true,
         nullable: false,
-        options: ['fixed' => false]
+        options: ['fixed' => false],
+        columnDefinition: 'examination_type'
     )]
     #[Assert\NotBlank]
     #[Assert\Choice(['planned', 'input', 'transition'])]

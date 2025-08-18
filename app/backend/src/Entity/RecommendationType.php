@@ -28,7 +28,8 @@ class RecommendationType
         length: 50,
         unique: true,
         nullable: false,
-        options: ['fixed' => false]
+        options: ['fixed' => false],
+        columnDefinition: 'recommendation_type'
     )]
     #[Assert\NotBlank]
     #[Assert\Choice(['recommended', 'not recommended', 'there are risks'])]

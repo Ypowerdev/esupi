@@ -7,45 +7,46 @@ use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
 #[ORM\Table(name: 'candidates')]
+#[ORM\HasLifecycleCallbacks]
 class Candidate
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
-    #[ORM\Column(type: 'integer')]
+    #[ORM\Column(type: Types::INTEGER)]
     private ?int $id = null;
 
-    #[ORM\Column(name: "fio_1", type: "string", length: 255, nullable: false)]
+    #[ORM\Column(name: 'fio_1', type: Types::STRING, length: 100)]
     private string $fio1;
 
-    #[ORM\Column(name: "fio_2", type: "string", length: 255, nullable: false)]
+    #[ORM\Column(name: 'fio_2', type: Types::STRING, length: 100)]
     private string $fio2;
 
-    #[ORM\Column(name: "fio_3", type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'fio_3', type: Types::STRING, length: 100, nullable: true)]
     private ?string $fio3 = null;
 
-    #[ORM\Column(type: 'date', nullable: true)]
-    private ?\DateTimeInterface $birthDate = null;
+    #[ORM\Column(name: 'birthdate', type: Types::STRING, length: 100, nullable: true)]
+    private ?string $birthDate = null;
 
-    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'email', type: Types::STRING, length: 100, nullable: true)]
     private ?string $email = null;
 
-    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'phone', type: Types::STRING, length: 20, nullable: true)]
     private ?string $phone = null;
 
-    #[ORM\Column(name: 'resume_url',type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'resume_url', type: Types::TEXT, nullable: true)]
     private ?string $resumeUrl = null;
 
-    #[ORM\Column(name: 'resume_file_path', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'resume_file_path', type: Types::TEXT, nullable: true)]
     private ?string $resumeFilePath = null;
 
     #[ORM\ManyToOne(targetEntity: User::class)]
-    #[ORM\JoinColumn(name: 'created_by', referencedColumnName: 'id', nullable: false)]
+    #[ORM\JoinColumn(name: 'created_by', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
     private ?User $createdBy = null;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE, options: ['default' => 'CURRENT_TIMESTAMP'])]
+    #[ORM\Column(name: 'created_at', type: Types::DATETIME_MUTABLE, options: ['default' => 'CURRENT_TIMESTAMP'])]
     private \DateTimeInterface $createdAt;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE, options: ['default' => 'CURRENT_TIMESTAMP'])]
+    #[ORM\Column(name: 'updated_at', type: Types::DATETIME_MUTABLE, options: ['default' => 'CURRENT_TIMESTAMP'])]
     private \DateTimeInterface $updatedAt;
 
     public function getId(): ?int
@@ -55,38 +56,39 @@ class Candidate
 
     public function getFullName(): string
     {
-        $name = "{$this->fio1} {$this->fio2}";
-        if ($this->fio3) {
-            $name .= " {$this->fio3}";
-        }
-
-        return $name;
+        return trim($this->fio1.' '.$this->fio2.' '.($this->fio3 ?? ''));
     }
 
-    public function setSecondName(string $fio2): static
-    {
-        $this->fio2 = $fio2;
-        return $this;
-    }
-
-    public function setFirstName(string $fio1): static
+    public function setFirstName(string $fio1): self
     {
         $this->fio1 = $fio1;
         return $this;
     }
 
-    public function setMiddleName(string $fio3): static
+    public function setSecondName(string $fio2): self
+    {
+        $this->fio2 = $fio2;
+        return $this;
+    }
+
+    public function setMiddleName(string $fio3): self
     {
         $this->fio3= $fio3;
         return $this;
     }
 
-    public function getBirthDate(): ?\DateTimeInterface
+    public function getBirthDate(): ?string
     {
         return $this->birthDate;
     }
 
-    public function setPhoneNumber(string $phoneNumber): static
+    public function setBirthDate(?string $birthDate): self
+    {
+        $this->birthDate = $birthDate;
+        return $this;
+    }
+
+    public function setPhoneNumber(string $phoneNumber): self
     {
         $this->phone = $phoneNumber;
         return $this;
@@ -97,26 +99,29 @@ class Candidate
         return $this->phone;
     }
 
-    public function setEmail(string $email): static
+    public function getEmail(): ?string
+    {
+        return $this->email;
+    }
+    public function setEmail(string $email): self
     {
         $this->email = $email;
         return $this;
     }
 
-    public function getEmail(): ?string
+    public function getResumeUrl(): ?string
     {
-        return $this->email;
+        return $this->resumeUrl;
     }
-
-    public function setBirthDate(?\DateTimeInterface $birthDate): static
+    public function setResumeUrl(?string $url): self
     {
-        $this->birthDate = $birthDate;
+        $this->resumeUrl = $url;
         return $this;
     }
 
     public function getResumePath(): ?string
     {
-        return $this->resumePath;
+        return $this->resumeFilePath;
     }
 
     public function setResumeFilePath(?string $resumeFilePath): static
@@ -130,7 +135,7 @@ class Candidate
         return $this->createdBy;
     }
 
-    public function setCreatedBy(?User $createdBy): static
+    public function setCreatedBy(?User $createdBy): self
     {
         $this->createdBy = $createdBy;
         return $this;

@@ -17,10 +17,10 @@ class Department
     private ?int $id = null;
 
     #[ORM\ManyToOne(targetEntity: self::class, inversedBy: 'children')]
-    #[ORM\JoinColumn(name: 'id_parent', referencedColumnName: 'id', nullable: false)]
+    #[ORM\JoinColumn(name: 'id_parent', referencedColumnName: 'id', nullable: true)]
     private ?self $parent = null;
 
-    #[ORM\OneToMany(mappedBy: 'parent', targetEntity: self::class)]
+    #[ORM\Column(name: 'name', type: Types::STRING, length: 255)]
     private Collection $children;
 
     #[ORM\Column(type: Types::STRING, length: 255)]

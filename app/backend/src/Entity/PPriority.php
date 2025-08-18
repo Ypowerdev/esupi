@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Repository\PPriorityRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -12,7 +13,7 @@ class PPriority
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
-    #[ORM\Column(type: 'integer')]
+    #[ORM\Column(type: Types::INTEGER)]
     private ?int $id = null;
 
     #[ORM\OneToOne(targetEntity: User::class, inversedBy: 'priority')]
@@ -22,7 +23,7 @@ class PPriority
     /**
      * Приоритет: 100 | 200 | 300
      */
-    #[ORM\Column(type: 'integer', options: ['default' => 100])]
+    #[ORM\Column(name: 'priority', type: Types::INTEGER, options: ['default' => 100])]
     #[Assert\Choice(choices: [100, 200, 300], message: 'Приоритет должен быть 100, 200, 300')]
     private int $priority = 100;
 
@@ -52,6 +53,5 @@ class PPriority
         $this->priority = $priority;
         return $this;
     }
-
 
 }

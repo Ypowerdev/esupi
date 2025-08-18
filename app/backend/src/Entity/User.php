@@ -19,43 +19,50 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: Types::INTEGER)]
     private ?int $id = null;
 
-    #[ORM\Column(type: Types::TEXT, unique: true, nullable: false)]
+    #[ORM\Column(name: 'username', type: Types::STRING, length: 50, unique: true)]
     private string $username;
 
-    #[ORM\Column(type: Types::TEXT, nullable: false)]
+    #[ORM\Column(name: 'password_hash', type: Types::STRING, length: 255)]
     private string $passwordHash;
 
-    #[ORM\Column(type: Types::TEXT, nullable: false)]
+    #[ORM\Column(name: 'full_name', type: Types::STRING, length: 100)]
     private string $fullName;
 
-    #[ORM\ManyToMany(targetEntity: Role::class)]
-    #[ORM\JoinTable(name: "roles",
-        joinColumns: [new ORM\JoinColumn(name: "user_id", referencedColumnName: "id")],
-        inverseJoinColumns: [new ORM\JoinColumn(name: "role_id", referencedColumnName: "id")]
-    )]
-    private Collection $roles;
+    #[ORM\ManyToOne(targetEntity: Role::class)]
+    #[ORM\JoinColumn(name: 'role', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
+    private Role $role;
 
-    #[ORM\Column(type: Types::TEXT, unique: true, nullable: false)]
+    #[ORM\Column(name: 'phone', type: Types::STRING, length: 20, nullable: true)]
+    private ?string $phone = null;
+
+    #[ORM\Column(name: 'email', type: Types::STRING, length: 100, unique: true)]
     private string $email;
 
     #[ORM\ManyToOne(targetEntity: Department::class)]
-    #[ORM\JoinColumn(name: 'department_id', referencedColumnName: 'id')]
-    private ?Department $department = null;
+    #[ORM\JoinColumn(name: 'department', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
+    private Department $department;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE, options: ['default' => 'CURRENT_TIMESTAMP'])]
+    #[ORM\Column(name: 'is_active', type: Types::BOOLEAN, options: ['default' => true])]
+    private bool $isActive = true;
+
+    #[ORM\Column(name: 'created_at', type: Types::DATETIME_MUTABLE, options: ['default' => 'CURRENT_TIMESTAMP'])]
     private \DateTimeInterface $createdAt;
 
-    #[ORM\OneToOne(targetEntity: PPriority::class, mappedBy: 'user')]
-    private ?PPriority $p_priority = null;
+    #[ORM\Column(name: 'updated_at', type: Types::DATETIME_MUTABLE, options: ['default' => 'CURRENT_TIMESTAMP'])]
+    private \DateTimeInterface $updatedAt;
 
-    public function __construct()
-    {
-        $this->roles = new ArrayCollection();
-    }
+    #[ORM\OneToOne(targetEntity: PPriority::class)]
+    #[ORM\JoinColumn(name: 'p_priority', referencedColumnName: 'id', nullable: true, onDelete: 'CASCADE')]
+    private ?PPriority $pPriority = null;
 
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    public function getUserIdentifier(): string
+    {
+        return $this->username;
     }
 
     public function getUsername(): string
@@ -63,7 +70,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->username;
     }
 
-    public function setUsername(string $username): static
+    public function setUsername(string $username): self
     {
         $this->username = $username;
         return $this;
@@ -74,7 +81,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->email;
     }
 
-    public function setEmail(string $email): static
+    public function setEmail(string $email): self
     {
         $this->email = $email;
         return $this;
@@ -85,7 +92,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->fullName;
     }
 
-    public function setFullName(string $fullName): static
+    public function setFullName(string $fullName): self
     {
         $this->fullName = $fullName;
         return $this;
@@ -96,9 +103,19 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->passwordHash;
     }
 
-    public function setPassword(string $password): static
+    public function setPassword(string $password): self
     {
         $this->passwordHash = $password;
+        return $this;
+    }
+
+    public function isActive(): bool
+    {
+        return $this->isActive;
+    }
+    public function setIsActive(bool $isActive): self
+    {
+        $this->isActive = $isActive;
         return $this;
     }
 
@@ -118,34 +135,20 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      */
     public function getRoles(): array
     {
-        // Возвращаем массив названий ролей (например, ['ROLE_ADMIN', ...])
-        $roles = $this->roles->map(fn(Role $role) => $role->getName())->toArray();
-        $roles[] = 'ROLE_USER';
-        return array_unique($roles);
+        $names = [$this->role->getName()]; // например, 'ROLE_ADMIN'
+        $names[] = 'ROLE_USER';
+        return array_values(array_unique($names));
     }
 
-    public function getRoleEntities(): Collection
+    public function getRoleEntity(): Role
     {
-        return $this->roles;
+        return $this->role;
     }
 
-    public function addRole(Role $role): static
+    public function setRole(Role $role): self
     {
-        if (!$this->roles->contains($role)) {
-            $this->roles->add($role);
-        }
+        $this->role = $role;
         return $this;
-    }
-
-    public function removeRole(Role $role): static
-    {
-        $this->roles->removeElement($role);
-        return $this;
-    }
-
-    public function getUserIdentifier(): string
-    {
-        return $this->username;
     }
 
     public function getDepartment(): ?Department
@@ -153,32 +156,39 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->department;
     }
 
-    public function setDepartment(?Department $department): static
+    public function setDepartment(?Department $department): self
     {
         $this->department = $department;
         return $this;
     }
-
 
     public function eraseCredentials(): void
     {
         // Очищаем временные/чувствительные данные, если есть
     }
 
-    public function getPriority(): ?PPriority
+    public function getPPriority(): ?PPriority
     {
-        return $this->p_priority;
+        return $this->pPriority;
     }
-
-    public function setPriority(?PPriority $priority): static
+    public function setPPriority(?PPriority $pPriority): self
     {
-        if ($priority !== null && $priority->getUser() !== $this) {
-            $priority->setUser($this);
-        }
-
-        $this->p_priority = $priority;
-
+        $this->pPriority = $pPriority;
         return $this;
     }
+
+    #[ORM\PrePersist]
+    public function onPrePersist(): void
+    {
+        $now = new \DateTimeImmutable();
+        $this->createdAt ??= $now;
+        $this->updatedAt ??= $now;
+    }
+    #[ORM\PreUpdate]
+    public function onPreUpdate(): void
+    {
+        $this->updatedAt = new \DateTimeImmutable();
+    }
+
 
 }
