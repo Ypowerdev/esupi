@@ -51,10 +51,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(name: 'updated_at', type: Types::DATETIME_MUTABLE, options: ['default' => 'CURRENT_TIMESTAMP'])]
     private \DateTimeInterface $updatedAt;
 
-    #[ORM\OneToOne(targetEntity: PPriority::class)]
-    #[ORM\JoinColumn(name: 'p_priority', referencedColumnName: 'id', nullable: true, onDelete: 'CASCADE')]
-    private ?PPriority $pPriority = null;
-
     public function getId(): ?int
     {
         return $this->id;
@@ -167,16 +163,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         // Очищаем временные/чувствительные данные, если есть
     }
 
-    public function getPPriority(): ?PPriority
-    {
-        return $this->pPriority;
-    }
-    public function setPPriority(?PPriority $pPriority): self
-    {
-        $this->pPriority = $pPriority;
-        return $this;
-    }
-
     #[ORM\PrePersist]
     public function onPrePersist(): void
     {
@@ -189,6 +175,4 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         $this->updatedAt = new \DateTimeImmutable();
     }
-
-
 }

@@ -20,7 +20,7 @@ class Department
     #[ORM\JoinColumn(name: 'id_parent', referencedColumnName: 'id', nullable: true)]
     private ?self $parent = null;
 
-    #[ORM\Column(name: 'name', type: Types::STRING, length: 255)]
+    #[ORM\OneToMany(targetEntity: Department::class, mappedBy: 'parent', )]
     private Collection $children;
 
     #[ORM\Column(type: Types::STRING, length: 255)]

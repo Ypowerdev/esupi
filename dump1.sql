@@ -1,0 +1,516 @@
+create table public.roles
+(
+    id  integer not null primary key,
+    name varchar(50) not null 
+);
+
+alter table public.roles
+    owner to "user";
+
+create unique index uniq_name
+    on roles (name);
+
+INSERT INTO public.roles (id, name) VALUES (1, 'ROLE_ADMIN');
+INSERT INTO public.roles (id, name) VALUES (2, 'ROLE_HR');
+INSERT INTO public.roles (id, name) VALUES (3, 'ROLE_POLYGRAPHOLOGIST');
+INSERT INTO public.roles (id, name) VALUES (4, 'ROLE_CURATOR');
+INSERT INTO public.roles (id, name) VALUES (5, 'ROLE_SECURITY');
+
+-- auto-generated definition
+create table public.departments
+(
+    id   integer not null primary key,
+	id_parent integer null,
+    name varchar(255) not null
+);
+
+ALTER TABLE departments ADD CONSTRAINT fk_departments_parent FOREIGN KEY (id_parent) REFERENCES departments(id) ON DELETE SET NULL;
+
+INSERT INTO public.departments (id, id_parent, name) VALUES (1, null, 'HR Отдел');
+INSERT INTO public.departments (id, id_parent, name) VALUES (2, 1, 'Юридический отдел');
+INSERT INTO public.departments (id, id_parent, name) VALUES (3, null, 'ООО Цифролаб');
+
+CREATE TABLE users (
+   id SERIAL PRIMARY KEY,
+   username VARCHAR(50) NOT NULL UNIQUE,
+   password_hash VARCHAR(255) NOT NULL,
+   full_name VARCHAR(100) NOT NULL,
+   role INT NOT NULL REFERENCES roles(id) ON DELETE RESTRICT,
+   email VARCHAR(100) NOT NULL UNIQUE,
+   phone VARCHAR(20),
+   department INT NOT NULL REFERENCES departments(id) ON DELETE RESTRICT,
+   is_active BOOLEAN NOT NULL DEFAULT TRUE,
+   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Комментарии к таблице users
+COMMENT ON TABLE users IS 'Таблица пользователей системы';
+
+-- Комментарии к колонкам
+COMMENT ON COLUMN users.id IS 'Уникальный идентификатор пользователя';
+COMMENT ON COLUMN users.username IS 'Логин пользователя';
+COMMENT ON COLUMN users.password_hash IS 'Хеш пароля пользователя';
+COMMENT ON COLUMN users.full_name IS 'Полное имя пользователя';
+COMMENT ON COLUMN users.role IS 'Роль пользователя (hr, polygraph, curator, security)';
+COMMENT ON COLUMN users.email IS 'Электронная почта пользователя';
+COMMENT ON COLUMN users.phone IS 'Телефон пользователя';
+COMMENT ON COLUMN users.department IS 'Департамент пользователя';
+COMMENT ON COLUMN users.is_active IS 'Флаг активности пользователя (TRUE - активен)';
+COMMENT ON COLUMN users.created_at IS 'Дата и время создания учетной записи';
+COMMENT ON COLUMN users.updated_at IS 'Дата и время последнего обновления учетной записи';
+
+-- Триггер для обновления updated_at
+CREATE OR REPLACE FUNCTION update_users_timestamp()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.updated_at = CURRENT_TIMESTAMP;
+RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER users_update_timestamp
+    BEFORE UPDATE ON users
+    FOR EACH ROW
+    EXECUTE FUNCTION update_users_timestamp();
+
+INSERT INTO users (id, username, password_hash, full_name, role, email, phone, department, is_active)
+VALUES
+    (1, 'admin',      '$2y$04$hK0WugFq0jRH9XAdQIrQs.SmAowCyhaGp/xVKw95.McrdBTeqgzeq', 'Администратор Системы', 1, 'admin@example.com', '+79990000001', 3, TRUE),
+    (2, 'hr_user',    '$2y$13$N8xjIcpKiT5cr.nA9sfHR.5P9kPoF2RErcfo5YQO9eA8kqrmwCwu2', 'Иванова Мария Петровна', 2, 'hr@example.com', '+79990000002', 1, TRUE),
+    (3, 'poly_user1', '$2y$13$lQZz6X1C1Bz7gnIjMC3HXuPr67M6CBFUr/0mrEnWyJMP8aZ6uW3Jq', 'Сидоров Алексей Николаевич', 3, 'poly1@example.com', '+79990000003', 3, TRUE),
+    (4, 'poly_user2', '$2y$13$3bUSceEm0AXbMG/DY8uYleGVcVLOxaj/AoS6zE6TncvMiBF9nlZle', 'Кузнецова Ольга Владимировна', 3, 'poly2@example.com', '+79990000004', 3, TRUE),
+    (5, 'curator',    '$2y$13$RlsmN/nKx0G14lS3G75KSeepUnh6NffgQO7Eii0kMC17V9uU8t5le', 'Петров Николай Сергеевич', 4, 'curator@example.com', '+79990000005', 2, TRUE);
+
+CREATE TABLE public.p_priority (
+    id SERIAL PRIMARY KEY,
+    id_user INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+	priority INT NOT NULL DEFAULT 100 CHECK (priority IN (100, 200, 300)),
+    CONSTRAINT unique_user_priority UNIQUE (id_user)
+);
+
+COMMENT ON TABLE public.p_priority IS 'Таблица приоритетов полиграфологов';
+COMMENT ON COLUMN public.p_priority.id IS 'Уникальный идентификатор записи';
+COMMENT ON COLUMN public.p_priority.id_user IS 'Ссылка на пользователя-полиграфолога';
+COMMENT ON COLUMN public.p_priority.priority IS 'Уровень приоритета (100, 200 или 300)';
+
+INSERT INTO public.p_priority (id_user, priority) VALUES
+  (3, 100),   -- Полиграфолог 1 приоритетный
+  (4, 200);
+
+-- candidates
+CREATE TABLE candidates (
+    id SERIAL PRIMARY KEY,
+	fio_1 VARCHAR(100) NOT NULL,
+	fio_2 VARCHAR(100) NOT NULL,
+	fio_3 VARCHAR(100) default NULL,
+    birthdate VARCHAR(100),
+    email VARCHAR(100),
+    phone VARCHAR(20),
+    resume_url TEXT,
+    resume_file_path TEXT,
+    created_by INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Комментарии к таблице candidates
+COMMENT ON TABLE candidates IS 'Таблица кандидатов для полиграфических исследований';
+
+-- Комментарии к колонкам
+COMMENT ON COLUMN candidates.id IS 'Уникальный идентификатор кандидата';
+COMMENT ON COLUMN candidates.fio_1 IS 'Полное имя кандидата';
+COMMENT ON COLUMN candidates.fio_2 IS 'Полное имя кандидата';
+COMMENT ON COLUMN candidates.fio_3 IS 'Полное имя кандидата';
+COMMENT ON COLUMN candidates.birthdate IS 'Дата рождения кандидата';
+COMMENT ON COLUMN candidates.email IS 'Электронная почта кандидата';
+COMMENT ON COLUMN candidates.phone IS 'Телефон кандидата';
+COMMENT ON COLUMN candidates.resume_url IS 'URL резюме кандидата';
+COMMENT ON COLUMN candidates.resume_file_path IS 'Путь к файлу резюме кандидата';
+COMMENT ON COLUMN candidates.created_by IS 'HR-специалист, создавший запись (ссылка на users.id)';
+COMMENT ON COLUMN candidates.created_at IS 'Дата и время создания записи';
+COMMENT ON COLUMN candidates.updated_at IS 'Дата и время последнего обновления записи';
+
+-- Триггер для обновления updated_at
+CREATE OR REPLACE FUNCTION update_candidates_timestamp()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.updated_at = CURRENT_TIMESTAMP;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER candidates_update_timestamp
+BEFORE UPDATE ON candidates
+FOR EACH ROW
+EXECUTE FUNCTION update_candidates_timestamp();
+
+INSERT INTO public.candidates (fio_1, fio_2, fio_3, birthdate, email, phone, resume_url, created_by)
+VALUES
+    ('Иванов', 'Иван', 'Иванович', '1990-05-14', 'ivanov@example.com', '+79991112233', 'http://resume.com/ivanov', 2),
+    ('Петрова', 'Анна', 'Сергеевна', '1995-09-21', 'petrova@example.com', '+79992223344', 'http://resume.com/petrova', 2);
+
+
+CREATE TABLE time_slots (
+    id SERIAL PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    default_on BOOLEAN NOT NULL DEFAULT True
+);
+
+COMMENT ON TABLE time_slots IS 'Таблица записей с доступными слотами';
+COMMENT ON COLUMN time_slots.id IS 'Уникальный идентификатор записи';
+COMMENT ON COLUMN time_slots.title IS 'Название записи';
+COMMENT ON COLUMN time_slots.default_on IS 'Включено по умолчанию (true/false)';
+
+INSERT INTO public.time_slots (id, title, default_on) VALUES
+  (1, '09:00', TRUE),
+  (2, '10:00', TRUE),
+  (3, '14:00', TRUE),
+  (4, '15:00', TRUE),
+  (5, '16:00', FALSE);
+
+-- ENUM-типы
+CREATE TYPE examination_type AS ENUM (
+    'planned',    -- плановое
+    'input',      -- входное
+    'transition'  -- переходное
+);
+CREATE TYPE examination_status AS ENUM ('scheduled', 'completed', 'canceled');
+--CREATE TYPE time_slot AS ENUM ('9:00', '10:00', '14:00', '15:00', '16:00');
+CREATE TYPE recommendation_type AS ENUM ('recommended','not recommended','there are risks');
+
+
+CREATE TABLE examination_types (
+   id SERIAL PRIMARY KEY,
+   title VARCHAR(255) NOT NULL,
+   default_on BOOLEAN NOT NULL DEFAULT TRUE,
+   type_value examination_type NOT NULL UNIQUE
+);
+
+COMMENT ON TABLE examination_types IS 'Таблица типов исследований';
+COMMENT ON COLUMN examination_types.id IS 'Уникальный идентификатор типа исследования';
+COMMENT ON COLUMN examination_types.title IS 'Название типа исследования';
+COMMENT ON COLUMN examination_types.default_on IS 'Включено по умолчанию (true/false)';
+COMMENT ON COLUMN examination_types.type_value IS 'Значение из перечисления examination_type';
+
+INSERT INTO public.examination_types (title, type_value) VALUES
+     ('Плановое исследование', 'planned'),
+     ('Входное исследование', 'input'),
+     ('Переходное исследование', 'transition');
+
+-- Создаем таблицу типов рекомендаций
+CREATE TABLE recommendation_types (
+  id SERIAL PRIMARY KEY,
+  title VARCHAR(255) NOT NULL,
+  default_on BOOLEAN NOT NULL DEFAULT TRUE,
+  recommendation_value recommendation_type NOT NULL UNIQUE
+);
+
+-- Добавляем комментарии
+COMMENT ON TABLE recommendation_types IS 'Таблица типов рекомендаций по результатам проверки';
+COMMENT ON COLUMN recommendation_types.id IS 'Уникальный идентификатор типа рекомендации';
+COMMENT ON COLUMN recommendation_types.title IS 'Название типа рекомендации';
+COMMENT ON COLUMN recommendation_types.default_on IS 'Включено по умолчанию (true/false)';
+COMMENT ON COLUMN recommendation_types.recommendation_value IS 'Значение из перечисления recommendation_type';
+
+-- Заполняем таблицу значениями из ENUM
+INSERT INTO recommendation_types (title, recommendation_value) VALUES
+   ('Рекомендован', 'recommended'),
+   ('Не рекомендован', 'not recommended'),
+   ('Имеются риски', 'there are risks');
+
+-- Таблица исследований (с time_slot_id вместо time_slot)
+CREATE TABLE examinations (
+    id SERIAL PRIMARY KEY,
+    candidate INT NOT NULL REFERENCES candidates(id) ON DELETE CASCADE,
+    examination_date DATE NOT NULL,
+    time_slot INT NOT NULL REFERENCES time_slots(id) ON DELETE CASCADE,  -- Ссылка на time_slots
+    examination_type_id INT NOT NULL REFERENCES examination_types(id) ON DELETE CASCADE,  -- Ссылка на examination_types
+    polygraphist_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    status examination_status NOT NULL DEFAULT 'scheduled', --'scheduled', 'completed', 'canceled'
+    hr_specialist_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+
+    -- Общие поля - для входного или для планового
+    department INT NOT NULL REFERENCES departments(id) ON DELETE CASCADE,
+    unit VARCHAR(255),
+    position VARCHAR(255),
+
+    -- Для переходного
+    to_department INT NOT NULL REFERENCES departments(id) ON DELETE CASCADE,
+    to_unit VARCHAR(255),
+    to_position VARCHAR(255),
+
+    -- Комментарии
+	hr_comment TEXT,
+    polygraph_comment TEXT,
+    curator_comment TEXT,
+    security_comment TEXT,
+	
+    recommendation_id INT Default NULL REFERENCES recommendation_types(id) ON DELETE RESTRICT,
+
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	updated_by INT NOT NULL REFERENCES users(id) ON DELETE CASCADE
+);
+
+COMMENT ON TABLE examinations IS 'Таблица для хранения информации о полиграфических исследованиях';
+
+-- Общие поля
+COMMENT ON COLUMN examinations.id IS 'Уникальный идентификатор исследования';
+COMMENT ON COLUMN examinations.candidate IS 'Ссылка на кандидата в таблице candidates';
+COMMENT ON COLUMN examinations.examination_date IS 'Дата проведения исследования';
+COMMENT ON COLUMN examinations.time_slot IS 'Временной слот исследования (9:00, 10:00, 14:00, 15:00 или 16:00)';
+COMMENT ON COLUMN examinations.polygraphist_id IS 'Идентификатор полиграфолога, проводящего исследование';
+COMMENT ON COLUMN examinations.status IS 'Статус исследования: scheduled, completed, canceled';
+COMMENT ON COLUMN examinations.hr_specialist_id IS 'Идентификатор HR-специалиста, создавшего запись';
+COMMENT ON COLUMN examinations.examination_type_id IS 'Тип исследования: planned, input, transition';
+
+-- Данные
+COMMENT ON COLUMN examinations.department IS 'Департамент';
+COMMENT ON COLUMN examinations.unit IS 'Отдел';
+COMMENT ON COLUMN examinations.position IS 'Должность';
+
+-- Переходное
+COMMENT ON COLUMN examinations.to_department IS 'Для переходного исследования: департамент, в который переходит сотрудник';
+COMMENT ON COLUMN examinations.to_unit IS 'Для переходного исследования: отдел, в который переходит сотрудник';
+COMMENT ON COLUMN examinations.to_position IS 'Для переходного исследования: должность, на которую переходит сотрудник';
+
+-- Комментарии
+COMMENT ON COLUMN examinations.hr_comment IS 'Комментарий HR-специалиста';
+COMMENT ON COLUMN examinations.polygraph_comment IS 'Комментарий полиграфолога после завершения исследования';
+COMMENT ON COLUMN examinations.curator_comment IS 'Комментарий куратора';
+COMMENT ON COLUMN examinations.security_comment IS 'Комментарий сотрудника службы безопасности';
+
+-- Метки времени
+COMMENT ON COLUMN examinations.created_at IS 'Дата и время создания записи';
+COMMENT ON COLUMN examinations.updated_at IS 'Дата и время последнего обновления записи';
+COMMENT ON COLUMN examinations.updated_by IS 'Кем было обновлено';
+
+INSERT INTO public.examinations
+(candidate, examination_date, time_slot, examination_type_id, polygraphist_id, status, hr_specialist_id, department, unit, position, to_department, to_unit, to_position, hr_comment, updated_by)
+VALUES
+    (1, '2025-08-20', 1, 2, 3, 'scheduled', 2, 1, 'Отдел кадров', 'Специалист по подбору', 2, 'Юридический отдел', 'Юрист', 'Проверка кандидата Иванова', 2),
+    (2, '2025-08-21', 5, 1, 4, 'scheduled', 2, 1, 'Отдел кадров', 'Специалист по кадрам', 3, 'ООО Цифролаб', 'Аналитик', 'Проверка кандидата Петровой', 2);
+
+-- Триггер обновления updated_at
+CREATE OR REPLACE FUNCTION update_examinations_timestamp()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.updated_at = CURRENT_TIMESTAMP;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER examinations_update_timestamp
+BEFORE UPDATE ON examinations
+FOR EACH ROW
+EXECUTE FUNCTION update_examinations_timestamp();
+
+INSERT INTO public.examinations
+(candidate, examination_date, time_slot, examination_type_id, polygraphist_id, status, hr_specialist_id, department, unit, position, to_department, to_unit, to_position, hr_comment, updated_by)
+VALUES
+    (1, '2025-08-20', 1, 2, 3, 'scheduled', 2, 1, 'Отдел кадров', 'Специалист по подбору', 2, 'Юридический отдел', 'Юрист', 'Проверка кандидата Иванова', 2),
+    (2, '2025-08-21', 5, 1, 4, 'scheduled', 2, 1, 'Отдел кадров', 'Специалист по кадрам', 3, 'ООО Цифролаб', 'Аналитик', 'Проверка кандидата Петровой', 2);
+
+
+CREATE TABLE calendar_settings (
+    id SERIAL PRIMARY KEY,
+    date DATE NOT NULL,
+    time_slot INT NOT NULL REFERENCES time_slots(id) ON DELETE CASCADE,
+    is_available BOOLEAN NOT NULL DEFAULT TRUE,
+    opened_by INT REFERENCES users(id) ON DELETE SET NULL,
+    opened_for INT REFERENCES users(id) ON DELETE SET NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Комментарии к таблице calendar_settings
+COMMENT ON TABLE calendar_settings IS 'Таблица настроек доступности временных слотов в календаре';
+
+-- Комментарии к колонкам
+COMMENT ON COLUMN calendar_settings.id IS 'Уникальный идентификатор записи';
+COMMENT ON COLUMN calendar_settings.date IS 'Дата, к которой относится настройка';
+COMMENT ON COLUMN calendar_settings.time_slot IS 'Временной слот';
+COMMENT ON COLUMN calendar_settings.is_available IS 'Флаг доступности слота (TRUE - доступен, FALSE - недоступен)';
+COMMENT ON COLUMN calendar_settings.opened_by IS 'Пользователь, который открыл слот 16:00 (ссылка на users.id)';
+COMMENT ON COLUMN calendar_settings.opened_for IS 'HR-специалист, для которого открыт слот 16:00 (ссылка на users.id)';
+COMMENT ON COLUMN calendar_settings.created_at IS 'Дата и время создания записи';
+COMMENT ON COLUMN calendar_settings.updated_at IS 'Дата и время последнего обновления записи';
+
+-- Создаем триггер для автоматического обновления updated_at
+CREATE OR REPLACE FUNCTION update_calendar_settings_timestamp()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.updated_at = CURRENT_TIMESTAMP;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER calendar_settings_update_timestamp
+BEFORE UPDATE ON calendar_settings
+FOR EACH ROW
+EXECUTE FUNCTION update_calendar_settings_timestamp();ы
+
+INSERT INTO public.calendar_settings (date, time_slot, is_available, opened_by, opened_for)
+VALUES
+    ('2025-08-20', 5, TRUE, 5, 2),
+    ('2025-08-21', 1, TRUE, 1, 2); -- Admin открыл 09:00 общий
+
+-- AUDIT
+CREATE TABLE audit_log (
+    id SERIAL PRIMARY KEY,
+    user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    action VARCHAR(50) NOT NULL,
+    old_values JSONB,
+    new_values JSONB,
+    timestamp TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Для таблицы users
+CREATE INDEX idx_users_role ON users(role);
+CREATE INDEX idx_users_department ON users(department);
+
+-- Для таблицы candidates
+CREATE INDEX idx_candidates_email ON candidates(email);
+CREATE INDEX idx_candidates_created_by ON candidates(created_by);
+CREATE INDEX idx_candidates_phone ON candidates(phone);
+
+-- Для таблицы examinations
+CREATE INDEX idx_examinations_date ON examinations(examination_date);
+CREATE INDEX idx_examinations_status ON examinations(status);
+CREATE INDEX idx_examinations_polygraphist ON examinations(polygraphist_id);
+CREATE INDEX idx_examinations_hr_specialist ON examinations(hr_specialist_id);
+CREATE INDEX idx_examinations_candidate ON examinations(candidate);
+
+
+CREATE TABLE available_records (
+    id SERIAL PRIMARY KEY,
+    id_department INT NULL REFERENCES departments(id) ON DELETE CASCADE,
+    id_user INT NULL REFERENCES users(id) ON DELETE CASCADE,
+    records_count INTEGER NOT NULL,
+    
+    -- Проверка, что только одно из полей id_department или id_user заполнено
+    CONSTRAINT chk_department_or_user
+        CHECK ( (id_department IS NULL) <> (id_user IS NULL) )
+);
+
+CREATE UNIQUE INDEX ux_avrec_department
+    ON available_records(id_department)
+    WHERE id_department IS NOT NULL;
+
+CREATE UNIQUE INDEX ux_avrec_user
+    ON available_records(id_user)
+    WHERE id_user IS NOT NULL;
+
+COMMENT ON TABLE available_records IS 'Таблица для хранения количества доступных записей, которые могут быть привязаны либо к отделу, либо к конкретному пользователю';
+
+COMMENT ON COLUMN available_records.id IS 'Уникальный идентификатор записи (первичный ключ)';
+COMMENT ON COLUMN available_records.id_department IS 'Идентификатор отдела (NULL если запись относится к конкретному пользователю)';
+COMMENT ON COLUMN available_records.id_user IS 'Идентификатор пользователя (NULL если запись относится ко всему отделу)';
+COMMENT ON COLUMN available_records.records_count IS 'Количество доступных записей (обязательное поле)';
+
+COMMENT ON CONSTRAINT chk_department_or_user ON available_records IS 'Ограничение: только одно из полей id_department или id_user должно быть заполнено';
+--COMMENT ON CONSTRAINT uniq_department ON available_records IS 'Уникальность: только одна запись на отдел';
+--COMMENT ON CONSTRAINT uniq_user ON available_records IS 'Уникальность: только одна запись на пользователя';
+INSERT INTO public.available_records (id_department, records_count) VALUES
+    (1, 10);  -- 10 записей на HR отдел
+
+INSERT INTO public.available_records (id_user, records_count) VALUES
+    (2, 5);   -- 5 записей для HR специалиста (id 2)
+
+--Функция выбора полиграфолога
+CREATE OR REPLACE FUNCTION pick_least_busy_polygraphist(_date DATE, _slot_id INT)
+RETURNS INT AS $$
+DECLARE
+selected_id INT;
+BEGIN
+SELECT u.id
+INTO selected_id
+FROM users u
+     JOIN roles r ON r.id = u.role AND r.name = 'ROLE_POLYGRAPHOLOGIST'
+     JOIN available_slots avs
+          ON avs.user_id = u.id
+              AND avs.date = _date
+              AND avs.time_slot_id = _slot_id
+              AND avs.available = TRUE
+     LEFT JOIN examinations e_taken
+               ON e_taken.polygraphist_id = u.id
+                   AND e_taken.examination_date = _date
+                   AND e_taken.time_slot = _slot_id
+     LEFT JOIN p_priority pp
+               ON pp.id_user = u.id
+WHERE e_taken.id IS NULL
+GROUP BY u.id, COALESCE(pp.priority, 100)
+ORDER BY COALESCE(pp.priority, 100) ASC,
+         (SELECT COUNT(*) FROM examinations e2
+          WHERE e2.examination_date = _date
+            AND e2.polygraphist_id = u.id) ASC
+    LIMIT 1;
+
+IF selected_id IS NULL THEN
+    RAISE EXCEPTION 'Нет доступного полиграфолога на %, slot_id=%', _date, _slot_id;
+END IF;
+
+RETURN selected_id;
+END;
+$$ LANGUAGE plpgsql;
+
+--Триггер
+CREATE OR REPLACE FUNCTION before_insert_examination()
+RETURNS TRIGGER AS $$
+BEGIN
+  IF NEW.polygraphist_id IS NULL THEN
+        NEW.polygraphist_id := pick_least_busy_polygraphist(NEW.examination_date, NEW.time_slot);
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS auto_assign_polygraphist ON examinations;
+
+CREATE TRIGGER auto_assign_polygraphist
+BEFORE INSERT ON examinations
+FOR EACH ROW
+EXECUTE FUNCTION before_insert_examination();
+
+
+-- Комментарии к таблице audit_log
+COMMENT ON TABLE audit_log IS 'Таблица для аудит-логирования изменений в системе';
+
+-- Комментарии к колонкам
+COMMENT ON COLUMN audit_log.id IS 'Уникальный идентификатор записи лога';
+COMMENT ON COLUMN audit_log.user_id IS 'Пользователь, совершивший действие (ссылка на users.id)';
+COMMENT ON COLUMN audit_log.action IS 'Тип действия (create, update, delete и т.д.)';
+COMMENT ON COLUMN audit_log.old_values IS 'Старые значения полей в формате JSON';
+COMMENT ON COLUMN audit_log.new_values IS 'Новые значения полей в формате JSON';
+COMMENT ON COLUMN audit_log.timestamp IS 'Дата и время регистрации действия';
+
+-- Создаем индекс для ускорения поиска по логам
+CREATE INDEX idx_audit_log_table_record ON audit_log(user_id, action);
+CREATE INDEX idx_audit_log_timestamp ON audit_log(timestamp);
+CREATE INDEX idx_audit_log_user_id ON audit_log(user_id);
+
+-- Создаем таблицу доступных слотов
+CREATE TABLE available_slots (
+    id SERIAL PRIMARY KEY,
+    user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    date DATE NOT NULL,
+    time_slot_id INT NOT NULL REFERENCES time_slots(id) ON DELETE CASCADE,
+    available BOOLEAN NOT NULL DEFAULT TRUE,
+    
+    -- Обеспечиваем уникальность комбинации пользователь-дата-время
+    CONSTRAINT unique_user_slot UNIQUE (user_id, date, time_slot_id)
+);
+
+-- Добавляем комментарии к таблице и полям
+COMMENT ON TABLE available_slots IS 'Таблица доступных временных слотов полиграфологов';
+COMMENT ON COLUMN available_slots.id IS 'Уникальный идентификатор записи';
+COMMENT ON COLUMN available_slots.user_id IS 'Ссылка на hr-специалиста';
+COMMENT ON COLUMN available_slots.date IS 'Дата доступного слота';
+COMMENT ON COLUMN available_slots.time_slot_id IS 'Ссылка на временной слот';
+COMMENT ON COLUMN available_slots.available IS 'Флаг доступности слота (по умолчанию true)';
+
+INSERT INTO public.available_slots (user_id, date, time_slot_id, available) VALUES
+    (2, '2025-08-20', 1, TRUE),
+    (2, '2025-08-20', 2, TRUE),
+    (2, '2025-08-21', 5, TRUE);

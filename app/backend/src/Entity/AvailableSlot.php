@@ -1,0 +1,87 @@
+<?php
+
+namespace App\Entity;
+
+use App\Repository\AvailableSlotRepository;
+use Doctrine\ORM\Mapping as ORM;
+
+#[ORM\Entity(repositoryClass: AvailableSlotRepository::class)]
+#[ORM\Table(name: 'available_slots')]
+#[ORM\UniqueConstraint(
+    name: 'unique_user_slot',
+    columns: ['user_id', 'date', 'time_slot_id']
+)]
+class AvailableSlot
+{
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'availableSlots')]
+    #[ORM\JoinColumn(name: 'user_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
+    private ?User $user = null;
+
+    #[ORM\Column(type: 'date')]
+    private ?\DateTimeInterface $date = null;
+
+    #[ORM\ManyToOne(targetEntity: TimeSlot::class, inversedBy: 'availableSlots')]
+    #[ORM\JoinColumn(name: 'time_slot_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
+    private ?TimeSlot $timeSlot = null;
+
+    #[ORM\Column(type: 'boolean', options: ['default' => true])]
+    private bool $available = true;
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getUser(): ?User
+    {
+        return $this->user;
+    }
+
+    public function setUser(?User $user): self
+    {
+        $this->user = $user;
+
+        return $this;
+    }
+
+    public function getDate(): ?\DateTimeInterface
+    {
+        return $this->date;
+    }
+
+    public function setDate(\DateTimeInterface $date): self
+    {
+        $this->date = $date;
+
+        return $this;
+    }
+
+    public function getTimeSlot(): ?TimeSlot
+    {
+        return $this->timeSlot;
+    }
+
+    public function setTimeSlot(?TimeSlot $timeSlot): self
+    {
+        $this->timeSlot = $timeSlot;
+
+        return $this;
+    }
+
+    public function isAvailable(): bool
+    {
+        return $this->available;
+    }
+
+    public function setAvailable(bool $available): self
+    {
+        $this->available = $available;
+
+        return $this;
+    }
+}
