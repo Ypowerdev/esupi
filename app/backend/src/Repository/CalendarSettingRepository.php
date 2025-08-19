@@ -3,7 +3,9 @@
 namespace App\Repository;
 
 use App\Entity\CalendarSetting;
+use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\Exception;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -16,28 +18,29 @@ class CalendarSettingRepository extends ServiceEntityRepository
         parent::__construct($registry, CalendarSetting::class);
     }
 
-    //    /**
-    //     * @return CalendarSetting[] Returns an array of CalendarSetting objects
-    //     */
-    //    public function findByExampleField($value): array
-    //    {
-    //        return $this->createQueryBuilder('c')
-    //            ->andWhere('c.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->orderBy('c.id', 'ASC')
-    //            ->setMaxResults(10)
-    //            ->getQuery()
-    //            ->getResult()
-    //        ;
-    //    }
+    /**
+     * @throws Exception
+     */
+    public function findHrAvailableSlots(int $userId): array
+    {
+        $em = $this->getEntityManager();
+        $conn = $em->getConnection();
 
-    //    public function findOneBySomeField($value): ?CalendarSetting
-    //    {
-    //        return $this->createQueryBuilder('c')
-    //            ->andWhere('c.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->getQuery()
-    //            ->getOneOrNullResult()
-    //        ;
-    //    }
+        $sql = <<<SQL
+            SELECT cs.date, cs.time_slot AS time_slot_id, ts.title AS time_title
+            FROM calendar_settings cs
+            JOIN time_slots ts ON ts.id = cs.time_slot
+            WHERE cs.is_available = TRUE
+              AND (ts.title <> '16:00' OR cs.opened_for = :user_id)
+            ORDER BY cs.date ASC, ts.title ASC
+        SQL;
+
+        $conn = $this->getEntityManager()->getConnection();
+        return $conn->fetchAllAssociative($sql, ['user_id' => $userId]);
+
+    }
+
+
+
+
 }

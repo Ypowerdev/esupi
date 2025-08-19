@@ -77,10 +77,10 @@ CREATE TRIGGER users_update_timestamp
 INSERT INTO users (id, username, password_hash, full_name, role, email, phone, department, is_active)
 VALUES
     (1, 'admin',      '$2y$04$hK0WugFq0jRH9XAdQIrQs.SmAowCyhaGp/xVKw95.McrdBTeqgzeq', 'Администратор Системы', 1, 'admin@example.com', '+79990000001', 3, TRUE),
-    (2, 'hr_user',    '$2y$13$N8xjIcpKiT5cr.nA9sfHR.5P9kPoF2RErcfo5YQO9eA8kqrmwCwu2', 'Иванова Мария Петровна', 2, 'hr@example.com', '+79990000002', 1, TRUE),
-    (3, 'poly_user1', '$2y$13$lQZz6X1C1Bz7gnIjMC3HXuPr67M6CBFUr/0mrEnWyJMP8aZ6uW3Jq', 'Сидоров Алексей Николаевич', 3, 'poly1@example.com', '+79990000003', 3, TRUE),
-    (4, 'poly_user2', '$2y$13$3bUSceEm0AXbMG/DY8uYleGVcVLOxaj/AoS6zE6TncvMiBF9nlZle', 'Кузнецова Ольга Владимировна', 3, 'poly2@example.com', '+79990000004', 3, TRUE),
-    (5, 'curator',    '$2y$13$RlsmN/nKx0G14lS3G75KSeepUnh6NffgQO7Eii0kMC17V9uU8t5le', 'Петров Николай Сергеевич', 4, 'curator@example.com', '+79990000005', 2, TRUE);
+    (2, 'hr_user',    '$2y$04$DOhNKurWcWH5jNBxKsUS8e6PTFfAm72wilzmZi811SY78XDN23CUq', 'Иванова Мария Петровна', 2, 'hr@example.com', '+79990000002', 1, TRUE),
+    (3, 'poly_user1', '$2y$04$vJzVReOv2vpRWDGehzl0zOxVwz3I2/ip/jhUAJMK1xPL8sHuKO8Dq', 'Сидоров Алексей Николаевич', 3, 'poly1@example.com', '+79990000003', 3, TRUE),
+    (4, 'poly_user2', '$2y$04$pdNTqEgx0RwVJeVTki1Sx.3fMVcchDM5agzMIsYfHgk51uUfJolii', 'Кузнецова Ольга Владимировна', 3, 'poly2@example.com', '+79990000004', 3, TRUE),
+    (5, 'curator',    '$2y$04$AiyU8Q1QhhP8VTwS/hems.grc.5YzdG8MneqospgF8hVnlEGocDWS', 'Петров Николай Сергеевич', 4, 'curator@example.com', '+79990000005', 2, TRUE);
 
 CREATE TABLE public.p_priority (
     id SERIAL PRIMARY KEY,
@@ -349,7 +349,7 @@ $$ LANGUAGE plpgsql;
 CREATE TRIGGER calendar_settings_update_timestamp
 BEFORE UPDATE ON calendar_settings
 FOR EACH ROW
-EXECUTE FUNCTION update_calendar_settings_timestamp();ы
+EXECUTE FUNCTION update_calendar_settings_timestamp();
 
 INSERT INTO public.calendar_settings (date, time_slot, is_available, opened_by, opened_for)
 VALUES

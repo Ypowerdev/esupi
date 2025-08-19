@@ -16,28 +16,31 @@ class ExaminationRepository extends ServiceEntityRepository
         parent::__construct($registry, Examination::class);
     }
 
-    //    /**
-    //     * @return Examination[] Returns an array of Examination objects
-    //     */
-    //    public function findByExampleField($value): array
-    //    {
-    //        return $this->createQueryBuilder('e')
-    //            ->andWhere('e.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->orderBy('e.id', 'ASC')
-    //            ->setMaxResults(10)
-    //            ->getQuery()
-    //            ->getResult()
-    //        ;
-    //    }
+    /** @return Examination[] */
+    public function findAllByHrSpecialistId(int $userId): ?Examination
+    {
+        return $this->createQueryBuilder('e')
+            ->andWhere('e.hrSpecialist = :uid')
+            ->setParameter('uid', $userId)
+            ->orderBy('e.date', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
 
-    //    public function findOneBySomeField($value): ?Examination
-    //    {
-    //        return $this->createQueryBuilder('e')
-    //            ->andWhere('e.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->getQuery()
-    //            ->getOneOrNullResult()
-    //        ;
-    //    }
+    /** @return Examination[] */
+    public function findAllByPolygraphistId(int $userId): ?Examination
+    {
+        return $this->createQueryBuilder('e')
+            ->andWhere('e.polygraphist = :uid')
+            ->setParameter('uid', $userId)
+            ->orderBy('e.date', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function findAllExaminations(): array
+    {
+        return $this->findAll();
+    }
+
 }

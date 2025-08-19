@@ -23,6 +23,8 @@ final class ApiLoginController extends AbstractController
             ], Response::HTTP_UNAUTHORIZED);
         }
 
+        $redirectTo = $this->resolveLanding($user);
+
         return new JsonResponse([
             'status' => 'success',
             'data' => [
@@ -31,7 +33,29 @@ final class ApiLoginController extends AbstractController
                 'email' => $user->getEmail(),
                 'roles' => $user->getRoles(),
             ],
+            'redirectTo' => $redirectTo,
         ]);
+    }
+
+    private function resolveLanding(User $user): string
+    {
+        $map = [
+            'ROLE_ADMIN'           => '/admin/dashboard',
+            'ROLE_HR'              => '/hr',
+            'ROLE_POLYGRAPHOLOGIST'=> '/polygraph',
+            'ROLE_CURATOR'         => '/curator',
+            'ROLE_SECURITY'        => '/security',
+        ];
+
+        $userRoles = $user->getRoles();
+
+        foreach ($map as $role => $path) {
+            if (in_array($role, $userRoles, true)) {
+                return $path;
+            }
+        }
+
+        return '/';
     }
 
     #[Route('/api/logout', name: 'api_logout', methods: ['GET'])]
