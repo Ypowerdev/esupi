@@ -511,6 +511,6 @@ COMMENT ON COLUMN available_slots.time_slot_id IS 'Ссылка на време�
 COMMENT ON COLUMN available_slots.available IS 'Флаг доступности слота (по умолчанию true)';
 
 INSERT INTO public.available_slots (user_id, date, time_slot_id, available) VALUES
-    (2, '2025-08-20', 1, TRUE),
-    (2, '2025-08-20', 2, TRUE),
-    (2, '2025-08-21', 5, TRUE);
+    (3, '2025-08-20', 1, TRUE),
+    (4, '2025-08-20', 2, TRUE),
+    (3, '2025-08-21', 5, TRUE);

@@ -37,7 +37,7 @@ final class AdminUserController extends AbstractController
             return $this->json(['error' => 'Пользователь с таким email уже существует'], 400);
         }
 
-        $getRole = (int)($data['role']);
+        $getRole = (int)$data['role'];
         if (!$getRole) {
             return $this->json(['error' => 'Не передан id роли']);
         }
