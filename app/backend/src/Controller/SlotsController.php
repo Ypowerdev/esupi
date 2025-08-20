@@ -18,6 +18,7 @@ final class SlotsController extends AbstractController
 {
     // Свободные слоты для записи
     #[Route('api/hr/slots', name: 'app_hr_slots', methods: ['GET'])]
+    #[IsGranted('ROLE_HR')]
     public function slotsList(
         #[CurrentUser] ?User $user,
         CalendarSettingRepository $repo
@@ -57,11 +58,11 @@ final class SlotsController extends AbstractController
 
         $roles = $user->getRoles();
 
-        if (\in_array('ROLE_HR', $roles, true)) {
+        if (in_array('ROLE_HR', $roles, true)) {
             // все экзаменации, где текущий пользователь — HR
             $exams = $repo->findAllByHrSpecialistId($user->getId());
-        } elseif (\in_array('ROLE_POLYGRAPHOLOGIST', $roles, true)) {
-            // все экзаменации, где текущий пользователь — полиграфолог
+        } elseif (in_array('ROLE_POLYGRAPHOLOGIST', $roles, true)) {
+            // все экзаменации, где текущий пользователь — Полиграфолог
             $exams = $repo->findAllByPolygraphistId($user->getId());
         } else {
             return $this->json(['error' => 'Пользователь должен иметь роль HR или POLYGRAPHOLOGIST'], 403);

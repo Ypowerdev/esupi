@@ -40,7 +40,7 @@ final class ApiLoginController extends AbstractController
     private function resolveLanding(User $user): string
     {
         $map = [
-            'ROLE_ADMIN'           => '/admin/dashboard',
+            'ROLE_ADMIN'           => '/admin',
             'ROLE_HR'              => '/hr',
             'ROLE_POLYGRAPHOLOGIST'=> '/polygraph',
             'ROLE_CURATOR'         => '/curator',
