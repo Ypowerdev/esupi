@@ -2,45 +2,62 @@
 
 namespace App\Entity;
 
+use App\Repository\AvailableSlotRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: AvailableSlotRepository::class)]
 #[ORM\Table(name: 'available_slots')]
+#[ORM\UniqueConstraint(
+    name: 'unique_user_slot',
+    columns: ['user_id', 'date', 'time_slot_id']
+)]
 class AvailableSlot
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
-    #[ORM\Column(type: 'integer')]
+    #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\ManyToOne(targetEntity: CalendarDay::class)]
-    #[ORM\JoinColumn(name: 'calendar_day_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
-    private ?CalendarDay $calendarDay = null;
+    #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'availableSlots')]
+    #[ORM\JoinColumn(name: 'user_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
+    private ?User $user = null;
 
-    #[ORM\ManyToOne(targetEntity: TimeSlot::class)]
-    #[ORM\JoinColumn(name: 'time_slot_id', referencedColumnName: 'id', nullable: false)]
+    #[ORM\Column(type: 'date')]
+    private ?\DateTimeInterface $date = null;
+
+    #[ORM\ManyToOne(targetEntity: TimeSlot::class, inversedBy: 'availableSlots')]
+    #[ORM\JoinColumn(name: 'time_slot_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
     private ?TimeSlot $timeSlot = null;
 
-    #[ORM\ManyToOne(targetEntity: User::class)]
-    #[ORM\JoinColumn(name: 'polygraphologist_id', referencedColumnName: 'id', nullable: true)]
-    private ?User $polygraphologist = null;
-
     #[ORM\Column(type: 'boolean', options: ['default' => true])]
-    private bool $isOpen = true;
+    private bool $available = true;
 
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getCalendarDay(): ?CalendarDay
+    public function getUser(): ?User
     {
-        return $this->calendarDay;
+        return $this->user;
     }
 
-    public function setCalendarDay(?CalendarDay $calendarDay): static
+    public function setUser(?User $user): self
     {
-        $this->calendarDay = $calendarDay;
+        $this->user = $user;
+
+        return $this;
+    }
+
+    public function getDate(): ?\DateTimeInterface
+    {
+        return $this->date;
+    }
+
+    public function setDate(\DateTimeInterface $date): self
+    {
+        $this->date = $date;
+
         return $this;
     }
 
@@ -49,31 +66,22 @@ class AvailableSlot
         return $this->timeSlot;
     }
 
-    public function setTimeSlot(?TimeSlot $timeSlot): static
+    public function setTimeSlot(?TimeSlot $timeSlot): self
     {
         $this->timeSlot = $timeSlot;
+
         return $this;
     }
 
-    public function getPolygraphologist(): ?User
+    public function isAvailable(): bool
     {
-        return $this->polygraphologist;
+        return $this->available;
     }
 
-    public function setPolygraphologist(?User $polygraphologist): static
+    public function setAvailable(bool $available): self
     {
-        $this->polygraphologist = $polygraphologist;
-        return $this;
-    }
+        $this->available = $available;
 
-    public function isOpen(): bool
-    {
-        return $this->isOpen;
-    }
-
-    public function setIsOpen(bool $isOpen): static
-    {
-        $this->isOpen = $isOpen;
         return $this;
     }
 }

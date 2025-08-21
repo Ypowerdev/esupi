@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
@@ -10,67 +11,40 @@ class TimeSlot
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
-    #[ORM\Column(type: 'integer')]
+    #[ORM\Column(type: Types::INTEGER)]
     private ?int $id = null;
 
-    #[ORM\Column(type: 'text')]
-    private string $label;
+    #[ORM\Column(type: Types::STRING, length: 255, nullable: false)]
+    private string $title;
 
-    #[ORM\Column(name: 'start_time', type: 'time')]
-    private \DateTimeInterface $startTime;
-
-    #[ORM\Column(name: 'end_time', type: 'time')]
-    private \DateTimeInterface $endTime;
-
-    #[ORM\Column(name: 'default_open', type: 'boolean', options: ['default' => true])]
-    private bool $defaultOpen = true;
+    #[ORM\Column(name: 'default_on', type: Types::BOOLEAN, options: ['default' => true])]
+    private bool $defaultOn = true;
 
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getLabel(): string
+    public function getTitle(): string
     {
-        return $this->label;
+        return $this->title;
     }
 
-    public function setLabel(string $label): static
+    public function setTitle(string $title): static
     {
-        $this->label = $label;
+        $this->title = $title;
         return $this;
     }
 
-    public function getStartTime(): \DateTimeInterface
+
+    public function isDefaultOn(): bool
     {
-        return $this->startTime;
+        return $this->defaultOn;
     }
 
-    public function setStartTime(\DateTimeInterface $startTime): static
+    public function setDefaultOn(bool $defaultOn): static
     {
-        $this->startTime = $startTime;
-        return $this;
-    }
-
-    public function getEndTime(): \DateTimeInterface
-    {
-        return $this->endTime;
-    }
-
-    public function setEndTime(\DateTimeInterface $endTime): static
-    {
-        $this->endTime = $endTime;
-        return $this;
-    }
-
-    public function isDefaultOpen(): bool
-    {
-        return $this->defaultOpen;
-    }
-
-    public function setDefaultOpen(bool $defaultOpen): static
-    {
-        $this->defaultOpen = $defaultOpen;
+        $this->defaultOn = $defaultOn;
         return $this;
     }
 }

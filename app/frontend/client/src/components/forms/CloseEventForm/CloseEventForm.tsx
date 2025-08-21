@@ -1,5 +1,6 @@
 import { useForm } from "react-hook-form";
 import { CloseEventFormData } from "@/shared/types/Form/Form";
+import { FormLabel } from "../FormLabel";
 
 interface CloseEventFormProps {
   onSubmit: (data: CloseEventFormData) => void;
@@ -25,12 +26,13 @@ export const CloseEventForm = ({ onSubmit, onCancel }: CloseEventFormProps) => {
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <div className="mb-4">
-        <label
+        <FormLabel
           htmlFor="comment"
-          className="block text-sm font-medium text-gray-700 mb-1"
+          isRequired={true}
+          isError={errors.comment}
         >
-          Комментарий*
-        </label>
+          Комментарий
+        </FormLabel>
         <textarea
           id="comment"
           className={`w-full px-3 py-2 border resize-none ${

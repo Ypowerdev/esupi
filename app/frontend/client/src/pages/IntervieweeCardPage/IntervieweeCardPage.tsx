@@ -2,7 +2,10 @@ import { useLocation, useParams } from "wouter";
 import { useAppSelector } from "@/hooks/hooks";
 import { selectEvents } from "@/features/calendar/calendarSlice";
 import { InfoItem } from "@/shared/ui/InfoItem/InfoItem";
+import { formatDateToDisplay } from "@/lib/utils";
 import { StatusIcon } from "@/components/StatusIcon/StatusIcon";
+import { ChangeEvent, useState } from "react";
+import { ReportSection } from "@/components/ReportSection";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDateOrDash } from "@/lib/utils";
 
@@ -26,6 +29,11 @@ export default function IntervieweeCardPage() {
     sbComment,
   } = useAppSelector(selectEvents)[Number(intervieweeId)];
 
+  const [hrCommentEdit, setHrCommentEdit] = useState<string>(hrComment || "");
+  const [sbCommentEdit, setSbCommentEdit] = useState<string>(sbComment || "");
+  const [hrReportFile, setHrReportFile] = useState<File | null>(null);
+  const [sbReportFile, setSbReportFile] = useState<File | null>(null);
+
   const resumeblob = resumeFile
     ? new Blob([resumeFile], { type: "text/plain" })
     : null;
@@ -39,9 +47,23 @@ export default function IntervieweeCardPage() {
     }
   };
 
+  const handleCommentChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
+    e.target.id === "hr"
+      ? setHrCommentEdit(e.target.value)
+      : setSbCommentEdit(e.target.value);
+  };
+  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+    e.target.id === "hrFile"
+      ? setHrReportFile(e.target.files ? e.target.files[0] : null)
+      : setSbReportFile(e.target.files ? e.target.files[0] : null);
+  };
+
+  const handleDeleteFile = (e: { target: { id: string } }) =>
+    e.target.id === "hrDel" ? setHrReportFile(null) : setSbReportFile(null);
+
   return (
-    <div className="h-full pr-8 pt-6 w-full">
-      <Card>
+    <div className="h-full pr-4 pt-4 pb-10 w-full">
+      <Card className="h-full p-4 w-full overflow-y-scroll custom-scrollbar">
         <CardContent>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <div>
@@ -136,8 +158,32 @@ export default function IntervieweeCardPage() {
 
             <section>
               <h2 className="text-xl font-bold mb-3">Комментарии:</h2>
-              <InfoItem label="Комментарий от HR" value={hrComment} />
-              <InfoItem label="Комментарий от СБ" value={sbComment} />
+
+              <ReportSection
+                label="Отчёт от HR"
+                comment={hrCommentEdit}
+                onCommentChange={handleCommentChange}
+                file={hrReportFile}
+                onFileChange={handleFileChange}
+                onFileDelete={() => setHrReportFile(null)}
+                textareaId="hr"
+                fileInputId="hrFile"
+                deleteButtonId="hrDel"
+                placeholder="Введите отчёт от HR"
+              />
+
+              <ReportSection
+                label="Отчёт от СБ"
+                comment={sbCommentEdit}
+                onCommentChange={handleCommentChange}
+                file={sbReportFile}
+                onFileChange={handleFileChange}
+                onFileDelete={() => setSbReportFile(null)}
+                textareaId="sb"
+                fileInputId="sbFile"
+                deleteButtonId="sbDel"
+                placeholder="Введите отчёт от СБ"
+              />
             </section>
           </div>
         </CardContent>

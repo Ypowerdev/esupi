@@ -16,18 +16,8 @@ class AvailableSlotRepository extends ServiceEntityRepository
         parent::__construct($registry, AvailableSlot::class);
     }
 
-    public function findOpenById(int $id): ?AvailableSlot
-    {
-        return $this->createQueryBuilder('s')
-            ->andWhere('s.id = :id')
-            ->andWhere('s.isOpen = true')
-            ->setParameter('id', $id)
-            ->getQuery()
-            ->getOneOrNullResult();
-    }
-
     //    /**
-    //     * @return AvaiableSlot[] Returns an array of AvaiableSlot objects
+    //     * @return AvailableSlot[] Returns an array of AvailableSlot objects
     //     */
     //    public function findByExampleField($value): array
     //    {
@@ -41,7 +31,7 @@ class AvailableSlotRepository extends ServiceEntityRepository
     //        ;
     //    }
 
-    //    public function findOneBySomeField($value): ?AvaiableSlot
+    //    public function findOneBySomeField($value): ?AvailableSlot
     //    {
     //        return $this->createQueryBuilder('a')
     //            ->andWhere('a.exampleField = :val')
