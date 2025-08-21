@@ -231,12 +231,12 @@ CREATE TABLE examinations (
     hr_specialist_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
 
     -- Общие поля - для входного или для планового
-    department INT NOT NULL REFERENCES departments(id) ON DELETE CASCADE,
+    department INT NULL REFERENCES departments(id) ON DELETE SET NULL,
     unit VARCHAR(255),
     position VARCHAR(255),
 
     -- Для переходного
-    to_department INT NOT NULL REFERENCES departments(id) ON DELETE CASCADE,
+    to_department INT NULL REFERENCES departments(id) ON DELETE SET NULL,
     to_unit VARCHAR(255),
     to_position VARCHAR(255),
 
@@ -285,12 +285,6 @@ COMMENT ON COLUMN examinations.security_comment IS 'Комментарий со�
 COMMENT ON COLUMN examinations.created_at IS 'Дата и время создания записи';
 COMMENT ON COLUMN examinations.updated_at IS 'Дата и время последнего обновления записи';
 COMMENT ON COLUMN examinations.updated_by IS 'Кем было обновлено';
-
-INSERT INTO public.examinations
-(candidate, examination_date, time_slot, examination_type_id, polygraphist_id, status, hr_specialist_id, department, unit, position, to_department, to_unit, to_position, hr_comment, updated_by)
-VALUES
-    (1, '2025-08-20', 1, 2, 3, 'scheduled', 2, 1, 'Отдел кадров', 'Специалист по подбору', 2, 'Юридический отдел', 'Юрист', 'Проверка кандидата Иванова', 2),
-    (2, '2025-08-21', 5, 1, 4, 'scheduled', 2, 1, 'Отдел кадров', 'Специалист по кадрам', 3, 'ООО Цифролаб', 'Аналитик', 'Проверка кандидата Петровой', 2);
 
 -- Триггер обновления updated_at
 CREATE OR REPLACE FUNCTION update_examinations_timestamp()

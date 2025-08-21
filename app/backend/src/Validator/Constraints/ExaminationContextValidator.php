@@ -34,24 +34,34 @@ class ExaminationContextValidator extends ConstraintValidator
 
         $typeLower = mb_strtolower($type);
 
-        $hasDepartment   = null !== $value->getDepartment();
-        $hasPosition     = null !== $value->getPosition();
+        // planned/input fields
+        $hasDepartment = null !== $value->getDepartment();
+        $hasUnit       = null !== $value->getUnit();
+        $hasPosition   = null !== $value->getPosition();
+
+        // transition fields
         $hasToDepartment = null !== $value->getToDepartment();
+        $hasToUnit       = null !== $value->getToUnit();
         $hasToPosition   = null !== $value->getToPosition();
-        $hasAnyToFields  = $hasToDepartment || $hasToPosition || null !== $value->getToUnit();
+
+        $hasAnyPlannedFields = $hasDepartment || $hasUnit || $hasPosition;
+        $hasAnyToFields      = $hasToDepartment || $hasToUnit || $hasToPosition;
 
         // planned / input
-        if (in_array($typeLower, $constraint->plannedAliases, true)) {
-            if (!$hasDepartment || !$hasPosition) {
+        if (\in_array($typeLower, $constraint->plannedAliases, true)) {
+            // required: department, unit, position
+            if (!$hasDepartment || !$hasUnit || !$hasPosition) {
                 $this->context->buildViolation($constraint->messageMissingCommon)
                     ->setParameter('{{ type }}', $type)
-                    ->atPath(!$hasDepartment ? 'department' : 'position')
+                    ->atPath(!$hasDepartment ? 'department' : (!$hasUnit ? 'unit' : 'position'))
                     ->addViolation();
             }
+
+
             if ($hasAnyToFields) {
                 $this->context->buildViolation($constraint->messageForbiddenToFields)
                     ->setParameter('{{ type }}', $type)
-                    ->atPath($hasToDepartment ? 'toDepartment' : ($hasToPosition ? 'toPosition' : 'toUnit'))
+                    ->atPath($hasToDepartment ? 'toDepartment' : ($hasToUnit ? 'toUnit' : 'toPosition'))
                     ->addViolation();
             }
             return;
@@ -59,15 +69,18 @@ class ExaminationContextValidator extends ConstraintValidator
 
         // transition
         if ($typeLower === $constraint->transitionAlias) {
-            if (!$hasDepartment) {
-                $this->context->buildViolation($constraint->messageMissingCommon)
-                    ->setParameter('{{ type }}', $type)
-                    ->atPath('department')
+            // required: to_department, to_unit, to_position
+            if (!$hasToDepartment || !$hasToUnit || !$hasToPosition) {
+                $this->context->buildViolation($constraint->messageTransitionMissing)
+                    ->atPath(!$hasToDepartment ? 'toDepartment' : (!$hasToUnit ? 'toUnit' : 'toPosition'))
                     ->addViolation();
             }
-            if (!$hasToDepartment || !$hasToPosition) {
-                $this->context->buildViolation($constraint->messageTransitionMissing)
-                    ->atPath(!$hasToDepartment ? 'toDepartment' : 'toPosition')
+
+            // forbid planned/input fields for transition
+            if ($hasAnyPlannedFields) {
+                $this->context->buildViolation($constraint->messageForbiddenToFields)
+                    ->setParameter('{{ type }}', $type)
+                    ->atPath($hasDepartment ? 'department' : ($hasUnit ? 'unit' : 'position'))
                     ->addViolation();
             }
         }
