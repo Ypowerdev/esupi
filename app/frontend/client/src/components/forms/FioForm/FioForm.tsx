@@ -9,14 +9,12 @@ import {
   SelectItem,
 } from "../../ui/select";
 import DateInput from "../../ui/date-input";
-import { FormLabel } from "../FormLabel";
-import { FormLabel } from "../FormLabel";
 import { CalendarEvent } from "@/shared/types/Calendar/Calendar";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { schema } from "./shema/shema";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
+import { FormLabel } from "../FormLabel";
 
 interface FioFormProps {
   isEdit?: boolean;
