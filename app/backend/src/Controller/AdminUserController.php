@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Role;
 use App\Entity\User;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -23,7 +24,7 @@ final class AdminUserController extends AbstractController
         UserPasswordHasherInterface $passwordHasher,
         #[CurrentUser] ?User $currentUser,
         EntityManagerInterface $em
-    ): jsonResponse {
+    ): JsonResponse {
         if (!$currentUser) {
             return $this->json(['error' => 'Unauthorized'], 401);
         }
@@ -36,30 +37,50 @@ final class AdminUserController extends AbstractController
             return $this->json(['error' => 'Пользователь с таким email уже существует'], 400);
         }
 
-        $user = new User();
-        $user->setUsername($data['username']);
-        $user->setEmail($data['email']);
-        $user->setPassword($passwordHasher->hashPassword($user, $data['password']));
-        $user->setFullname($data['fullname']);
-        $user->setCreatedAt(new \DateTimeImmutable());
+        $getRole = (int)$data['role'];
+        if (!$getRole) {
+            return $this->json(['error' => 'Не передан id роли']);
+        }
 
-        $hashedPassword = $passwordHasher->hashPassword($user, $data['password']);
+        $role = $em->getRepository(Role::class)->findOneBy(['id' => $getRole]);
+        if (!$role) {
+            return $this->json(['error' => 'Роль не найдена'], 400);
+        }
+
+        $user = new User();
+        $user->setUsername((string)$data['username']);
+        $user->setEmail((string)$data['email']);
+        $user->setFullname((string)$data['fullname']);
+        $user->setCreatedAt(new \DateTimeImmutable());
+        $user->setRole($role);
+
+        $hashedPassword = $passwordHasher->hashPassword($user, (string)$data['password']);
         $user->setPassword($hashedPassword);
 
-        $hrRole = $em->getRepository(Role::class)->findOneBy(['name' => 'ROLE_HR']);
-        $user->addRole($hrRole);
+        try {
+            $em->persist($user);
+            $em->flush();
+        } catch (UniqueConstraintViolationException $e) {
+            return $this->json([
+                'error' => 'Пользователь с таким email уже существует. Сообщение об ошибке: ' . $e->getMessage()],
+                400
+            );
+        }
 
-        $em->persist($user);
-        $em->flush();
-
-        return $this->json([
+        $responseData = ([
             'status' => 'success',
             'data' => [
                 'id' => $user->getId(),
                 'username' => $user->getUsername(),
                 'email' => $user->getEmail(),
-            ]
+            ],
+
         ]);
+
+        $response = $this->json($responseData, 201);
+        $response->headers->set('Location', sprintf('/api/admin/user/%d', $user->getId()));
+
+        return $response;
 
     }
 }
