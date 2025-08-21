@@ -61,20 +61,6 @@ export default function IntervieweeCardPage() {
   const handleDeleteFile = (e: { target: { id: string } }) =>
     e.target.id === "hrDel" ? setHrReportFile(null) : setSbReportFile(null);
 
-  const handleCommentChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
-    e.target.id === "hr"
-      ? setHrCommentEdit(e.target.value)
-      : setSbCommentEdit(e.target.value);
-  };
-  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
-    e.target.id === "hrFile"
-      ? setHrReportFile(e.target.files ? e.target.files[0] : null)
-      : setSbReportFile(e.target.files ? e.target.files[0] : null);
-  };
-
-  const handleDeleteFile = (e: { target: { id: string } }) =>
-    e.target.id === "hrDel" ? setHrReportFile(null) : setSbReportFile(null);
-
   return (
     <div className="h-full pr-4 pt-4 pb-10 w-full">
       <Card className="h-full p-4 w-full overflow-y-scroll custom-scrollbar">
@@ -200,7 +186,7 @@ export default function IntervieweeCardPage() {
               />
             </section>
           </div>
-        </CardContent>
+        </CardContent>      
       </Card>
     </div>
   );
