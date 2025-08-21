@@ -39,8 +39,8 @@ final class ExaminationController extends AbstractController
         $dto->timeSlotId        = (int)($data['timeSlotId'] ?? 0);
         $dto->examinationTypeId = (int)($data['examinationTypeId'] ?? 0);
 
-        $dto->department   = \array_key_exists('department', $data)   ? (int)$data['department']   : null;
-        $dto->toDepartment = \array_key_exists('toDepartment', $data) ? (int)$data['toDepartment'] : null;
+        $dto->department   = array_key_exists('department', $data)   ? (int)$data['department']   : null;
+        $dto->toDepartment = array_key_exists('toDepartment', $data) ? (int)$data['toDepartment'] : null;
 
         $dto->unit        = $norm($data['unit']        ?? null);
         $dto->position    = $norm($data['position']    ?? null);
