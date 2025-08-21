@@ -16,19 +16,16 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   // bg-[url('../../public/bg-login.png')] bg-cover bg-center
   return (
     <>
-      <div
-        className="h-screen flex flex-col "
-        style={{ backgroundColor: "rgba(243,244,246,1)" }}
-      >
+      <div className="h-screen flex flex-col bg-[rgba(243,244,246,1)]">
         {!hideHeader && <Header toggleSidebar={toggleSidebar} />}
 
         <div className="flex flex-1 min-h-0 overflow-hidden">
-          <div className="flex flex-2 gap-2">
-            {!hideSidebar && (
+          {!hideSidebar && (
+            <div className="flex flex-2 gap-2">
               <Sidebar isOpen={sidebarOpen} onToggle={toggleSidebar} />
-            )}
-          </div>
-          <main className="flex-1 overflow-y-auto flex flex-col items-center justify-center">
+            </div>
+          )}
+          <main className="flex-1 flex flex-col items-center justify-center min-w-[756px]">
             {children}
           </main>
         </div>
