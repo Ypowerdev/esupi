@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { DayPicker } from "react-day-picker";
+import { DayPicker, getDefaultClassNames } from "react-day-picker";
 import "react-day-picker/dist/style.css";
 import { ru } from "react-day-picker/locale";
 
@@ -18,6 +18,8 @@ const DateInput: React.FC<DateInputProps> = ({
 }) => {
   const [isOpen, setIsOpen] = useState(false);
 
+  const defaultClassNames = getDefaultClassNames();
+
   const handleDayClick = (day: Date | undefined) => {
     if (!day) return;
 
@@ -26,7 +28,7 @@ const DateInput: React.FC<DateInputProps> = ({
   };
 
   const dateFromValue = value ? new Date(value) : new Date();
-
+  
   return (
     <div className="relative">
       <input
@@ -44,6 +46,11 @@ const DateInput: React.FC<DateInputProps> = ({
         <div className="absolute z-[150] mt-1 bg-white border border-gray-200 rounded-md shadow-lg">
           <DayPicker
             mode="single"
+            classNames={{
+              chevron: `${defaultClassNames.chevron} fill-green-700`,
+              month_caption: `${defaultClassNames.month_caption} pl-4 text-base font-medium`,
+              dropdown: `${defaultClassNames.dropdown} pl-1 pr-1 custom-scrollbar`,
+            }}
             selected={dateFromValue}
             onSelect={handleDayClick}
             startMonth={new Date("1900")}
