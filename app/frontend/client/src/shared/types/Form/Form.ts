@@ -1,3 +1,6 @@
+import { LabelHTMLAttributes } from "react";
+import { FieldError } from "react-hook-form";
+
 export interface FormData {
   id?: string;
   recordType: string;
@@ -28,6 +31,15 @@ export interface CloseEventFormData {
 export interface AddSlotFormData {
   id: string;
   currentClickDay: string;
+}
+
+export interface LabelProps
+  extends React.DetailedHTMLProps<
+    LabelHTMLAttributes<HTMLLabelElement>,
+    HTMLLabelElement
+  > {
+  isRequired?: boolean;
+  isError?: FieldError | undefined;
 }
 
 export type Specialist = {

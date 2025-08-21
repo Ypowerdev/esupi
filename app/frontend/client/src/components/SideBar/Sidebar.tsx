@@ -52,7 +52,7 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
   return (
     <div
       className={cn(
-        "fixed z-30 inset-y-0 left-0 w-64 transition duration-300 transform bg-white border-r border-neutral-200 lg:static lg:inset-0 flex flex-col rounded-2xl ml-8 mt-4 mr-4 mb-11",
+        "z-30 inset-y-0 left-0 w-64 transition duration-300 transform bg-white border-r border-neutral-200 lg:static lg:inset-0 flex flex-col rounded-2xl ml-8 mt-4 mr-4 mb-11",
         isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
       )}
     >

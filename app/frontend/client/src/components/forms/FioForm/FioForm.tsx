@@ -9,6 +9,8 @@ import {
   SelectItem,
 } from "../../ui/select";
 import DateInput from "../../ui/date-input";
+import { FormLabel } from "../FormLabel";
+import { FormLabel } from "../FormLabel";
 import { CalendarEvent } from "@/shared/types/Calendar/Calendar";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { schema } from "./shema/shema";
@@ -66,6 +68,7 @@ export const FioForm = ({
   const recordType = watch("recordType");
   const resumeOptions = watch("resumeOption");
   const commentType = watch("commentType");
+  const selectedSlot = watch("slotDuration");
   const canAddTimeSlot = userRoles.some(
     (role) => role === "ROLE_CURATOR" || role === "ROLE_ADMIN"
   );
@@ -75,9 +78,13 @@ export const FioForm = ({
       {!isEdit && (
         <>
           <div className="h-[80px]">
-            <Label className="text-gray-700" htmlFor="recordType">
-              Тип записи *
-            </Label>
+            <FormLabel
+              isRequired={true}
+              isError={errors.recordType}
+              htmlFor="recordType"
+            >
+              Тип записи
+            </FormLabel>
             <div className="relative z-50 ">
               <Select
                 {...register("recordType")}
@@ -109,9 +116,13 @@ export const FioForm = ({
       )}
       {(recordType || isEdit) && (
         <div className="mb-1 h-[80px]">
-          <Label htmlFor="fullName" className="text-gray-700">
-            ФИО *
-          </Label>
+          <FormLabel
+            htmlFor="fullName"
+            isRequired={true}
+            isError={errors.fullName}
+          >
+            ФИО
+          </FormLabel>
           <Input
             id="fullName"
             type="text"
@@ -135,10 +146,14 @@ export const FioForm = ({
         <>
           {!isEdit && (
             <>
-              <div className="mb-1 h-[70px]">
-                <Label className="text-gray-700" htmlFor="date">
-                  Дата рождения *
-                </Label>
+              <div className="mb-4 h-[70px]">
+                <FormLabel
+                  htmlFor="date"
+                  isRequired={true}
+                  isError={errors.extendedProps?.date}
+                >
+                  Дата рождения
+                </FormLabel>
                 <DateInput
                   {...register("extendedProps.date")}
                   value={watch("extendedProps.date") ?? ""}
@@ -148,11 +163,20 @@ export const FioForm = ({
                     })
                   }
                 />
+                {errors.extendedProps?.date && (
+                  <p className="mt-0.25 text-xs text-red-500">
+                    {errors.extendedProps.date.message}
+                  </p>
+                )}
               </div>
               <div className="h-[70px] mb-2">
-                <Label className="text-gray-700" htmlFor="phone">
-                  Номер телефона *
-                </Label>
+                <FormLabel
+                  htmlFor="phone"
+                  isRequired={true}
+                  isError={errors.extendedProps?.phone}
+                >
+                  Номер телефона
+                </FormLabel>
                 <Input
                   id="phone"
                   type="text"
@@ -173,10 +197,8 @@ export const FioForm = ({
 
               <div className="mb-1 flex gap-4">
                 <div className="w-1/2">
-                  <Label className="text-gray-700" htmlFor="department">
-                    Департамент
-                  </Label>
-                  <Input
+                  <FormLabel htmlFor="department">Департамент</FormLabel>
+                  <input
                     type="text"
                     className="w-full px-3 py-2 border rounded-md"
                     placeholder="Введите департамент"
@@ -184,10 +206,10 @@ export const FioForm = ({
                   />
                 </div>
                 <div className="w-1/2">
-                  <Label className="text-gray-700" htmlFor="institutionType">
+                  <FormLabel htmlFor="institutionType">
                     Тип учреждения
-                  </Label>
-                  <Input
+                  </FormLabel>
+                  <input
                     type="text"
                     className="w-full px-3 py-2 border rounded-md"
                     placeholder="ГБУ, ПО, РАНО и т.д."
@@ -197,10 +219,8 @@ export const FioForm = ({
               </div>
               <div className="mb-1 flex gap-4">
                 <div className="w-1/2">
-                  <Label className="text-gray-700" htmlFor="division">
-                    Отдел / управление
-                  </Label>
-                  <Input
+                  <FormLabel htmlFor="division">Отдел / управление</FormLabel>
+                  <input
                     type="text"
                     className="w-full px-3 py-2 border rounded-md"
                     placeholder="Введите отдел или управление"
@@ -208,10 +228,8 @@ export const FioForm = ({
                   />
                 </div>
                 <div className="w-1/2">
-                  <Label className="text-gray-700" htmlFor="position">
-                    Должность
-                  </Label>
-                  <Input
+                  <FormLabel htmlFor="position">Должность</FormLabel>
+                  <input
                     type="text"
                     className="w-full px-3 py-2 border rounded-md"
                     placeholder="Введите должность"
@@ -225,13 +243,11 @@ export const FioForm = ({
           {recordType === "Входной" && (
             <>
               <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Загрузите резюме
-                </label>
+                <FormLabel>Загрузите резюме</FormLabel>
 
                 <div className="flex gap-6 mb-3">
-                  <label className="flex items-center gap-2">
-                    <Input
+                  <FormLabel className="flex items-center gap-2">
+                    <input
                       type="radio"
                       value="link"
                       {...register("resumeOption")}
@@ -239,9 +255,9 @@ export const FioForm = ({
                       onChange={() => setValue("resumeOption", "link")}
                     />
                     <span className="text-sm">Ссылка</span>
-                  </label>
+                  </FormLabel>
 
-                  <label className="flex items-center gap-2">
+                  <FormLabel className="flex items-center gap-2">
                     <input
                       type="radio"
                       value="file"
@@ -250,15 +266,15 @@ export const FioForm = ({
                       onChange={() => setValue("resumeOption", "file")}
                     />
                     <span className="text-sm">Файл</span>
-                  </label>
+                  </FormLabel>
                 </div>
 
                 {resumeOptions === "link" && (
                   <div className="w-full">
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <FormLabel className="block text-sm font-medium">
                       Ссылка на резюме
-                    </label>
-                    <Input
+                    </FormLabel>
+                    <input
                       type="text"
                       className="w-full px-3 py-2 border rounded-md h-[50px]"
                       placeholder="https://hh.ru/..."
@@ -269,9 +285,7 @@ export const FioForm = ({
 
                 {resumeOptions === "file" && (
                   <div className="w-full">
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Загрузить резюме (файл)
-                    </label>
+                    <FormLabel>Загрузить резюме (файл)</FormLabel>
                     <input
                       type="file"
                       onChange={(e) =>
@@ -284,9 +298,9 @@ export const FioForm = ({
               </div>
 
               <div className="mb-2">
-                <Label className="text-gray-700">Комментарий</Label>
+                <FormLabel>Комментарий</FormLabel>
                 <div className="flex gap-4">
-                  <label className="flex items-center gap-2">
+                  <FormLabel className="flex items-center gap-2">
                     <input
                       type="checkbox"
                       checked={commentType === "hr"}
@@ -298,8 +312,8 @@ export const FioForm = ({
                       }
                     />
                     <span>От HR</span>
-                  </label>
-                  <label className="flex items-center gap-2">
+                  </FormLabel>
+                  <FormLabel className="flex items-center gap-2">
                     <input
                       type="checkbox"
                       checked={commentType === "sb"}
@@ -311,7 +325,7 @@ export const FioForm = ({
                       }
                     />
                     <span>От СБ</span>
-                  </label>
+                  </FormLabel>
                 </div>
               </div>
 
@@ -341,41 +355,32 @@ export const FioForm = ({
         </>
       )}
 
-      <div className="mb-1 h-[70px]">
-        <Label className="text-gray-700"> Время записи*</Label>
-        <div className="relative z-50 ">
-          <Select
-            {...register("slotDuration")}
-            value={watch("slotDuration")}
-            onValueChange={(value) =>
-              setValue("slotDuration", value, { shouldValidate: true })
-            }
-          >
-            <SelectTrigger className="w-full px-3 py-2 border-2 border-black-800 rounded-md focus:ring-5">
-              <SelectValue placeholder="Выберите слот" />
-            </SelectTrigger>
-            {recordType === "СБ" ? (
-              <SelectContent>
-                {Array.isArray(slotsForSB) &&
-                  slotsForSB.map((slot) => (
-                    <SelectItem key={slot} value={slot}>
-                      {slot}
-                    </SelectItem>
-                  ))}
-              </SelectContent>
-            ) : (
-              <SelectContent>
-                {Array.isArray(slots) &&
-                  slots.map((slot) => (
-                    <SelectItem key={slot} value={slot}>
-                      {slot}
-                    </SelectItem>
-                  ))}
-              </SelectContent>
-            )}
-          </Select>
+      <div className="mb-1 min-h-min">
+        <FormLabel isRequired={true} isError={errors.slotDuration}>
+          Время записи
+        </FormLabel>
+        <div className="grid grid-cols-2 gap-4">
+          {Array.isArray(slots) &&
+            slots.map((slot) => (
+              <label
+                key={slot}
+                className={`flex items-center cursor-pointer rounded-md border-2 px-3 py-2
+            ${selectedSlot === slot ? "border-green-800" : "border-gray-200"}`}
+              >
+                <input
+                  type="radio"
+                  value={slot}
+                  {...register("slotDuration", { required: "Выберите слот" })}
+                  checked={selectedSlot === slot}
+                  onChange={() =>
+                    setValue("slotDuration", slot, { shouldValidate: true })
+                  }
+                  className="appearance-none mr-2 h-5 w-5 border-2 rounded-full checked:bg-green-800 checked:border-green-700 focus:outline-none focus:ring-2 focus:ring-green-700"
+                />
+                {slot}
+              </label>
+            ))}
         </div>
-
         {errors.slotDuration && (
           <p className="mt-0.25 text-sm text-red-500">
             {errors.slotDuration.message}
@@ -383,7 +388,7 @@ export const FioForm = ({
         )}
       </div>
 
-      <div className="flex justify-end space-x-3 mt-4">
+      <div className="flex justify-end space-x-3 mt-8">
         {canAddTimeSlot && (
           <>
             <button
