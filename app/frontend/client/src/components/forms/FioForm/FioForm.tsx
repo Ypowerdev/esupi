@@ -10,6 +10,7 @@ import {
 } from "../../ui/select";
 import DateInput from "../../ui/date-input";
 import { FormLabel } from "../FormLabel";
+import { FormLabel } from "../FormLabel";
 import { CalendarEvent } from "@/shared/types/Calendar/Calendar";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { schema } from "./shema/shema";
@@ -65,6 +66,7 @@ export const FioForm = ({
   const recordType = watch("recordType");
   const resumeOptions = watch("resumeOption");
   const commentType = watch("commentType");
+  const selectedSlot = watch("slotDuration");
   const canAddTimeSlot = userRoles.some(
     (role) => role === "ROLE_CURATOR" || role === "ROLE_ADMIN"
   );
@@ -342,32 +344,32 @@ export const FioForm = ({
         </>
       )}
 
-      <div className="mb-1 h-[70px]">
+      <div className="mb-1 min-h-min">
         <FormLabel isRequired={true} isError={errors.slotDuration}>
           Время записи
         </FormLabel>
-        <div className="relative z-50 ">
-          <Select
-            {...register("slotDuration")}
-            value={watch("slotDuration")}
-            onValueChange={(value) =>
-              setValue("slotDuration", value, { shouldValidate: true })
-            }
-          >
-            <SelectTrigger className="w-full px-3 py-2 border-2 border-black-800 rounded-md focus:ring-5">
-              <SelectValue placeholder="Выберите слот" />
-            </SelectTrigger>
-            <SelectContent>
-              {Array.isArray(slots) &&
-                slots.map((slot) => (
-                  <SelectItem key={slot} value={slot}>
-                    {slot}
-                  </SelectItem>
-                ))}
-            </SelectContent>
-          </Select>
+        <div className="grid grid-cols-2 gap-4">
+          {Array.isArray(slots) &&
+            slots.map((slot) => (
+              <label
+                key={slot}
+                className={`flex items-center cursor-pointer rounded-md border-2 px-3 py-2
+            ${selectedSlot === slot ? "border-green-800" : "border-gray-200"}`}
+              >
+                <input
+                  type="radio"
+                  value={slot}
+                  {...register("slotDuration", { required: "Выберите слот" })}
+                  checked={selectedSlot === slot}
+                  onChange={() =>
+                    setValue("slotDuration", slot, { shouldValidate: true })
+                  }
+                  className="appearance-none mr-2 h-5 w-5 border-2 rounded-full checked:bg-green-800 checked:border-green-700 focus:outline-none focus:ring-2 focus:ring-green-700"
+                />
+                {slot}
+              </label>
+            ))}
         </div>
-
         {errors.slotDuration && (
           <p className="mt-0.25 text-sm text-red-500">
             {errors.slotDuration.message}
