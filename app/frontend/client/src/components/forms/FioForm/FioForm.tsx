@@ -10,6 +10,7 @@ import {
 } from "../../ui/select";
 import DateInput from "../../ui/date-input";
 import { FormLabel } from "../FormLabel";
+import { FormLabel } from "../FormLabel";
 import { CalendarEvent } from "@/shared/types/Calendar/Calendar";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { schema } from "./shema/shema";
@@ -198,7 +199,7 @@ export const FioForm = ({
                   />
                 </div>
                 <div className="w-1/2">
-                  <FormLabel htmlFor="institutionType">Тип учреждения</FormLabel>
+                  <FormLabel  htmlFor="institutionType">Тип учреждения</FormLabel>
                   <input
                     type="text"
                     className="w-full px-3 py-2 border rounded-md"

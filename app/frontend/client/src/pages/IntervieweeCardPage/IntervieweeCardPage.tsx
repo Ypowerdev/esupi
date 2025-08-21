@@ -1,13 +1,13 @@
+import { ChangeEvent, useState } from "react";
 import { useLocation, useParams } from "wouter";
 import { useAppSelector } from "@/hooks/hooks";
 import { selectEvents } from "@/features/calendar/calendarSlice";
 import { InfoItem } from "@/shared/ui/InfoItem/InfoItem";
 import { formatDateToDisplay } from "@/lib/utils";
 import { StatusIcon } from "@/components/StatusIcon/StatusIcon";
-import { ChangeEvent, useState } from "react";
-import { ReportSection } from "@/components/ReportSection";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDateOrDash } from "@/lib/utils";
+import { ReportSection } from "@/components/ReportSection";
 
 export default function IntervieweeCardPage() {
   const { id: intervieweeId } = useParams<{ id: string }>();
@@ -186,7 +186,7 @@ export default function IntervieweeCardPage() {
               />
             </section>
           </div>
-        </CardContent>
+        </CardContent>      
       </Card>
     </div>
   );
