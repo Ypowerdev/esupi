@@ -48,6 +48,7 @@
 
 .fc {
   width: 100%;
+  min-width: 1150px;
   height: min(900px, 95%);
 }
 
@@ -60,7 +61,7 @@
   transition: background-color linear 0.1s;
   height: 100px;
   /* overflow: hidden; */
-  padding: 0px 13px;
+  /* padding: 0px 13px; */
 }
 .fc-daygrid-day-events {
   max-height: 120px;
@@ -75,6 +76,7 @@
   background-color: #fff;
   border: 1px solid #e5e7eb;
   border-radius: 16px;
+  overflow: hidden;
 }
 
 .fc-daygrid-day-frame:hover {
@@ -83,7 +85,8 @@
 
 .fc-event {
   max-width: fit-content;
-  /* overflow: hidden; */
+  max-height: fit-content;
+  overflow: hidden;
   white-space: nowrap;
 }
 
