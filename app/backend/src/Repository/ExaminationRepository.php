@@ -87,4 +87,67 @@ class ExaminationRepository extends ServiceEntityRepository
 
     }
 
+    public function getWeekAvailability($hrSpecialistId, $idDepartment)
+    {
+        $conn = $this->getEntityManager()->getConnection();
+
+        $maxRecords = $conn->fetchOne(
+            'SELECT records_count FROM available_records WHERE id_user = :user LIMIT 1',
+            ['user' => $hrSpecialistId]
+        );
+
+        if ($maxRecords === false || $maxRecords === null) {
+            $maxRecords = $conn->fetchOne(
+                'SELECT records_count FROM available_records WHERE id_department = :dept LIMIT 1',
+                ['dept' => $idDepartment]
+            );
+        }
+
+        if (!$maxRecords) {
+            return [];
+        }
+
+        $interviews = $conn->fetchFirstColumn(
+            'SELECT examination_date 
+            FROM examinations 
+            WHERE hr_specialist_id = :hrId
+            AND examination_date >= CURRENT_DATE',
+            ['hrId' => $hrSpecialistId]
+        );
+        $weeklyCounts = [];
+        foreach ($interviews as $date) {
+            $ts = strtotime($date);
+            $weekNumber = (int)date('W', $ts);
+            $year       = (int)date('Y', $ts);
+
+            if (!isset($weeklyCounts[$year])) {
+                $weeklyCounts[$year] = [];
+            }
+            if (!isset($weeklyCounts[$year][$weekNumber])) {
+                $weeklyCounts[$year][$weekNumber] = 0;
+            }
+            $weeklyCounts[$year][$weekNumber]++;
+        }
+
+        $availability = [];
+        $currentDate = new \DateTime();
+        $endDate     = new \DateTime('+1 year');
+
+        while ($currentDate <= $endDate) {
+            $weekNumber = (int)$currentDate->format('W');
+            $year       = (int)$currentDate->format('Y');
+
+            if (!isset($availability[$year])) {
+                $availability[$year] = [];
+            }
+
+            $currentCount = $weeklyCounts[$year][$weekNumber] ?? 0;
+            $availability[$year][$weekNumber] = ($currentCount < $maxRecords);
+
+            $currentDate->modify('+1 week');
+        }
+
+        return $availability;
+    }
+
 }
