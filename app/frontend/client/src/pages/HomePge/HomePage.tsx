@@ -97,6 +97,7 @@ export default function HomePage() {
           slotDuration: data.slotDuration,
           specialistName: user.username,
           specialistId: user.id,
+          poligrafologistName: "",
         })
       );
       setAddEventModal(false);
@@ -129,6 +130,7 @@ export default function HomePage() {
           date: data?.extendedProps?.date ?? "",
           phone: data?.extendedProps.phone ?? "",
         },
+        poligrafologistName: "",
       })
     );
     setEditEventModal(false);
@@ -217,6 +219,7 @@ export default function HomePage() {
                 date: eventDropInfo.event.extendedProps.date,
                 phone: eventDropInfo.event.extendedProps.phone,
               },
+              poligrafologistName: "",
             })
           );
 

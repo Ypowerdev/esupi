@@ -23,8 +23,9 @@ import {
 import { MdErrorOutline, MdWarningAmber } from "react-icons/md";
 import { FiCheckCircle } from "react-icons/fi";
 import { ElokalesKeys } from "@/shared/Enums/ElokalesKeys";
-import { formatDateOrDash } from "@/lib/utils";
+import { formatDateOrDash, getInitials } from "@/lib/utils";
 import { ECommonFields } from "@/shared/Enums/ECommonFields";
+import { useAuth } from "@/hooks/use-auth";
 
 const columns: ITableHeaderColumn[] = [
   {
@@ -42,6 +43,16 @@ const columns: ITableHeaderColumn[] = [
     align: "left",
   },
   { id: ECommonFields.PHONE, label: ElokalesKeys.PHONE, align: "left" },
+  {
+    id: ECommonFields.HR_SPECIALIST,
+    label: ElokalesKeys.HR_SPECIALIST,
+    align: "left",
+  },
+  {
+    id: ECommonFields.POLYGRAPHOLOG,
+    label: ElokalesKeys.POLYGRAPHOLOG,
+    align: "left",
+  },
   { id: ECommonFields.STATUS, label: ElokalesKeys.STATUS, align: "left" },
 ];
 
@@ -67,11 +78,18 @@ export const IntervieweesPageTable = () => {
   const searchTerm = useAppSelector(selectSearchTerm);
   const events = useAppSelector(selectEvents);
   const dispatch = useAppDispatch();
+  const { user } = useAuth();
 
   const filteredEmployees =
-    events?.filter((employee: { title: string }) =>
-      employee.title.toLowerCase().includes(searchTerm.toLowerCase())
-    ) || [];
+    events
+      ?.filter((employee: { title: string }) =>
+        employee.title.toLowerCase().includes(searchTerm.toLowerCase())
+      )
+      .sort(
+        (a, b) =>
+          new Date(b.extendedProps.date).getTime() -
+          new Date(a.extendedProps.date).getTime()
+      ) || [];
 
   const handleStatusChange = (id: string, newStatus: Status) => {
     const currentEvent = events.find(
@@ -87,10 +105,24 @@ export const IntervieweesPageTable = () => {
     );
   };
 
+  const isPrivileged =
+    user?.username === "admin" || user?.username === "curator";
+
+  const hiddenForNonPriv = [
+    ECommonFields.HR_SPECIALIST,
+    ECommonFields.POLYGRAPHOLOG,
+  ];
+
+  const columnsToUse: ITableHeaderColumn[] = isPrivileged
+    ? columns
+    : columns.filter(
+        (col) => !hiddenForNonPriv.includes(col.id as ECommonFields)
+      );
+
   return (
     <div className="overflow-x-auto rounded-md border">
       <Table className="w-full table-auto border-collapse">
-        <TableHeaderCustom columns={columns} />
+        <TableHeaderCustom columns={columnsToUse} />
         <TableBody>
           {filteredEmployees.map((employee, idx) => (
             <TableRow
@@ -116,6 +148,16 @@ export const IntervieweesPageTable = () => {
               <TableCell className="border px-4 py-2 text-sm">
                 {employee?.extendedProps.phone || "—"}
               </TableCell>
+              {isPrivileged && (
+                <TableCell className="border px-4 py-2 text-sm">
+                  {getInitials(employee.specialistName)}
+                </TableCell>
+              )}
+              {isPrivileged && (
+                <TableCell className="border px-4 py-2 text-sm">
+                  {getInitials(employee.poligrafologistName)}
+                </TableCell>
+              )}
 
               <TableCell className="border px-4 py-2 text-center ">
                 <Select
