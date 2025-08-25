@@ -16,6 +16,10 @@ export interface FormData {
   institutionType?: string;
   division?: string;
   position?: string;
+  newDepartment?: string
+  newInstitutionType?: string;
+  newDivision?: string;
+  newPosition?: string;
   resumeOption?: "link" | "file";
   resumeLink?: string;
   resumeFile?: File | null;
