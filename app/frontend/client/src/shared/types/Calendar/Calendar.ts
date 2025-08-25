@@ -21,6 +21,10 @@ export interface CalendarEvent {
   institutionType?: string;
   division?: string;
   position?: string;
+  newDepartment?: string
+  newInstitutionType?: string;
+  newDivision?: string;
+  newPosition?: string;
 
   // Только для "Входной"
   resumeFile?: File | null;
