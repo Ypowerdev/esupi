@@ -14,13 +14,17 @@ export interface CalendarEvent {
   slotDuration: string;
   specialistId?: number;
   specialistName: string;
-  poligrafologistName?: string;
+  poligrafologistName: string;
 
   // Поля должности (Плановый + Входной + Перевод)
   department?: string;
   institutionType?: string;
   division?: string;
   position?: string;
+  newDepartment?: string
+  newInstitutionType?: string;
+  newDivision?: string;
+  newPosition?: string;
 
   // Только для "Входной"
   resumeFile?: File | null;

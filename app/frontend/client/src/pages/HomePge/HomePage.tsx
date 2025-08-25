@@ -34,7 +34,8 @@ import { selectHrSpecialists } from "@/features/hrSpecialists/hrSpecialistsSlice
 import { selectWeeklyLimit } from "@/features/availableRecords/availableRecords";
 
 const slots = ["09:00-13:00", "10:00-14:00", "13:00-17:00", "14:00-18:00"];
-const types = ["Плановый", "Входной", "Перевод"];
+const slotForSB = ["09:00-18:00"];
+const types = ["Плановый", "Входной", "Перевод", "Служебное расследование"];
 const entrySubtype = ["Внутренний", "Внешний"];
 
 export default function HomePage() {
@@ -94,6 +95,7 @@ export default function HomePage() {
           slotDuration: data.slotDuration,
           specialistName: user.username,
           specialistId: user.id,
+          poligrafologistName: "",
         })
       );
       setAddEventModal(false);
@@ -126,6 +128,7 @@ export default function HomePage() {
           date: data?.extendedProps?.date ?? "",
           phone: data?.extendedProps.phone ?? "",
         },
+        poligrafologistName: "",
       })
     );
     setEditEventModal(false);
@@ -214,6 +217,7 @@ export default function HomePage() {
                 date: eventDropInfo.event.extendedProps.date,
                 phone: eventDropInfo.event.extendedProps.phone,
               },
+              poligrafologistName: "",
             })
           );
 
@@ -236,7 +240,8 @@ export default function HomePage() {
         title="Введите данные кандидата"
       >
         <FioForm
-          slots={getSlotsForHR(Number(selectedHrId), currentClickDay)}
+          slots={slots}
+          slotsForSB={slotForSB}
           types={types}
           entrySubtype={entrySubtype}
           userRoles={user.roles}
@@ -254,7 +259,8 @@ export default function HomePage() {
           <FioForm
             isEdit={true}
             event={currentEvent ?? undefined}
-            slots={getSlotsForHR(Number(user.id), currentClickDay)}
+            slots={slots}
+            slotsForSB={slotForSB}
             types={types}
             entrySubtype={entrySubtype}
             userRoles={user.roles}

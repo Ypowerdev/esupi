@@ -22,8 +22,8 @@ class AvailableSlot
     #[ORM\JoinColumn(name: 'user_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
     private ?User $user = null;
 
-    #[ORM\Column(type: 'date')]
-    private ?\DateTimeInterface $date = null;
+    #[ORM\Column(type: 'date_immutable')]
+    private ?\DateTimeImmutable $date = null;
 
     #[ORM\ManyToOne(targetEntity: TimeSlot::class, inversedBy: 'availableSlots')]
     #[ORM\JoinColumn(name: 'time_slot_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
@@ -54,10 +54,9 @@ class AvailableSlot
         return $this->date;
     }
 
-    public function setDate(\DateTimeInterface $date): self
+    public function setDate(\DateTimeImmutable $date): self
     {
         $this->date = $date;
-
         return $this;
     }
 
