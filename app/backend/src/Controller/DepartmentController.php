@@ -12,7 +12,6 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class DepartmentController extends AbstractController
 {
     #[Route('api/departments', name: 'app_department', methods: ['GET'])]
-
     public function index(DepartmentRepository $repo): JsonResponse
     {
         return new JsonResponse($repo->findTreeAsArray());

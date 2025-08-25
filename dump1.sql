@@ -484,6 +484,7 @@ CREATE INDEX idx_audit_log_table_record ON audit_log(user_id, action);
 CREATE INDEX idx_audit_log_timestamp ON audit_log(timestamp);
 CREATE INDEX idx_audit_log_user_id ON audit_log(user_id);
 
+CREATE TYPE slot_status AS ENUM ('pending', 'approved', 'rejected');
 -- Создаем таблицу доступных слотов
 CREATE TABLE available_slots (
     id SERIAL PRIMARY KEY,
@@ -491,6 +492,7 @@ CREATE TABLE available_slots (
     date DATE NOT NULL,
     time_slot_id INT NOT NULL REFERENCES time_slots(id) ON DELETE CASCADE,
     available BOOLEAN NOT NULL DEFAULT TRUE,
+    status slot_status DEFAULT NULL,
     
     -- Обеспечиваем уникальность комбинации пользователь-дата-время
     CONSTRAINT unique_user_slot UNIQUE (user_id, date, time_slot_id)
@@ -504,7 +506,7 @@ COMMENT ON COLUMN available_slots.date IS 'Дата доступного сло�
 COMMENT ON COLUMN available_slots.time_slot_id IS 'Ссылка на временной слот';
 COMMENT ON COLUMN available_slots.available IS 'Флаг доступности слота (по умолчанию true)';
 
-INSERT INTO public.available_slots (user_id, date, time_slot_id, available) VALUES
-    (3, '2025-08-20', 1, TRUE),
-    (4, '2025-08-20', 2, TRUE),
-    (3, '2025-08-21', 5, TRUE);
+INSERT INTO public.available_slots (user_id, date, time_slot_id, available, status) VALUES
+    (3, '2025-08-20', 1, TRUE, null),
+    (4, '2025-08-20', 2, TRUE, null),
+    (3, '2025-08-21', 5, TRUE, null);
