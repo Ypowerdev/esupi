@@ -98,26 +98,13 @@ class AvailableSlot
         return $this;
     }
 
-    public function pending(): self
-    {
-        $this->status = SlotStatus::PENDING;
-        return $this;
-    }
-
-    public function approve(): self
-    {
-        $this->status = SlotStatus::APPROVED;
-        return $this;
-    }
-
-    public function reject(): self
-    {
-        $this->status = SlotStatus::REJECTED;
-        return $this;
-    }
-
     public function isApproved(): bool
     {
         return $this->status === SlotStatus::APPROVED;
+    }
+
+    public function isRejected(): bool
+    {
+        return $this->status === SlotStatus::REJECTED;
     }
 }
