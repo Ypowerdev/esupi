@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '@/shared/consts/api';
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 export interface DepartmentNode {
     id: number;
@@ -9,7 +10,7 @@ export interface DepartmentNode {
   export const departmentsApi = createApi({
     reducerPath: 'departmentsApi',
     baseQuery: fetchBaseQuery({
-        baseUrl: 'http://localhost:80/api',
+        baseUrl: API_BASE_URL,
         credentials: 'include',
       }),
     endpoints: (builder) => ({
