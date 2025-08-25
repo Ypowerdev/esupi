@@ -10,6 +10,7 @@ use App\Repository\ExaminationRepository;
 use App\Repository\TimeSlotRepository;
 use App\Repository\AvailableSlotRepository;
 use App\Repository\UserRepository;
+use Doctrine\DBAL\Exception\ConstraintViolationException;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -164,25 +165,13 @@ final class SlotsController extends AbstractController
                 'error' => 'Time slot not found',
             ]);
         }
-        $timeSlotId  = $timeSlot->getId();
-
-        $existing = $em->getRepository(AvailableSlot::class)->findOneBy([
-            'user' => $user,
-            'timeSlot' => $timeSlot,
-            'date' => $date,
-        ]);
-
-        if ($existing) {
-            return new JsonResponse([
-                'error' => 'Slot already exists for this user, date and time slot.',
-            ], JsonResponse::HTTP_CONFLICT);
-        }
 
         $slot = (new AvailableSlot())
             ->setUser($user)
             ->setDate($date)
             ->setTimeSlot($timeSlot)
-            ->setAvailable(false);
+            ->setAvailable(false)
+            ->pending();
 
         try {
             $em->persist($slot);
@@ -191,6 +180,14 @@ final class SlotsController extends AbstractController
             return new JsonResponse([
                 'error' => 'Slot already exists (unique constraint).',
             ], JsonResponse::HTTP_CONFLICT);
+        } catch (ConstraintViolationException $e) {
+            return new JsonResponse([
+                'error' => 'Constraint violation.',
+            ], JsonResponse::HTTP_BAD_REQUEST);
+        } catch (\Throwable $e) {
+            return new JsonResponse([
+                'error' => 'Internal error.',
+            ], JsonResponse::HTTP_INTERNAL_SERVER_ERROR);
         }
 
         return new JsonResponse([
@@ -200,8 +197,6 @@ final class SlotsController extends AbstractController
             'time_slot_id' => $timeSlot->getId(),
             'available'    => $slot->isAvailable(),
         ], JsonResponse::HTTP_CREATED);
-
     }
-
 
 }

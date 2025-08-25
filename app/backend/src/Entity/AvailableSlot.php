@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Enum\SlotStatus;
 use App\Repository\AvailableSlotRepository;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -80,7 +81,43 @@ class AvailableSlot
     public function setAvailable(bool $available): self
     {
         $this->available = $available;
-
         return $this;
+    }
+
+    #[ORM\Column(enumType: SlotStatus::class)]
+    private ?SlotStatus $status = null;
+
+    public function getStatus(): ?SlotStatus
+    {
+        return $this->status;
+    }
+
+    public function setStatus(?SlotStatus $status): self
+    {
+        $this->status = $status;
+        return $this;
+    }
+
+    public function pending(): self
+    {
+        $this->status = SlotStatus::PENDING;
+        return $this;
+    }
+
+    public function approve(): self
+    {
+        $this->status = SlotStatus::APPROVED;
+        return $this;
+    }
+
+    public function reject(): self
+    {
+        $this->status = SlotStatus::REJECTED;
+        return $this;
+    }
+
+    public function isApproved(): bool
+    {
+        return $this->status === SlotStatus::APPROVED;
     }
 }
