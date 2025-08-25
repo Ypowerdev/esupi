@@ -72,7 +72,7 @@ export const FioForm = ({
   );
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="px-2">
+    <form onSubmit={handleSubmit(onSubmit)} className="px-4">
       {!isEdit && (
         <>
           <div className="h-[80px]">
@@ -140,7 +140,7 @@ export const FioForm = ({
       {(recordType === "Плановый" ||
         recordType === "Входной" ||
         recordType === "Перевод" ||
-        "СБ") && (
+        "Служебное расследование") && (
         <>
           {!isEdit && (
             <>
@@ -193,48 +193,114 @@ export const FioForm = ({
                 )}
               </div>
 
-              <div className="mb-1 flex gap-4">
-                <div className="w-1/2">
-                  <FormLabel htmlFor="department">Департамент</FormLabel>
-                  <input
-                    type="text"
-                    className="w-full px-3 py-2 border rounded-md"
-                    placeholder="Введите департамент"
-                    {...register("department")}
-                  />
+              <fieldset className="mb-6 border rounded-md p-4">
+                {recordType === "Перевод" && (
+                  <legend className="px-2 font-semibold text-gray-700">
+                    Текущая позиция
+                  </legend>
+                )}
+
+                <div className="mb-2 flex gap-4">
+                  <div className="w-1/2">
+                    <FormLabel htmlFor="department">Департамент</FormLabel>
+                    <input
+                      type="text"
+                      id="department"
+                      className="w-full px-3 py-2 border rounded-md"
+                      placeholder="Введите департамент"
+                      {...register("department")}
+                    />
+                  </div>
+                  <div className="w-1/2">
+                    <FormLabel htmlFor="institutionType">ГБУ</FormLabel>
+                    <input
+                      type="text"
+                      id="institutionType"
+                      className="w-full px-3 py-2 border rounded-md"
+                      placeholder="ГБУ, ПО, РАНО и т.д."
+                      {...register("institutionType")}
+                    />
+                  </div>
                 </div>
-                <div className="w-1/2">
-                  <FormLabel htmlFor="institutionType">
-                    Тип учреждения
-                  </FormLabel>
-                  <input
-                    type="text"
-                    className="w-full px-3 py-2 border rounded-md"
-                    placeholder="ГБУ, ПО, РАНО и т.д."
-                    {...register("institutionType")}
-                  />
+
+                <div className="mb-2 flex gap-4">
+                  <div className="w-1/2">
+                    <FormLabel htmlFor="division">Отдел / управление</FormLabel>
+                    <input
+                      type="text"
+                      id="division"
+                      className="w-full px-3 py-2 border rounded-md"
+                      placeholder="Введите отдел или управление"
+                      {...register("division")}
+                    />
+                  </div>
+                  <div className="w-1/2">
+                    <FormLabel htmlFor="position">Должность</FormLabel>
+                    <input
+                      type="text"
+                      id="position"
+                      className="w-full px-3 py-2 border rounded-md"
+                      placeholder="Введите должность"
+                      {...register("position")}
+                    />
+                  </div>
                 </div>
-              </div>
-              <div className="mb-1 flex gap-4">
-                <div className="w-1/2">
-                  <FormLabel htmlFor="division">Отдел / управление</FormLabel>
-                  <input
-                    type="text"
-                    className="w-full px-3 py-2 border rounded-md"
-                    placeholder="Введите отдел или управление"
-                    {...register("division")}
-                  />
-                </div>
-                <div className="w-1/2">
-                  <FormLabel htmlFor="position">Должность</FormLabel>
-                  <input
-                    type="text"
-                    className="w-full px-3 py-2 border rounded-md"
-                    placeholder="Введите должность"
-                    {...register("position")}
-                  />
-                </div>
-              </div>
+              </fieldset>
+              {recordType === "Перевод" && (
+                <fieldset className="mb-6 border rounded-md p-4">
+                  <legend className="px-2 font-semibold text-gray-700">
+                    Новая позиция
+                  </legend>
+
+                  <div className="mb-2 flex gap-4">
+                    <div className="w-1/2">
+                      <FormLabel htmlFor="newDepartment">Департамент</FormLabel>
+                      <input
+                        type="text"
+                        id="newDepartment"
+                        className="w-full px-3 py-2 border rounded-md"
+                        placeholder="Введите департамент"
+                        {...register("newDepartment")}
+                      />
+                    </div>
+                    <div className="w-1/2">
+                      <FormLabel htmlFor="newInstitutionType">ГБУ</FormLabel>
+                      <input
+                        type="text"
+                        id="newInstitutionType"
+                        className="w-full px-3 py-2 border rounded-md"
+                        placeholder="ГБУ, ПО, РАНО и т.д."
+                        {...register("newInstitutionType")}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="mb-2 flex gap-4">
+                    <div className="w-1/2">
+                      <FormLabel htmlFor="newDivision">
+                        Отдел / управление
+                      </FormLabel>
+                      <input
+                        type="text"
+                        id="newDivision"
+                        className="w-full px-3 py-2 border rounded-md"
+                        placeholder="Введите отдел или управление"
+                        {...register("newDivision")}
+                      />
+                    </div>
+                    <div className="w-1/2">
+                      <FormLabel htmlFor="newPosition">Должность</FormLabel>
+                      <input
+                        type="text"
+                        id="newPosition"
+                        className="w-full px-3 py-2 border rounded-md"
+                        placeholder="Введите должность"
+                        {...register("newPosition")}
+                      />
+                    </div>
+                  </div>
+                </fieldset>
+              )}
             </>
           )}
 
@@ -252,7 +318,7 @@ export const FioForm = ({
                       checked={watch("resumeOption") === "link"}
                       onChange={() => setValue("resumeOption", "link")}
                     />
-                    <span className="text-sm">Ссылка</span>
+                    <span className="ml-3 text-sm">Ссылка</span>
                   </FormLabel>
 
                   <FormLabel className="flex items-center gap-2">
@@ -263,7 +329,7 @@ export const FioForm = ({
                       checked={watch("resumeOption") === "file"}
                       onChange={() => setValue("resumeOption", "file")}
                     />
-                    <span className="text-sm">Файл</span>
+                    <span className="text-sm ml-3">Файл</span>
                   </FormLabel>
                 </div>
 
@@ -309,7 +375,7 @@ export const FioForm = ({
                         )
                       }
                     />
-                    <span>От HR</span>
+                    <span className="ml-3">От HR</span>
                   </FormLabel>
                   <FormLabel className="flex items-center gap-2">
                     <input
@@ -322,7 +388,7 @@ export const FioForm = ({
                         )
                       }
                     />
-                    <span>От СБ</span>
+                    <span className="ml-3">От СБ</span>
                   </FormLabel>
                 </div>
               </div>
@@ -357,27 +423,56 @@ export const FioForm = ({
         <FormLabel isRequired={true} isError={errors.slotDuration}>
           Время записи
         </FormLabel>
-        <div className="grid grid-cols-2 gap-4">
-          {Array.isArray(slots) &&
-            slots.map((slot) => (
-              <label
-                key={slot}
-                className={`flex items-center cursor-pointer rounded-md border-2 px-3 py-2
+        <div
+          className={`gap-4 ${
+            recordType === "Служебное расследование"
+              ? "flex flex-col"
+              : "grid grid-cols-2"
+          }`}
+        >
+          {recordType === "Служебное расследование"
+            ? Array.isArray(slotsForSB) &&
+              slotsForSB.map((slot) => (
+                <label
+                  key={slot}
+                  className={`flex w-full items-center cursor-pointer rounded-md border-2 px-3 py-2
             ${selectedSlot === slot ? "border-green-800" : "border-gray-200"}`}
-              >
-                <input
-                  type="radio"
-                  value={slot}
-                  {...register("slotDuration", { required: "Выберите слот" })}
-                  checked={selectedSlot === slot}
-                  onChange={() =>
-                    setValue("slotDuration", slot, { shouldValidate: true })
-                  }
-                  className="appearance-none mr-2 h-5 w-5 border-2 rounded-full checked:bg-green-800 checked:border-green-700 focus:outline-none focus:ring-2 focus:ring-green-700"
-                />
-                {slot}
-              </label>
-            ))}
+                >
+                  <input
+                    type="radio"
+                    value={slot}
+                    {...register("slotDuration", {
+                      required: "Выберите слот",
+                    })}
+                    checked={selectedSlot === slot}
+                    onChange={() =>
+                      setValue("slotDuration", slot, { shouldValidate: true })
+                    }
+                    className="appearance-none mr-2 h-5 w-5 border-2 rounded-full checked:bg-green-800 checked:border-green-700 focus:outline-none focus:ring-2 focus:ring-green-700"
+                  />
+                  {slot}
+                </label>
+              ))
+            : Array.isArray(slots) &&
+              slots.map((slot) => (
+                <label
+                  key={slot}
+                  className={`flex items-center cursor-pointer rounded-md border-2 px-3 py-2
+            ${selectedSlot === slot ? "border-green-800" : "border-gray-200"}`}
+                >
+                  <input
+                    type="radio"
+                    value={slot}
+                    {...register("slotDuration", { required: "Выберите слот" })}
+                    checked={selectedSlot === slot}
+                    onChange={() =>
+                      setValue("slotDuration", slot, { shouldValidate: true })
+                    }
+                    className="appearance-none mr-2 h-5 w-5 border-2 rounded-full checked:bg-green-800 checked:border-green-700 focus:outline-none focus:ring-2 focus:ring-green-700"
+                  />
+                  {slot}
+                </label>
+              ))}
         </div>
         {errors.slotDuration && (
           <p className="mt-0.25 text-sm text-red-500">

@@ -35,4 +35,6 @@ export enum ECommonFields {
   INSTITUTION_TYPE = "institutionType",
   DIVISION = "division",
   POSITION = "position",
+  HR_SPECIALIST = "hrSpecialist",
+  POLYGRAPHOLOG = "polygrapholog",
 }

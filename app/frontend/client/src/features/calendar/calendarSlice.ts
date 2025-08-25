@@ -16,7 +16,8 @@ const initialState: CalendarState = {
       start: new Date("2025-08-05T09:00:00"),
       end: new Date("2025-08-05T13:00:00"),
       slotDuration: "09:00-13:00",
-      specialistName: "hr",
+      specialistName: "Акимова Мария Петровна",
+      poligrafologistName: "Иванов Сергей Петрович",
       specialistId: 2,
       extendedProps: {
         date: "2025-08-05",
@@ -29,7 +30,8 @@ const initialState: CalendarState = {
       start: new Date("2025-08-06T10:00:00"),
       end: new Date("2025-08-06T14:00:00"),
       slotDuration: "10:00-14:00",
-      specialistName: "hr",
+      specialistName: "Акимова Мария Петровна",
+      poligrafologistName: "Петров Алексей Иванович",
       specialistId: 2,
       extendedProps: {
         date: "2025-08-06",
@@ -42,7 +44,8 @@ const initialState: CalendarState = {
       start: new Date("2025-08-08T09:00:00"),
       end: new Date("2025-08-08T13:00:00"),
       slotDuration: "09:00-13:00",
-      specialistName: "hr",
+      specialistName: "Акимова Мария Петровна",
+      poligrafologistName: "Сидорова Анна Михайловна",
       specialistId: 2,
       extendedProps: {
         date: "2025-08-08",
@@ -55,7 +58,8 @@ const initialState: CalendarState = {
       start: new Date("2025-08-12T10:00:00"),
       end: new Date("2025-08-12T14:00:00"),
       slotDuration: "10:00-14:00",
-      specialistName: "hr",
+      specialistName: "Акимова Мария Петровна",
+      poligrafologistName: "Васильева Елена Сергеевна",
       specialistId: 2,
       extendedProps: {
         date: "2025-08-12",
@@ -68,7 +72,8 @@ const initialState: CalendarState = {
       start: new Date("2025-08-14T09:00:00"),
       end: new Date("2025-08-14T13:00:00"),
       slotDuration: "09:00-13:00",
-      specialistName: "hr",
+      specialistName: "Акимова Мария Петровна",
+      poligrafologistName: "Смирнов Константин Евгеньевич",
       specialistId: 2,
       extendedProps: {
         date: "2025-08-14",
@@ -81,7 +86,8 @@ const initialState: CalendarState = {
       start: new Date("2025-08-18T10:00:00"),
       end: new Date("2025-08-18T14:00:00"),
       slotDuration: "10:00-14:00",
-      specialistName: "HR Кузнецова",
+      specialistName: "Кузнецова Мария Владимировна",
+      poligrafologistName: "Никитин Артем Олегович",
       specialistId: 3,
       extendedProps: {
         date: "2025-08-18",
@@ -94,7 +100,8 @@ const initialState: CalendarState = {
       start: new Date("2025-08-21T09:00:00"),
       end: new Date("2025-08-21T13:00:00"),
       slotDuration: "09:00-13:00",
-      specialistName: "HR Иванова",
+      specialistName: "Сидорова Анна Михайловна",
+      poligrafologistName: "Морозова Дарья Александровна",
       specialistId: 4,
       extendedProps: {
         date: "2025-08-21",
@@ -107,7 +114,8 @@ const initialState: CalendarState = {
       start: new Date("2025-08-27T10:00:00"),
       end: new Date("2025-08-27T14:00:00"),
       slotDuration: "10:00-14:00",
-      specialistName: "HR Петрова",
+      specialistName: "Петров Алексей Иванович",
+      poligrafologistName: "Смирнов Константин Евгеньевич",
       specialistId: 1,
       extendedProps: {
         date: "2025-08-27",
@@ -115,6 +123,7 @@ const initialState: CalendarState = {
       },
     },
   ],
+
 
   searchTerm: "",
   currentEvent: {} as CalendarEvent,

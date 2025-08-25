@@ -62,7 +62,7 @@ export const navItemsByRole = {
     },
     {
       path: ERoutesPath.HOME_CANDIDATES_CURATOR,
-      label: ElokalesKeys.RECORDS,
+      label: ElokalesKeys.INTERVIEWEES,
       icon: <FiUsers />,
     },
     {
@@ -73,11 +73,6 @@ export const navItemsByRole = {
     {
       path: ERoutesPath.HOME_POLYGRAPHERS,
       label: ElokalesKeys.ADD_POLYGRAPH,
-      icon: <AiOutlineUserAdd />,
-    },
-    {
-      path: ERoutesPath.HOME_ADD_CANDIDATE,
-      label: ElokalesKeys.ADD_CANDIDATE,
       icon: <AiOutlineUserAdd />,
     },
   ],
