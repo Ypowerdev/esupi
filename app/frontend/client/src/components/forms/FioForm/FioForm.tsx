@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormLabel } from "../FormLabel";
 import { DepartmentNode } from "@/features/departments/departmentsApi";
+import { useEffect, useMemo } from "react";
 
 interface FioFormProps {
   isEdit?: boolean;
@@ -71,6 +72,29 @@ export const FioForm = ({
   const resumeOptions = watch("resumeOption");
   const commentType = watch("commentType");
   const selectedSlot = watch("slotDuration");
+  const depName = watch("department");
+  const selectedDepartment = useMemo(
+    () =>
+      Array.isArray(departments)
+        ? departments.find((d) => d.name === depName) ?? null
+        : null,
+    [departments, depName]
+  );
+  const institutionOptions = useMemo(
+    () =>
+      (selectedDepartment?.children ?? []).map((child) => ({
+        id: child.id,
+        name: child.name,
+      })),
+    [selectedDepartment]
+  );
+  useEffect(() => {
+    const current = watch("institutionType");
+    const exists = institutionOptions.some((o) => o.name === current);
+    if (!exists) {
+      setValue("institutionType", "");
+    }
+  }, [institutionOptions, setValue, watch]);
   const canAddTimeSlot = userRoles.some(
     (role) => role === "ROLE_CURATOR" || role === "ROLE_ADMIN"
   );
@@ -224,12 +248,33 @@ export const FioForm = ({
                   <FormLabel htmlFor="institutionType">
                     Тип учреждения
                   </FormLabel>
-                  <input
-                    type="text"
-                    className="w-full px-3 py-2 border rounded-md"
-                    placeholder="ГБУ, ПО, РАНО и т.д."
+                  <Select
                     {...register("institutionType")}
-                  />
+                    value={watch("institutionType")}
+                    onValueChange={(value) =>
+                      setValue("institutionType", value, {
+                        shouldValidate: true,
+                      })
+                    }
+                    disabled={!selectedDepartment}
+                  >
+                    <SelectTrigger className="w-full px-3 py-2 border-2 border-black-800 rounded-md focus:ring-5">
+                      <SelectValue placeholder="Выберите тип учреждения" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {institutionOptions.length === 0 ? (
+                        <div className="px-3 py-2 text-sm text-gray-500">
+                          Нет вариантов
+                        </div>
+                      ) : (
+                        institutionOptions.map((opt) => (
+                          <SelectItem key={opt.id} value={opt.name}>
+                            {opt.name}
+                          </SelectItem>
+                        ))
+                      )}
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
               <div className="mb-1 flex gap-4">
