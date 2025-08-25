@@ -8,7 +8,8 @@ export enum ElokalesKeys {
   RECORDS = "Записи кандидатов",
   AVAILABILITY = "Доступность",
   AVAILABILITY_WITH_NOTE = "Доступность (записей в неделю)",
-
+  POLYGRAPHOLOG = "Полиграфолог",
+  HR_SPECIALIST = "HR специалист",
   ADD_HR = "Добавить HR-специалиста",
   ADD_POLYGRAPH = "Добавить полиграфолога",
   ADD_CANDIDATE = "Добавить кандидата",

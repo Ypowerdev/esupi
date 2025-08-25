@@ -62,7 +62,7 @@ export const navItemsByRole = {
     },
     {
       path: ERoutesPath.HOME_CANDIDATES_CURATOR,
-      label: ElokalesKeys.RECORDS,
+      label: ElokalesKeys.INTERVIEWEES,
       icon: <FiUsers />,
     },
     {
