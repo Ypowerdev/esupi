@@ -14,7 +14,7 @@ export interface CalendarEvent {
   slotDuration: string;
   specialistId?: number;
   specialistName: string;
-  poligrafologistName?: string;
+  poligrafologistName: string;
 
   // Поля должности (Плановый + Входной + Перевод)
   department?: string;
