@@ -15,6 +15,7 @@ import { schema } from "./shema/shema";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormLabel } from "../FormLabel";
+import { DepartmentNode } from "@/features/departments/departmentsApi";
 
 interface FioFormProps {
   isEdit?: boolean;
@@ -22,6 +23,7 @@ interface FioFormProps {
   slots?: string[];
   slotsForSB?: string[];
   userRoles: string[];
+  departments?: DepartmentNode[];
   types: string[];
   entrySubtype: string[];
   setShowAddSlotModal: (value: boolean) => void;
@@ -34,6 +36,7 @@ export const FioForm = ({
   slots,
   slotsForSB,
   types,
+  departments,
   entrySubtype,
   isEdit = false,
   userRoles,
@@ -54,6 +57,7 @@ export const FioForm = ({
       fullName: event?.title ?? "",
       slotDuration: event?.slotDuration ?? "",
       recordType: event?.recordType ?? "",
+      department: event?.department ?? "",
       extendedProps: {
         date: event?.extendedProps?.date ?? "",
         phone: event?.extendedProps?.phone ?? "",
@@ -196,12 +200,25 @@ export const FioForm = ({
               <div className="mb-1 flex gap-4">
                 <div className="w-1/2">
                   <FormLabel htmlFor="department">Департамент</FormLabel>
-                  <input
-                    type="text"
-                    className="w-full px-3 py-2 border rounded-md"
-                    placeholder="Введите департамент"
+                  <Select
                     {...register("department")}
-                  />
+                    value={watch("department")}
+                    onValueChange={(value) =>
+                      setValue("department", value, { shouldValidate: true })
+                    }
+                  >
+                    <SelectTrigger className="w-full px-3 py-2 border-2 border-black-800 rounded-md focus:ring-5">
+                      <SelectValue placeholder="Выберите департамент" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Array.isArray(departments) &&
+                        departments.map((dep) => (
+                          <SelectItem key={dep.id} value={dep.name}>
+                            {dep.name}
+                          </SelectItem>
+                        ))}
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div className="w-1/2">
                   <FormLabel htmlFor="institutionType">

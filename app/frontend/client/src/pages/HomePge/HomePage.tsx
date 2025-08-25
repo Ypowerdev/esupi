@@ -55,13 +55,8 @@ export default function HomePage() {
   const [showAddSlotModal, setShowAddSlotModal] = useState(false);
   const [pendingEventClick, setPendingEventClick] =
     useState<EventClickArg | null>(null);
-  const {
-    data: departments,
+  const { data: departments, error, refetch } = useGetDepartmentsQuery();
 
-    error,
-    refetch,
-  } = useGetDepartmentsQuery();
-  console.log("dep", departments);
   const mockUserId = 2;
   const mockDepartmentId = 3;
   const weeklyLimit = useAppSelector((state) =>
@@ -252,6 +247,7 @@ export default function HomePage() {
           setShowAddSlotModal={setShowAddSlotModal}
           onSubmit={handleAddEvent}
           onCancel={() => setAddEventModal(false)}
+          departments={departments}
         />
       </Modal>
       {calendarView === "dayGridWeek" && (
@@ -271,6 +267,7 @@ export default function HomePage() {
             setShowAddSlotModal={setShowAddSlotModal}
             onSubmit={handleEditEvent}
             onCancel={() => setEditEventModal(false)}
+            departments={departments}
           />
         </Modal>
       )}
