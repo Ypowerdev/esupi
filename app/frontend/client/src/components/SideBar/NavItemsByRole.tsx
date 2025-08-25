@@ -75,11 +75,6 @@ export const navItemsByRole = {
       label: ElokalesKeys.ADD_POLYGRAPH,
       icon: <AiOutlineUserAdd />,
     },
-    {
-      path: ERoutesPath.HOME_ADD_CANDIDATE,
-      label: ElokalesKeys.ADD_CANDIDATE,
-      icon: <AiOutlineUserAdd />,
-    },
   ],
   ROLE_POLYGRAPHOLOGIST: [
     {
