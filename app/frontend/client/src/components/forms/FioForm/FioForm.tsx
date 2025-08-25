@@ -318,7 +318,7 @@ export const FioForm = ({
                       checked={watch("resumeOption") === "link"}
                       onChange={() => setValue("resumeOption", "link")}
                     />
-                    <span className="text-sm">Ссылка</span>
+                    <span className="ml-3 text-sm">Ссылка</span>
                   </FormLabel>
 
                   <FormLabel className="flex items-center gap-2">
@@ -329,7 +329,7 @@ export const FioForm = ({
                       checked={watch("resumeOption") === "file"}
                       onChange={() => setValue("resumeOption", "file")}
                     />
-                    <span className="text-sm">Файл</span>
+                    <span className="text-sm ml-3">Файл</span>
                   </FormLabel>
                 </div>
 
@@ -375,7 +375,7 @@ export const FioForm = ({
                         )
                       }
                     />
-                    <span>От HR</span>
+                    <span className="ml-3">От HR</span>
                   </FormLabel>
                   <FormLabel className="flex items-center gap-2">
                     <input
@@ -388,7 +388,7 @@ export const FioForm = ({
                         )
                       }
                     />
-                    <span>От СБ</span>
+                    <span className="ml-3">От СБ</span>
                   </FormLabel>
                 </div>
               </div>
