@@ -32,6 +32,7 @@ import { Calendar } from "@/components/Calendar/Calendar";
 import { AddSlotForm } from "@/components/forms/AddSlotForm/AddSlotForm";
 import { selectHrSpecialists } from "@/features/hrSpecialists/hrSpecialistsSlice";
 import { selectWeeklyLimit } from "@/features/availableRecords/availableRecords";
+import { useGetDepartmentsQuery } from "@/features/departments/departmentsApi";
 
 const slots = ["09:00-13:00", "10:00-14:00", "13:00-17:00", "14:00-18:00"];
 const slotForSB = ["09:00-18:00"];
@@ -54,7 +55,13 @@ export default function HomePage() {
   const [showAddSlotModal, setShowAddSlotModal] = useState(false);
   const [pendingEventClick, setPendingEventClick] =
     useState<EventClickArg | null>(null);
+  const {
+    data: departments,
 
+    error,
+    refetch,
+  } = useGetDepartmentsQuery();
+  console.log("dep", departments);
   const mockUserId = 2;
   const mockDepartmentId = 3;
   const weeklyLimit = useAppSelector((state) =>
