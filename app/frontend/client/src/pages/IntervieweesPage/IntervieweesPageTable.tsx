@@ -19,6 +19,7 @@ import {
   MdWarningAmber,
   MdCalendarMonth,
 } from "react-icons/md";
+import { BiSolidError } from "react-icons/bi";
 import { FiCheckCircle } from "react-icons/fi";
 import { ElokalesKeys } from "@/shared/Enums/ElokalesKeys";
 import { formatDateOrDash, getInitials } from "@/lib/utils";
@@ -42,20 +43,25 @@ const columns: ITableHeaderColumn[] = [
   //   align: "left",
   // },
   { id: ECommonFields.PHONE, label: ElokalesKeys.PHONE, align: "left" },
-  // {
-  //   id: ECommonFields.HR_SPECIALIST,
-  //   label: ElokalesKeys.HR_SPECIALIST,
-  //   align: "left",
-  // },
-  // {
-  //   id: ECommonFields.POLYGRAPHOLOG,
-  //   label: ElokalesKeys.POLYGRAPHOLOG,
-  //   align: "left",
-  // },
+  {
+    id: ECommonFields.HR_SPECIALIST,
+    label: ElokalesKeys.HR_SPECIALIST,
+    align: "left",
+  },
+  {
+    id: ECommonFields.POLYGRAPHOLOG,
+    label: ElokalesKeys.POLYGRAPHOLOG,
+    align: "left",
+  },
   { id: ECommonFields.STATUS, label: ElokalesKeys.STATUS, align: "left" },
 ];
 
 const statusOptions = [
+  {
+    value: ECommonFields.CANCELED,
+    label: ElokalesKeys.STATUS_CANCELED,
+    icon: <BiSolidError className="h-5 w-5 text-red-500" />,
+  },
   {
     value: ECommonFields.SCHEDULED,
     label: ElokalesKeys.STATUS_SCHEDULED,
@@ -134,16 +140,16 @@ export const IntervieweesPageTable = ({
               <TableCell className="border px-4 py-2 text-sm">
                 {employee.phone || "—"}
               </TableCell>
-              {/* {isPrivileged && (
+              {isPrivileged && (
                 <TableCell className="border px-4 py-2 text-sm">
-                  {getInitials(employee.specialistName)}
+                  {getInitials(employee.hrFullName ?? "")}
                 </TableCell>
               )}
               {isPrivileged && (
                 <TableCell className="border px-4 py-2 text-sm">
-                  {getInitials(employee.poligrafologistName)}
+                  {getInitials(employee.polygraphistFullName ?? "")}
                 </TableCell>
-              )} */}
+              )}
 
               <TableCell className="border px-4 py-2 text-center ">
                 <Select
