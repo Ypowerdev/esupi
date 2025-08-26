@@ -41,7 +41,6 @@ const entrySubtype = ["Внутренний", "Внешний"];
 
 export default function HomePage() {
   const { user } = useAuth();
-  console.log("user", user);
   const dispatch = useAppDispatch();
   const events = useAppSelector(selectEvents);
   const currentEvent = useAppSelector(selectCurrentEvent);
@@ -55,6 +54,8 @@ export default function HomePage() {
   const [showAddSlotModal, setShowAddSlotModal] = useState(false);
   const [pendingEventClick, setPendingEventClick] =
     useState<EventClickArg | null>(null);
+  const isPrivileged =
+    user?.username === "admin" || user?.username === "curator";
   const { data: departments, error, refetch } = useGetDepartmentsQuery();
 
   const mockUserId = 2;
@@ -70,6 +71,7 @@ export default function HomePage() {
   if (!user) return <Redirect to="/" />;
 
   const hrSpecialists = useAppSelector(selectHrSpecialists);
+
   const getSlotsForHR = (hrId: number, date: string) => {
     const hr = hrSpecialists.find((s) => s.id === hrId);
     if (!hr) return slots;
@@ -316,30 +318,34 @@ export default function HomePage() {
                 <span>{getFormattedDate(currentEvent!.start)}</span>
               </div>
             </div>
+            {isPrivileged && (
+              <div>
+                <div className="block text-sm font-medium text-gray-700 mb-1">
+                  HR-специалист:
+                </div>
+                <input
+                  type="text"
+                  disabled={true}
+                  className="w-full  text-gray-600 px-3  py-2 border rounded-md mb-1"
+                  placeholder="нет данных"
+                  value={currentEvent.specialistName}
+                />
+              </div>
+            )}
 
-            <div>
-              <div className="block text-sm font-medium text-gray-700 mb-1">
-                HR-специалист:
+            {isPrivileged && (
+              <div>
+                <div className="block text-sm font-medium text-gray-700 mb-1">
+                  Полиграфологист:
+                </div>
+                <input
+                  type="text"
+                  disabled={true}
+                  className="w-full  text-gray-600 px-3  py-2 border rounded-md mb-1"
+                  value={currentEvent.poligrafologistName}
+                />
               </div>
-              <input
-                type="text"
-                disabled={true}
-                className="w-full  text-gray-600 px-3  py-2 border rounded-md mb-1"
-                placeholder="нет данных"
-                value={currentEvent.specialistName}
-              />
-            </div>
-            <div>
-              <div className="block text-sm font-medium text-gray-700 mb-1">
-                Полиграфологист:
-              </div>
-              <input
-                type="text"
-                disabled={true}
-                className="w-full  text-gray-600 px-3  py-2 border rounded-md mb-1"
-                value={currentEvent.poligrafologistName}
-              />
-            </div>
+            )}
             {!!currentEvent.hrComment && (
               <div>
                 <div className="block text-sm font-medium text-gray-700 mb-1">
