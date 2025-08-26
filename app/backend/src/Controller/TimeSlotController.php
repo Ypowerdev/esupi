@@ -18,10 +18,6 @@ final class TimeSlotController extends AbstractController
         #[CurrentUser] ?User $currentUser,
         TimeSlotRepository $timeSlotRepository
     ): Response {
-          /*  if (!$currentUser) {
-                return new JsonResponse(['status' => 'Пользователь не авторизован'], 401);
-            }*/
-
             $timeSlots = $timeSlotRepository->findAll();
 
             $timeSlotsArray = array_map(fn(TimeSlot $t) => [

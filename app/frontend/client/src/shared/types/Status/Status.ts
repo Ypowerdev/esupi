@@ -1,9 +1,9 @@
 export type Status =
-  | "completed"
-  | "no-report"
-  | "no-decision"
-  | "scheduled"
-  | undefined;
+| 'scheduled'
+| 'completed'
+| 'canceled'
+| 'no-decision'
+  | 'no-report';
 
 export interface StatusIconProps {
   status?: Status;

@@ -18,6 +18,7 @@ export enum ECommonFields {
   MAX_CLIENTS = "maxClients",
   SCHEDULE = "schedule",
   SCHEDULED = "scheduled",
+  CANCELED = "canceled",
   SLOT_DURATION = "slotDuration",
   COMPLETED = "completed",
   NO_REPORT = "no-report",

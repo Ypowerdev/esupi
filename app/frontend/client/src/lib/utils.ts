@@ -164,3 +164,9 @@ export function getEventsCountByWeekForHr(events: any[], hrId: number) {
 
   return countByWeek;
 }
+
+export const normalizeDate = (d: string) => {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(d)) return d; 
+  const [dd, mm, yyyy] = d.split(".");
+  return `${yyyy}-${mm}-${dd}`;
+};

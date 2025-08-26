@@ -36,7 +36,8 @@ final class IntervieweesController extends AbstractController
 
         } elseif ($security->isGranted('ROLE_HR')) {
             $scheduledCandidates = $examRepo->findCandidatesForHr($user->getId());
-
+        } elseif ($security->isGranted('ROLE_POLYGRAPHOLOGIST')) {
+            $scheduledCandidates = $examRepo->findCandidatesForPoly($user->getId());
         } else {
             return $this->json(['error' => 'Forbidden'], 403);
         }

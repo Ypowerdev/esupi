@@ -8,13 +8,13 @@ export interface CalendarEvent {
   recordType?: string;
   email?: string;
   extendedProps: {
-    date: string;
+    birthDate: string;
     phone: string;
   };
   slotDuration: string;
   specialistId?: number;
-  specialistName: string;
-  poligrafologistName: string;
+  hrFullName?: string;
+  polygraphistFullName?: string;
 
   // Поля должности (Плановый + Входной + Перевод)
   department?: string;
@@ -29,8 +29,7 @@ export interface CalendarEvent {
   // Только для "Входной"
   resumeFile?: File | null;
   resumeLink?: string;
-  hrComment?: string;
-  sbComment?: string;
+  comment?: string;
   status?: Status;
 }
 

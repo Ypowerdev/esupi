@@ -19,12 +19,13 @@ import {
   MdWarningAmber,
   MdCalendarMonth,
 } from "react-icons/md";
+import { BiSolidError } from "react-icons/bi";
 import { FiCheckCircle } from "react-icons/fi";
 import { ElokalesKeys } from "@/shared/Enums/ElokalesKeys";
 import { formatDateOrDash, getInitials } from "@/lib/utils";
 import { ECommonFields } from "@/shared/Enums/ECommonFields";
 import { useAuth } from "@/hooks/use-auth";
-import { Employee } from "@/features/interviewees/IntervieweesApi";
+import { Employee } from "@/shared/types/Employees/Employees";
 
 const columns: ITableHeaderColumn[] = [
   {
@@ -34,28 +35,34 @@ const columns: ITableHeaderColumn[] = [
     align: "center",
   },
   { id: ECommonFields.FULL_NAME, label: ElokalesKeys.FULLNAME, align: "left" },
-  { id: ECommonFields.TIME, label: ElokalesKeys.TIME, align: "left" },
   { id: ECommonFields.DATE, label: ElokalesKeys.DATE, align: "left" },
-  // {
-  //   id: ECommonFields.BIRTH_DATE,
-  //   label: ElokalesKeys.BIRTH_DATE,
-  //   align: "left",
-  // },
+  { id: ECommonFields.TIME, label: ElokalesKeys.TIME, align: "left" },
+
+  {
+    id: ECommonFields.BIRTH_DATE,
+    label: ElokalesKeys.BIRTH_DATE,
+    align: "left",
+  },
   { id: ECommonFields.PHONE, label: ElokalesKeys.PHONE, align: "left" },
-  // {
-  //   id: ECommonFields.HR_SPECIALIST,
-  //   label: ElokalesKeys.HR_SPECIALIST,
-  //   align: "left",
-  // },
-  // {
-  //   id: ECommonFields.POLYGRAPHOLOG,
-  //   label: ElokalesKeys.POLYGRAPHOLOG,
-  //   align: "left",
-  // },
+  {
+    id: ECommonFields.HR_SPECIALIST,
+    label: ElokalesKeys.HR_SPECIALIST,
+    align: "left",
+  },
+  {
+    id: ECommonFields.POLYGRAPHOLOG,
+    label: ElokalesKeys.POLYGRAPHOLOG,
+    align: "left",
+  },
   { id: ECommonFields.STATUS, label: ElokalesKeys.STATUS, align: "left" },
 ];
 
 const statusOptions = [
+  {
+    value: ECommonFields.CANCELED,
+    label: ElokalesKeys.STATUS_CANCELED,
+    icon: <BiSolidError className="h-5 w-5 text-red-500" />,
+  },
   {
     value: ECommonFields.SCHEDULED,
     label: ElokalesKeys.STATUS_SCHEDULED,
@@ -117,33 +124,34 @@ export const IntervieweesPageTable = ({
               className="even:bg-gray-50"
             >
               <TableCell className="border px-4 py-2 text-sm">
-                {idx + 1}
+                {employee.id}
               </TableCell>
               <TableCell className="border px-4 py-2 text-sm">
                 {employee.fullName}
               </TableCell>
               <TableCell className="border px-4 py-2 text-sm">
-                {employee.time}
+                {employee.date}
               </TableCell>
               <TableCell className="border px-4 py-2 text-sm">
-                {employee.examination_date}
+                {employee.slotDuration}
               </TableCell>
-              {/* <TableCell className="border px-4 py-2 text-sm">
-                {formatDateOrDash(employee?.extendedProps?.date)}
-              </TableCell> */}
+
+              <TableCell className="border px-4 py-2 text-sm">
+                {formatDateOrDash(employee.birthDate)}
+              </TableCell>
               <TableCell className="border px-4 py-2 text-sm">
                 {employee.phone || "—"}
               </TableCell>
-              {/* {isPrivileged && (
+              {isPrivileged && (
                 <TableCell className="border px-4 py-2 text-sm">
-                  {getInitials(employee.specialistName)}
+                  {getInitials(employee.hrFullName ?? "")}
                 </TableCell>
               )}
               {isPrivileged && (
                 <TableCell className="border px-4 py-2 text-sm">
-                  {getInitials(employee.poligrafologistName)}
+                  {getInitials(employee.polygraphistFullName ?? "")}
                 </TableCell>
-              )} */}
+              )}
 
               <TableCell className="border px-4 py-2 text-center ">
                 <Select

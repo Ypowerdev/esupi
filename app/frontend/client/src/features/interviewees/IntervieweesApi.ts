@@ -1,15 +1,7 @@
 import { API_BASE_URL } from "@/shared/consts/api";
+import { Employee } from "@/shared/types/Employees/Employees";
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
-export type Employee = {
-  fullName: string;
-  email: string;
-  examination_date: string;
-  id: number;
-  phone: string;
-  status: "scheduled" | "completed" | "canceled";
-  time: string;
-};
 
 export type EmployeeResponse = {
   status: boolean;

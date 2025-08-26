@@ -7,10 +7,13 @@ export interface FormData {
   entrySubtype?: string[];
   fullName: string;
   email: string;
+  date: string;
   extendedProps: {
-    date: string;
+    birthDate: string;
     phone: string;
   };
+  hrFullName: string;
+  polygraphistFullName: string;
   slotDuration: string;
   department?: string;
   institutionType?: string;
@@ -24,8 +27,8 @@ export interface FormData {
   resumeLink?: string;
   resumeFile?: File | null;
   commentType?: "sb" | "hr";
-  hrComment?: string;
-  sbComment?: string;
+  comment?: string;
+
 }
 export interface CloseEventFormData {
   comment: string;

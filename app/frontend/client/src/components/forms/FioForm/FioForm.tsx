@@ -15,8 +15,14 @@ import { schema } from "./shema/shema";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormLabel } from "../FormLabel";
-import { DepartmentNode } from "@/features/departments/departmentsApi";
 import { useEffect, useMemo } from "react";
+import { DepartmentNode } from "@/shared/types/Department/Department";
+import { useGetExaminationTypesQuery } from "@/features/examinationTypes/examinationTypesApi";
+
+interface TestingType {
+  label: string;
+  value: string;
+}
 
 interface FioFormProps {
   isEdit?: boolean;
@@ -25,7 +31,7 @@ interface FioFormProps {
   slotsForSB?: string[];
   userRoles: string[];
   departments?: DepartmentNode[];
-  types: string[];
+  types: TestingType[];
   entrySubtype: string[];
   setShowAddSlotModal: (value: boolean) => void;
   onSubmit: (data: FormData) => void;
@@ -56,11 +62,12 @@ export const FioForm = ({
     resolver: zodResolver(schema),
     defaultValues: {
       fullName: event?.title ?? "",
+      date: event?.start ? getFormattedDate(event.start) : "",
       slotDuration: event?.slotDuration ?? "",
       recordType: event?.recordType ?? "",
       department: event?.department ?? "",
       extendedProps: {
-        date: event?.extendedProps?.date ?? "",
+        birthDate: event?.extendedProps?.birthDate ?? "",
         phone: event?.extendedProps?.phone ?? "",
       },
       resumeOption: "link",
@@ -68,11 +75,16 @@ export const FioForm = ({
     },
   });
 
+  const {
+    data: examinationTypes,
+    isLoading,
+    error,
+  } = useGetExaminationTypesQuery();
   const recordType = watch("recordType");
   const resumeOptions = watch("resumeOption");
-  const commentType = watch("commentType");
   const selectedSlot = watch("slotDuration");
   const depName = watch("department");
+
   const selectedDepartment = useMemo(
     () =>
       Array.isArray(departments)
@@ -80,6 +92,7 @@ export const FioForm = ({
         : null,
     [departments, depName]
   );
+
   const institutionOptions = useMemo(
     () =>
       (selectedDepartment?.children ?? []).map((child) => ({
@@ -88,6 +101,7 @@ export const FioForm = ({
       })),
     [selectedDepartment]
   );
+
   useEffect(() => {
     const current = watch("institutionType");
     const exists = institutionOptions.some((o) => o.name === current);
@@ -125,8 +139,8 @@ export const FioForm = ({
                 <SelectContent>
                   {Array.isArray(types) &&
                     types.map((type) => (
-                      <SelectItem key={type} value={type}>
-                        {type}
+                      <SelectItem key={type.label} value={type.label}>
+                        {type.label}
                       </SelectItem>
                     ))}
                 </SelectContent>
@@ -170,28 +184,32 @@ export const FioForm = ({
         recordType === "Перевод" ||
         "Служебное расследование") && (
         <>
-          {!isEdit && (
+          {recordType && !isEdit && (
             <>
               <div className="mb-4 h-[70px]">
                 <FormLabel
                   htmlFor="date"
                   isRequired={true}
-                  isError={errors.extendedProps?.date}
+                  isError={errors.extendedProps?.birthDate}
                 >
                   Дата рождения
                 </FormLabel>
                 <DateInput
-                  {...register("extendedProps.date")}
-                  value={watch("extendedProps.date") ?? ""}
+                  {...register("extendedProps.birthDate")}
+                  value={watch("extendedProps.birthDate") ?? ""}
                   onDateChange={(date) =>
-                    setValue("extendedProps.date", getFormattedDate(date), {
-                      shouldValidate: true,
-                    })
+                    setValue(
+                      "extendedProps.birthDate",
+                      getFormattedDate(date),
+                      {
+                        shouldValidate: true,
+                      }
+                    )
                   }
                 />
-                {errors.extendedProps?.date && (
+                {errors.extendedProps?.birthDate && (
                   <p className="mt-0.25 text-xs text-red-500">
-                    {errors.extendedProps.date.message}
+                    {errors.extendedProps.birthDate.message}
                   </p>
                 )}
               </div>
@@ -231,23 +249,59 @@ export const FioForm = ({
                 <div className="mb-2 flex gap-4">
                   <div className="w-1/2">
                     <FormLabel htmlFor="department">Департамент</FormLabel>
-                    <input
-                      type="text"
-                      id="department"
-                      className="w-full px-3 py-2 border rounded-md"
-                      placeholder="Введите департамент"
+                    <Select
                       {...register("department")}
-                    />
+                      value={watch("department")}
+                      onValueChange={(value) =>
+                        setValue("department", value, {
+                          shouldValidate: true,
+                        })
+                      }
+                    >
+                      <SelectTrigger className="w-full px-3 py-2 border-2 border-black-800 rounded-md focus:ring-5">
+                        <SelectValue placeholder="Выберите департамент" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {Array.isArray(departments) &&
+                          departments.map((dep) => (
+                            <SelectItem key={dep.id} value={dep.name}>
+                              {dep.name}
+                            </SelectItem>
+                          ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                   <div className="w-1/2">
-                    <FormLabel htmlFor="institutionType">ГБУ</FormLabel>
-                    <input
-                      type="text"
-                      id="institutionType"
-                      className="w-full px-3 py-2 border rounded-md"
-                      placeholder="ГБУ, ПО, РАНО и т.д."
+                    <FormLabel htmlFor="institutionType">
+                      Тип учреждениия
+                    </FormLabel>
+                    <Select
                       {...register("institutionType")}
-                    />
+                      value={watch("institutionType")}
+                      onValueChange={(value) =>
+                        setValue("institutionType", value, {
+                          shouldValidate: true,
+                        })
+                      }
+                      disabled={!selectedDepartment}
+                    >
+                      <SelectTrigger className="w-full px-3 py-2 border-2 border-black-800 rounded-md focus:ring-5">
+                        <SelectValue placeholder="Выберите тип учреждения" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {institutionOptions.length === 0 ? (
+                          <div className="px-3 py-2 text-sm text-gray-500">
+                            Нет вариантов
+                          </div>
+                        ) : (
+                          institutionOptions.map((opt) => (
+                            <SelectItem key={opt.id} value={opt.name}>
+                              {opt.name}
+                            </SelectItem>
+                          ))
+                        )}
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
 
@@ -275,7 +329,7 @@ export const FioForm = ({
                 </div>
               </fieldset>
               {recordType === "Перевод" && (
-                <fieldset className="mb-6 border rounded-md p-4">
+                <fieldset className="mb-2 border rounded-md p-4">
                   <legend className="px-2 font-semibold text-gray-700">
                     Новая позиция
                   </legend>
@@ -283,23 +337,59 @@ export const FioForm = ({
                   <div className="mb-2 flex gap-4">
                     <div className="w-1/2">
                       <FormLabel htmlFor="newDepartment">Департамент</FormLabel>
-                      <input
-                        type="text"
-                        id="newDepartment"
-                        className="w-full px-3 py-2 border rounded-md"
-                        placeholder="Введите департамент"
+                      <Select
                         {...register("newDepartment")}
-                      />
+                        value={watch("newDepartment")}
+                        onValueChange={(value) =>
+                          setValue("newDepartment", value, {
+                            shouldValidate: true,
+                          })
+                        }
+                      >
+                        <SelectTrigger className="w-full px-3 py-2 border-2 border-black-800 rounded-md focus:ring-5">
+                          <SelectValue placeholder="Выберите департамент" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {Array.isArray(departments) &&
+                            departments.map((dep) => (
+                              <SelectItem key={dep.id} value={dep.name}>
+                                {dep.name}
+                              </SelectItem>
+                            ))}
+                        </SelectContent>
+                      </Select>
                     </div>
                     <div className="w-1/2">
-                      <FormLabel htmlFor="newInstitutionType">ГБУ</FormLabel>
-                      <input
-                        type="text"
-                        id="newInstitutionType"
-                        className="w-full px-3 py-2 border rounded-md"
-                        placeholder="ГБУ, ПО, РАНО и т.д."
+                      <FormLabel htmlFor="newInstitutionType">
+                        Тип учреждениия
+                      </FormLabel>
+                      <Select
                         {...register("newInstitutionType")}
-                      />
+                        value={watch("newInstitutionType")}
+                        onValueChange={(value) =>
+                          setValue("newInstitutionType", value, {
+                            shouldValidate: true,
+                          })
+                        }
+                        disabled={!selectedDepartment}
+                      >
+                        <SelectTrigger className="w-full px-3 py-2 border-2 border-black-800 rounded-md focus:ring-5">
+                          <SelectValue placeholder="Выберите тип учреждения" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {institutionOptions.length === 0 ? (
+                            <div className="px-3 py-2 text-sm text-gray-500">
+                              Нет вариантов
+                            </div>
+                          ) : (
+                            institutionOptions.map((opt) => (
+                              <SelectItem key={opt.id} value={opt.name}>
+                                {opt.name}
+                              </SelectItem>
+                            ))
+                          )}
+                        </SelectContent>
+                      </Select>
                     </div>
                   </div>
 
@@ -391,62 +481,36 @@ export const FioForm = ({
 
               <div className="mb-2">
                 <FormLabel>Комментарий</FormLabel>
-                <div className="flex gap-4">
-                  <FormLabel className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={commentType === "hr"}
-                      onChange={() =>
-                        setValue(
-                          "commentType",
-                          commentType === "hr" ? undefined : "hr"
-                        )
-                      }
-                    />
-                    <span className="ml-3">От HR</span>
-                  </FormLabel>
-                  <FormLabel className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={commentType === "sb"}
-                      onChange={() =>
-                        setValue(
-                          "commentType",
-                          commentType === "sb" ? undefined : "sb"
-                        )
-                      }
-                    />
-                    <span className="ml-3">От СБ</span>
-                  </FormLabel>
-                </div>
               </div>
 
-              {commentType === "hr" && (
-                <div className="mb-4">
-                  <Textarea
-                    {...register("hrComment")}
-                    className="w-full px-3 py-2 border rounded-md"
-                    rows={3}
-                    placeholder="Комментарий от HR"
-                  />
-                </div>
-              )}
-
-              {commentType === "sb" && (
-                <div className="mb-4">
-                  <Textarea
-                    {...register("sbComment")}
-                    className="w-full px-3 py-2 border rounded-md"
-                    rows={3}
-                    placeholder="Комментарий от СБ"
-                  />
-                </div>
-              )}
+              <div className="mb-4">
+                <Textarea
+                  {...register("comment")}
+                  className="w-full px-3 py-2 border rounded-md"
+                  rows={3}
+                  placeholder="Комментарий"
+                />
+              </div>
             </>
           )}
         </>
       )}
-
+      {isEdit && (
+        <div className="mb-2 min-h-min">
+          <FormLabel isRequired={true} isError={errors.slotDuration}>
+            Дата записи
+          </FormLabel>
+          <DateInput
+            {...register("date")}
+            value={watch("date")}
+            onDateChange={(date) =>
+              setValue("date", getFormattedDate(date), {
+                shouldValidate: true,
+              })
+            }
+          />
+        </div>
+      )}
       <div className="mb-1 min-h-min">
         <FormLabel isRequired={true} isError={errors.slotDuration}>
           Время записи
