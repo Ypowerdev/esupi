@@ -364,7 +364,7 @@ export default function HomePage() {
                 />
               </div>
             )}
-            {!!currentEvent.hrComment && (
+            {!!currentEvent.comment && (
               <div>
                 <div className="block text-sm font-medium text-gray-700 mb-1">
                   Комментарий:
@@ -373,7 +373,7 @@ export default function HomePage() {
                   className="w-full text-gray-600 px-3 py-2 border rounded-md min-h-28 max-h-96"
                   disabled={true}
                   rows={3}
-                  value={currentEvent?.hrComment}
+                  value={currentEvent?.comment}
                 />
               </div>
             )}

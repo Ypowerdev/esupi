@@ -29,8 +29,7 @@ export interface CalendarEvent {
   // Только для "Входной"
   resumeFile?: File | null;
   resumeLink?: string;
-  hrComment?: string;
-  sbComment?: string;
+  comment?: string;
   status?: Status;
 }
 

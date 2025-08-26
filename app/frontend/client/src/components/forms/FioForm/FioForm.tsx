@@ -18,16 +18,11 @@ import { FormLabel } from "../FormLabel";
 import { DepartmentNode } from "@/features/departments/departmentsApi";
 import { useEffect, useMemo } from "react";
 
-export type TestingTypeValue =
-  | "planned"
-  | "entry"
-  | "transfer"
-  | "internal_investigation";
-
 interface TestingType {
   label: string;
-  value: TestingTypeValue;
+  value: string;
 }
+
 interface FioFormProps {
   isEdit?: boolean;
   event?: CalendarEvent;
@@ -79,6 +74,7 @@ export const FioForm = ({
   });
 
   const recordType = watch("recordType");
+
   const resumeOptions = watch("resumeOption");
   const commentType = watch("commentType");
   const selectedSlot = watch("slotDuration");
@@ -135,7 +131,7 @@ export const FioForm = ({
                 <SelectContent>
                   {Array.isArray(types) &&
                     types.map((type) => (
-                      <SelectItem key={type.value} value={type.value}>
+                      <SelectItem key={type.label} value={type.label}>
                         {type.label}
                       </SelectItem>
                     ))}
@@ -180,7 +176,7 @@ export const FioForm = ({
         recordType === "Перевод" ||
         "Служебное расследование") && (
         <>
-          {!isEdit && (
+          {recordType && !isEdit && (
             <>
               <div className="mb-4 h-[70px]">
                 <FormLabel
@@ -245,7 +241,9 @@ export const FioForm = ({
                       {...register("department")}
                       value={watch("department")}
                       onValueChange={(value) =>
-                        setValue("department", value, { shouldValidate: true })
+                        setValue("department", value, {
+                          shouldValidate: true,
+                        })
                       }
                     >
                       <SelectTrigger className="w-full px-3 py-2 border-2 border-black-800 rounded-md focus:ring-5">
@@ -319,7 +317,7 @@ export const FioForm = ({
                 </div>
               </fieldset>
               {recordType === "Перевод" && (
-                <fieldset className="mb-6 border rounded-md p-4">
+                <fieldset className="mb-2 border rounded-md p-4">
                   <legend className="px-2 font-semibold text-gray-700">
                     Новая позиция
                   </legend>
@@ -471,57 +469,16 @@ export const FioForm = ({
 
               <div className="mb-2">
                 <FormLabel>Комментарий</FormLabel>
-                <div className="flex gap-4">
-                  <FormLabel className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={commentType === "hr"}
-                      onChange={() =>
-                        setValue(
-                          "commentType",
-                          commentType === "hr" ? undefined : "hr"
-                        )
-                      }
-                    />
-                    <span className="ml-3">От HR</span>
-                  </FormLabel>
-                  <FormLabel className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={commentType === "sb"}
-                      onChange={() =>
-                        setValue(
-                          "commentType",
-                          commentType === "sb" ? undefined : "sb"
-                        )
-                      }
-                    />
-                    <span className="ml-3">От СБ</span>
-                  </FormLabel>
-                </div>
               </div>
 
-              {commentType === "hr" && (
-                <div className="mb-4">
-                  <Textarea
-                    {...register("hrComment")}
-                    className="w-full px-3 py-2 border rounded-md"
-                    rows={3}
-                    placeholder="Комментарий от HR"
-                  />
-                </div>
-              )}
-
-              {commentType === "sb" && (
-                <div className="mb-4">
-                  <Textarea
-                    {...register("sbComment")}
-                    className="w-full px-3 py-2 border rounded-md"
-                    rows={3}
-                    placeholder="Комментарий от СБ"
-                  />
-                </div>
-              )}
+              <div className="mb-4">
+                <Textarea
+                  {...register("comment")}
+                  className="w-full px-3 py-2 border rounded-md"
+                  rows={3}
+                  placeholder="Комментарий"
+                />
+              </div>
             </>
           )}
         </>
