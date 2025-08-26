@@ -12,20 +12,33 @@ import {
   selectSearchTerm,
 } from "@/features/calendar/calendarSlice";
 import { ElokalesKeys } from "@/shared/Enums/ElokalesKeys";
+import { Status } from "@/shared/types/Status";
+import { useGetIntervieweesQuery } from "@/features/interviewees/IntervieweesApi";
 
 export const IntervieweesPageBody = () => {
   const searchTerm = useAppSelector(selectSearchTerm);
-  const events = useAppSelector(selectEvents);
+  const { data: intervieweesResponse } = useGetIntervieweesQuery();
+  const interviewees = intervieweesResponse?.data || [];
 
   const filteredEmployees =
-    events?.filter((employee: { title: string }) =>
-      employee.title.toLowerCase().includes(searchTerm.toLowerCase())
-    ) || [];
+    interviewees
+      ?.filter((employee: { fullName: string }) =>
+        employee.fullName.toLowerCase().includes(searchTerm.toLowerCase())
+      )
+      .sort(
+        (a, b) =>
+          new Date(b.examination_date).getTime() -
+          new Date(a.examination_date).getTime()
+      ) || [];
+
+  const onChangeStatus = (id: string, status: Status) => {
+    console.log(id, status);
+  };
 
   return (
     <Card>
       <CardContent>
-        <CardHeader className="flex flex-row items-center justify-between pb-2">
+        <CardHeader className="flex flex-row items-center justify-between pb-2 px-0">
           <div>
             <CardTitle>{ElokalesKeys.INTERVIEWEES_LIST_TITLE}</CardTitle>
             <CardDescription>
@@ -33,7 +46,10 @@ export const IntervieweesPageBody = () => {
             </CardDescription>
           </div>
         </CardHeader>
-        <IntervieweesPageTable />
+        <IntervieweesPageTable
+          filteredEmployees={filteredEmployees}
+          onChangeStatus={onChangeStatus}
+        />
       </CardContent>
     </Card>
   );

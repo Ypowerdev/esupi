@@ -34,6 +34,7 @@ export enum ElokalesKeys {
   POLYGRAPHERS = "Полиграфологи",
   SAVE = "Сохранить",
   STATUS = "Статус",
+  STATUS_SCHEDULED = "Записан",
   STATUS_COMPLETED = "Отработано полностью",
   STATUS_NO_REPORT = "Не подгружен отчет",
   STATUS_NO_DECISION = "Нет решения руководства",
