@@ -74,7 +74,6 @@ const statusOptions = [
   },
 ];
 
-
 export const IntervieweesPageTable = () => {
   const searchTerm = useAppSelector(selectSearchTerm);
   const events = useAppSelector(selectEvents);
@@ -82,12 +81,15 @@ export const IntervieweesPageTable = () => {
   const { user } = useAuth();
 
   const filteredEmployees =
-  events
-    ?.filter((employee: { title: string }) =>
-      employee.title.toLowerCase().includes(searchTerm.toLowerCase())
-    )
-    .sort((a, b) => new Date(b.extendedProps.date).getTime() - new Date(a.extendedProps.date).getTime()) 
-    || [];
+    events
+      ?.filter((employee: { title: string }) =>
+        employee.title.toLowerCase().includes(searchTerm.toLowerCase())
+      )
+      .sort(
+        (a, b) =>
+          new Date(b.extendedProps.date).getTime() -
+          new Date(a.extendedProps.date).getTime()
+      ) || [];
 
   const handleStatusChange = (id: string, newStatus: Status) => {
     const currentEvent = events.find(
@@ -102,7 +104,7 @@ export const IntervieweesPageTable = () => {
       })
     );
   };
-  
+
   const isPrivileged =
     user?.username === "admin" || user?.username === "curator";
 
@@ -112,11 +114,10 @@ export const IntervieweesPageTable = () => {
   ];
 
   const columnsToUse: ITableHeaderColumn[] = isPrivileged
-  ? columns
-  : columns.filter(
-      (col) => !hiddenForNonPriv.includes(col.id as ECommonFields)
-    );
-
+    ? columns
+    : columns.filter(
+        (col) => !hiddenForNonPriv.includes(col.id as ECommonFields)
+      );
 
   return (
     <div className="overflow-x-auto rounded-md border">
