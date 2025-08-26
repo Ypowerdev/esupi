@@ -25,7 +25,7 @@ import { ElokalesKeys } from "@/shared/Enums/ElokalesKeys";
 import { formatDateOrDash, getInitials } from "@/lib/utils";
 import { ECommonFields } from "@/shared/Enums/ECommonFields";
 import { useAuth } from "@/hooks/use-auth";
-import { Employee } from "@/features/interviewees/IntervieweesApi";
+import { Employee } from "@/shared/types/Employees/Employees";
 
 const columns: ITableHeaderColumn[] = [
   {
@@ -35,13 +35,14 @@ const columns: ITableHeaderColumn[] = [
     align: "center",
   },
   { id: ECommonFields.FULL_NAME, label: ElokalesKeys.FULLNAME, align: "left" },
-  { id: ECommonFields.TIME, label: ElokalesKeys.TIME, align: "left" },
   { id: ECommonFields.DATE, label: ElokalesKeys.DATE, align: "left" },
-  // {
-  //   id: ECommonFields.BIRTH_DATE,
-  //   label: ElokalesKeys.BIRTH_DATE,
-  //   align: "left",
-  // },
+  { id: ECommonFields.TIME, label: ElokalesKeys.TIME, align: "left" },
+
+  {
+    id: ECommonFields.BIRTH_DATE,
+    label: ElokalesKeys.BIRTH_DATE,
+    align: "left",
+  },
   { id: ECommonFields.PHONE, label: ElokalesKeys.PHONE, align: "left" },
   {
     id: ECommonFields.HR_SPECIALIST,
@@ -123,20 +124,21 @@ export const IntervieweesPageTable = ({
               className="even:bg-gray-50"
             >
               <TableCell className="border px-4 py-2 text-sm">
-                {idx + 1}
+                {employee.id}
               </TableCell>
               <TableCell className="border px-4 py-2 text-sm">
                 {employee.fullName}
               </TableCell>
               <TableCell className="border px-4 py-2 text-sm">
-                {employee.time}
+                {employee.date}
               </TableCell>
               <TableCell className="border px-4 py-2 text-sm">
-                {employee.examination_date}
+                {employee.slotDuration}
               </TableCell>
-              {/* <TableCell className="border px-4 py-2 text-sm">
-                {formatDateOrDash(employee?.extendedProps?.date)}
-              </TableCell> */}
+
+              <TableCell className="border px-4 py-2 text-sm">
+                {formatDateOrDash(employee.birthDate)}
+              </TableCell>
               <TableCell className="border px-4 py-2 text-sm">
                 {employee.phone || "—"}
               </TableCell>

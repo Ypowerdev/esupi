@@ -7,10 +7,13 @@ export interface FormData {
   entrySubtype?: string[];
   fullName: string;
   email: string;
+  date: string;
   extendedProps: {
-    date: string;
+    birthDate: string;
     phone: string;
   };
+  hrFullName: string;
+  polygraphistFullName: string;
   slotDuration: string;
   department?: string;
   institutionType?: string;

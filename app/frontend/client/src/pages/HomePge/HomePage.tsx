@@ -8,13 +8,13 @@ import { useMemo, useRef, useState } from "react";
 import {
   FormData,
   CloseEventFormData,
-  Specialist,
   AddSlotFormData,
 } from "@/shared/types/Form/Form";
 import {
   getEventsCountByWeekForHr,
   getFormattedDate,
   getFormattedSlot,
+  normalizeDate,
 } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { Redirect } from "wouter";
@@ -23,7 +23,6 @@ import {
   addEvent,
   editEvent,
   deleteEvent,
-  selectEvents,
   selectCurrentEvent,
   setCurrentEvent,
 } from "@/features/calendar/calendarSlice";
@@ -34,6 +33,7 @@ import { selectHrSpecialists } from "@/features/hrSpecialists/hrSpecialistsSlice
 import { selectWeeklyLimit } from "@/features/availableRecords/availableRecords";
 import { useGetDepartmentsQuery } from "@/features/departments/departmentsApi";
 import { CalendarEvent } from "@/shared/types/Calendar/Calendar";
+import { useGetIntervieweesQuery } from "@/features/interviewees/IntervieweesApi";
 
 const slots = ["09:00-13:00", "10:00-14:00", "13:00-17:00", "14:00-18:00"];
 const slotForSB = ["09:00-18:00"];
@@ -60,7 +60,6 @@ const entrySubtype = ["Внутренний", "Внешний"];
 export default function HomePage() {
   const { user } = useAuth();
   const dispatch = useAppDispatch();
-  const events = useAppSelector(selectEvents);
   const currentEvent = useAppSelector(selectCurrentEvent);
   const [isLoading, setIsLoading] = useState(false);
   const [addEventModal, setAddEventModal] = useState(false);
@@ -70,6 +69,32 @@ export default function HomePage() {
   const [currentClickDay, setCurrentClickDay] = useState("");
   const [calendarView, setCalendarView] = useState("");
   const [showAddSlotModal, setShowAddSlotModal] = useState(false);
+  const { data: intervieweesResponse } = useGetIntervieweesQuery();
+
+  const intervieweeEvents: CalendarEvent[] = (
+    intervieweesResponse?.data ?? []
+  ).map((item) => {
+    const dateISO = normalizeDate(item.date);
+    const [startTime, endTime] = item.slotDuration.split("-");
+
+    return {
+      id: String(item.id),
+      title: item.fullName,
+      start: new Date(`${dateISO}T${startTime}`),
+      end: new Date(`${dateISO}T${endTime}`),
+      slotDuration: item.slotDuration,
+      hrFullName: item.hrFullName,
+      polygraphistFullName: item.polygraphistFullName,
+      email: item.email,
+      status: item.status,
+      extendedProps: {
+        phone: item.phone,
+        birthDate: item.birthDate,
+      },
+    };
+  });
+
+  console.log("in", intervieweesResponse);
   const [pendingEventClick, setPendingEventClick] =
     useState<EventClickArg | null>(null);
   const isPrivileged =
@@ -82,7 +107,10 @@ export default function HomePage() {
     selectWeeklyLimit(state, mockUserId, mockDepartmentId)
   );
 
-  const eventCountByWeek = getEventsCountByWeekForHr(events, mockUserId);
+  const eventCountByWeek = getEventsCountByWeekForHr(
+    intervieweeEvents,
+    mockUserId
+  );
   const [selectedHrId, setSelectedHrId] = useState<number | null>(null);
   const calendarRef = useRef<any>(null);
 
@@ -90,22 +118,22 @@ export default function HomePage() {
 
   const hrSpecialists = useAppSelector(selectHrSpecialists);
 
-  const getSlotsForHR = (hrId: number, date: string) => {
-    const hr = hrSpecialists.find((s) => s.id === hrId);
-    if (!hr) return slots;
+  // const getSlotsForHR = (hrId: number, date: string) => {
+  //   const hr = hrSpecialists.find((s) => s.id === hrId);
+  //   if (!hr) return slots;
 
-    const extraSlots = hr.allowedSlots[date] || [];
-    return [...slots, ...extraSlots];
-  };
+  //   const extraSlots = hr.allowedSlots[date] || [];
+  //   return [...slots, ...extraSlots];
+  // };
 
   const handleAddEvent = async (data: FormData) => {
     try {
       dispatch(
         addEvent({
-          id: String(events.length),
+          id: String(data.id),
           title: `${data.fullName}`,
           extendedProps: {
-            date: data.extendedProps.date,
+            birthDate: data.extendedProps.birthDate,
             phone: data.extendedProps.phone,
           },
           start: new Date(
@@ -115,9 +143,8 @@ export default function HomePage() {
             `${currentClickDay}T${data.slotDuration.split("-")[1]}`
           ),
           slotDuration: data.slotDuration,
-          specialistName: user.username,
-          specialistId: user.id,
-          poligrafologistName: "",
+          hrFullName: data.hrFullName,
+          polygraphistFullName: data.polygraphistFullName,
         })
       );
       setAddEventModal(false);
@@ -129,7 +156,7 @@ export default function HomePage() {
   };
 
   const handleClick = (id: string) => {
-    const event = events.find((e: CalendarEvent) => e.id === id);
+    const event = intervieweeEvents.find((e: CalendarEvent) => e.id === id);
     if (event) {
       dispatch(setCurrentEvent(event));
       setCurrentClickDay("");
@@ -140,17 +167,17 @@ export default function HomePage() {
     const eventDate = currentClickDay || getFormattedDate(currentEvent.start); // <-- если день не выбран, использовать дату текущего события
     dispatch(
       editEvent({
-        id: String(currentEvent.id),
+        id: String(data.id),
         title: data.fullName,
         start: new Date(`${eventDate}T${data.slotDuration.split("-")[0]}`),
         end: new Date(`${eventDate}T${data.slotDuration.split("-")[1]}`),
         slotDuration: data.slotDuration,
-        specialistName: user.username,
         extendedProps: {
-          date: data?.extendedProps?.date ?? "",
+          birthDate: data?.extendedProps?.birthDate ?? "",
           phone: data?.extendedProps.phone ?? "",
         },
-        poligrafologistName: "",
+        hrFullName: data.hrFullName,
+        polygraphistFullName: data.polygraphistFullName,
       })
     );
     setEditEventModal(false);
@@ -161,13 +188,14 @@ export default function HomePage() {
     setViewEventModal(false);
     toast({ title: "Запись удалена!", variant: "default" });
   };
-  function getWeekKey(date: Date): string {
-    // Получаем воскресенье недели, в которую попадает дата
-    const d = new Date(date);
-    const day = d.getDay(); // 0 — вс, 6 — сб
-    d.setDate(d.getDate() + 7); // ближайшее воскресенье
-    return d.toISOString().split("T")[0];
-  }
+
+  // function getWeekKey(date: Date): string {
+  //   // Получаем воскресенье недели, в которую попадает дата
+  //   const d = new Date(date);
+  //   const day = d.getDay(); // 0 — вс, 6 — сб
+  //   d.setDate(d.getDate() + 7); // ближайшее воскресенье
+  //   return d.toISOString().split("T")[0];
+  // }
 
   const handleSelectDay = (info: DateClickArg) => {
     const date = new Date(info.dateStr);
@@ -199,7 +227,9 @@ export default function HomePage() {
       calendarApi.changeView("dayGridWeek", info.event.start);
       setPendingEventClick(info);
     } else {
-      const event = events.find((e: { id: string }) => e.id === info.event.id);
+      const event = intervieweeEvents.find(
+        (e: { id: string }) => e.id === info.event.id
+      );
       if (event) {
         dispatch(setCurrentEvent(event));
         setViewEventModal(true);
@@ -234,12 +264,12 @@ export default function HomePage() {
               start: new Date(eventDropInfo.event.start ?? ""),
               end: new Date(eventDropInfo.event.end ?? ""),
               slotDuration: getFormattedSlot(eventDropInfo.event.start),
-              specialistName: user.username,
+              hrFullName: user.username,
               extendedProps: {
-                date: eventDropInfo.event.extendedProps.date,
+                birthDate: eventDropInfo.event.extendedProps.date,
                 phone: eventDropInfo.event.extendedProps.phone,
               },
-              poligrafologistName: "",
+              polygraphistFullName: "",
             })
           );
 
@@ -247,7 +277,7 @@ export default function HomePage() {
           setEditEventModal(true);
         }}
         handleClick={handleClick}
-        events={events}
+        events={intervieweeEvents}
         viewDidMount={(args) => {
           setCalendarView(args.view.type);
           if (args.view.type === "dayGridWeek" && pendingEventClick) {
@@ -328,11 +358,13 @@ export default function HomePage() {
               <h3 className="text-lg font-semibold">{currentEvent!.title}</h3>
             </div>
 
-            <div className="mb-1 flex gap-4">
-              <div className="flex items-center text-gray-600">
+            <div className="mb-3 flex flex-col gap-2 text-gray-600">
+              <div className="flex items-center">
+                <span className="mr-2">Время записи:</span>
                 <span>{currentEvent!.slotDuration}</span>
               </div>
-              <div className="flex items-center text-gray-600">
+              <div className="flex items-center">
+                <span className="mr-2">Дата записи:</span>
                 <span>{getFormattedDate(currentEvent!.start)}</span>
               </div>
             </div>
@@ -346,7 +378,7 @@ export default function HomePage() {
                   disabled={true}
                   className="w-full  text-gray-600 px-3  py-2 border rounded-md mb-1"
                   placeholder="нет данных"
-                  value={currentEvent.specialistName}
+                  value={currentEvent.hrFullName}
                 />
               </div>
             )}
@@ -360,7 +392,7 @@ export default function HomePage() {
                   type="text"
                   disabled={true}
                   className="w-full  text-gray-600 px-3  py-2 border rounded-md mb-1"
-                  value={currentEvent.poligrafologistName}
+                  value={currentEvent.polygraphistFullName}
                 />
               </div>
             )}

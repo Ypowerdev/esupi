@@ -15,8 +15,9 @@ import { schema } from "./shema/shema";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormLabel } from "../FormLabel";
-import { DepartmentNode } from "@/features/departments/departmentsApi";
 import { useEffect, useMemo } from "react";
+import { DepartmentNode } from "@/shared/types/Department/Department";
+import { useGetExaminationTypesQuery } from "@/features/examinationTypes/examinationTypesApi";
 
 interface TestingType {
   label: string;
@@ -61,11 +62,12 @@ export const FioForm = ({
     resolver: zodResolver(schema),
     defaultValues: {
       fullName: event?.title ?? "",
+      date: event?.start ? getFormattedDate(event.start) : "",
       slotDuration: event?.slotDuration ?? "",
       recordType: event?.recordType ?? "",
       department: event?.department ?? "",
       extendedProps: {
-        date: event?.extendedProps?.date ?? "",
+        birthDate: event?.extendedProps?.birthDate ?? "",
         phone: event?.extendedProps?.phone ?? "",
       },
       resumeOption: "link",
@@ -73,12 +75,16 @@ export const FioForm = ({
     },
   });
 
+  const {
+    data: examinationTypes,
+    isLoading,
+    error,
+  } = useGetExaminationTypesQuery();
   const recordType = watch("recordType");
-
   const resumeOptions = watch("resumeOption");
-  const commentType = watch("commentType");
   const selectedSlot = watch("slotDuration");
   const depName = watch("department");
+
   const selectedDepartment = useMemo(
     () =>
       Array.isArray(departments)
@@ -86,6 +92,7 @@ export const FioForm = ({
         : null,
     [departments, depName]
   );
+
   const institutionOptions = useMemo(
     () =>
       (selectedDepartment?.children ?? []).map((child) => ({
@@ -94,6 +101,7 @@ export const FioForm = ({
       })),
     [selectedDepartment]
   );
+
   useEffect(() => {
     const current = watch("institutionType");
     const exists = institutionOptions.some((o) => o.name === current);
@@ -182,22 +190,26 @@ export const FioForm = ({
                 <FormLabel
                   htmlFor="date"
                   isRequired={true}
-                  isError={errors.extendedProps?.date}
+                  isError={errors.extendedProps?.birthDate}
                 >
                   Дата рождения
                 </FormLabel>
                 <DateInput
-                  {...register("extendedProps.date")}
-                  value={watch("extendedProps.date") ?? ""}
+                  {...register("extendedProps.birthDate")}
+                  value={watch("extendedProps.birthDate") ?? ""}
                   onDateChange={(date) =>
-                    setValue("extendedProps.date", getFormattedDate(date), {
-                      shouldValidate: true,
-                    })
+                    setValue(
+                      "extendedProps.birthDate",
+                      getFormattedDate(date),
+                      {
+                        shouldValidate: true,
+                      }
+                    )
                   }
                 />
-                {errors.extendedProps?.date && (
+                {errors.extendedProps?.birthDate && (
                   <p className="mt-0.25 text-xs text-red-500">
-                    {errors.extendedProps.date.message}
+                    {errors.extendedProps.birthDate.message}
                   </p>
                 )}
               </div>
@@ -483,7 +495,22 @@ export const FioForm = ({
           )}
         </>
       )}
-
+      {isEdit && (
+        <div className="mb-2 min-h-min">
+          <FormLabel isRequired={true} isError={errors.slotDuration}>
+            Дата записи
+          </FormLabel>
+          <DateInput
+            {...register("date")}
+            value={watch("date")}
+            onDateChange={(date) =>
+              setValue("date", getFormattedDate(date), {
+                shouldValidate: true,
+              })
+            }
+          />
+        </div>
+      )}
       <div className="mb-1 min-h-min">
         <FormLabel isRequired={true} isError={errors.slotDuration}>
           Время записи

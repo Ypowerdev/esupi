@@ -32,7 +32,7 @@ export const Calendar = forwardRef<CalendarApi, CustomCalendarProps>(
       weeklyLimit,
       disabledWeeks,
     } = props;
-    console.log("dd", disabledWeeks);
+
     useImperativeHandle(ref, () => calendarRef.current!.getApi(), []);
 
     const renderEventContent = (
