@@ -165,8 +165,13 @@ final class ExaminationController extends AbstractController
             return $this->json(['errors' => [['field' => 'examinationTypeId', 'error' => 'Некорректный тип исследования.']]], 422);
         }
 
-        $departmentId   = array_key_exists('subDepartment', $data)   ? (int)$data['subDepartment']   : null;
-        $toDepartmentId = array_key_exists('toDepartment', $data) ? (int)$data['toDepartment'] : null;
+        if (!empty($data['subDepartment'])) {
+            $departmentId = (int)$data['subDepartment'];
+        } else {
+            $departmentId = (int)$data['departmentId'];
+        }
+
+        $toDepartmentId = !empty($data['toDepartment']) ? (int)$data['toDepartment'] : (int)$data['departmentId'];
 
         $unit        = $norm($data['unit']       ?? null);
         $position    = $norm($data['position']   ?? null);
