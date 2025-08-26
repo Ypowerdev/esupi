@@ -37,7 +37,24 @@ import { CalendarEvent } from "@/shared/types/Calendar/Calendar";
 
 const slots = ["09:00-13:00", "10:00-14:00", "13:00-17:00", "14:00-18:00"];
 const slotForSB = ["09:00-18:00"];
-const types = ["Плановый", "Входной", "Перевод", "Служебное расследование"];
+const testingTypes = [
+  {
+    label: "Плановый",
+    value: "planned",
+  },
+  {
+    label: "Входной",
+    value: "entry",
+  },
+  {
+    label: "Перевод",
+    value: "transfer",
+  },
+  {
+    label: "Служебное расследование",
+    value: "internal_investigation",
+  },
+];
 const entrySubtype = ["Внутренний", "Внешний"];
 
 export default function HomePage() {
@@ -247,7 +264,7 @@ export default function HomePage() {
         <FioForm
           slots={slots}
           slotsForSB={slotForSB}
-          types={types}
+          types={testingTypes}
           entrySubtype={entrySubtype}
           userRoles={user.roles}
           setShowAddSlotModal={setShowAddSlotModal}
@@ -267,7 +284,7 @@ export default function HomePage() {
             event={currentEvent ?? undefined}
             slots={slots}
             slotsForSB={slotForSB}
-            types={types}
+            types={testingTypes}
             entrySubtype={entrySubtype}
             userRoles={user.roles}
             setShowAddSlotModal={setShowAddSlotModal}
