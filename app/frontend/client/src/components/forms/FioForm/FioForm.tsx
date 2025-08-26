@@ -15,6 +15,8 @@ import { schema } from "./shema/shema";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormLabel } from "../FormLabel";
+import { DepartmentNode } from "@/features/departments/departmentsApi";
+import { useEffect, useMemo } from "react";
 
 interface FioFormProps {
   isEdit?: boolean;
@@ -22,6 +24,7 @@ interface FioFormProps {
   slots?: string[];
   slotsForSB?: string[];
   userRoles: string[];
+  departments?: DepartmentNode[];
   types: string[];
   entrySubtype: string[];
   setShowAddSlotModal: (value: boolean) => void;
@@ -34,6 +37,7 @@ export const FioForm = ({
   slots,
   slotsForSB,
   types,
+  departments,
   entrySubtype,
   isEdit = false,
   userRoles,
@@ -54,6 +58,7 @@ export const FioForm = ({
       fullName: event?.title ?? "",
       slotDuration: event?.slotDuration ?? "",
       recordType: event?.recordType ?? "",
+      department: event?.department ?? "",
       extendedProps: {
         date: event?.extendedProps?.date ?? "",
         phone: event?.extendedProps?.phone ?? "",
@@ -67,6 +72,29 @@ export const FioForm = ({
   const resumeOptions = watch("resumeOption");
   const commentType = watch("commentType");
   const selectedSlot = watch("slotDuration");
+  const depName = watch("department");
+  const selectedDepartment = useMemo(
+    () =>
+      Array.isArray(departments)
+        ? departments.find((d) => d.name === depName) ?? null
+        : null,
+    [departments, depName]
+  );
+  const institutionOptions = useMemo(
+    () =>
+      (selectedDepartment?.children ?? []).map((child) => ({
+        id: child.id,
+        name: child.name,
+      })),
+    [selectedDepartment]
+  );
+  useEffect(() => {
+    const current = watch("institutionType");
+    const exists = institutionOptions.some((o) => o.name === current);
+    if (!exists) {
+      setValue("institutionType", "");
+    }
+  }, [institutionOptions, setValue, watch]);
   const canAddTimeSlot = userRoles.some(
     (role) => role === "ROLE_CURATOR" || role === "ROLE_ADMIN"
   );

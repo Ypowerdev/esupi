@@ -124,7 +124,6 @@ const initialState: CalendarState = {
     },
   ],
 
-
   searchTerm: "",
   currentEvent: {} as CalendarEvent,
 };
@@ -156,7 +155,6 @@ const calendarSlice = createSlice({
       );
     },
     deleteEvent: (state, action: PayloadAction<string>) => {
-      console.log(action.payload, state.events);
       state.events = state.events.filter((item) => {
         return item.id !== action.payload;
       });
