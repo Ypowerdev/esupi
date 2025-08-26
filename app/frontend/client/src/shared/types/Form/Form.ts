@@ -24,8 +24,8 @@ export interface FormData {
   resumeLink?: string;
   resumeFile?: File | null;
   commentType?: "sb" | "hr";
-  hrComment?: string;
-  sbComment?: string;
+  comment?: string;
+
 }
 export interface CloseEventFormData {
   comment: string;

@@ -35,7 +35,7 @@ export const Modal = ({ isOpen, onClose, children, title }: ModalProps) => {
         </button>
 
         <div className="bg-white rounded-lg shadow-xl w-full min-w-[550px]">
-          <div className="p-6 pr-2">
+          <div className="p-6">
             {title && (
               <h2 className="text-xl font-semibold text-gray-800 mb-4">
                 {title}

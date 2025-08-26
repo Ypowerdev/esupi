@@ -9,6 +9,8 @@ export type Employee = {
   phone: string;
   status: "scheduled" | "completed" | "canceled";
   time: string;
+  hrFullName?: string;
+  polygraphistFullName?: string;
 };
 
 export type EmployeeResponse = {
