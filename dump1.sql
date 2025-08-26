@@ -29,6 +29,17 @@ ALTER TABLE departments ADD CONSTRAINT fk_departments_parent FOREIGN KEY (id_par
 INSERT INTO public.departments (id, id_parent, name) VALUES (1, null, 'HR Отдел');
 INSERT INTO public.departments (id, id_parent, name) VALUES (2, 1, 'Юридический отдел');
 INSERT INTO public.departments (id, id_parent, name) VALUES (3, null, 'ООО Цифролаб');
+INSERT INTO public.departments (id, id_parent, name) VALUES (4, NULL, 'IT-отдел');
+INSERT INTO public.departments (id, id_parent, name) VALUES (5, 4,    'Разработка');
+INSERT INTO public.departments (id, id_parent, name) VALUES (6, 4,    'Тестирование (QA)');
+INSERT INTO public.departments (id, id_parent, name) VALUES (7, NULL, 'Отдел продаж');
+INSERT INTO public.departments (id, id_parent, name) VALUES (8, 7,    'B2B продажи');
+INSERT INTO public.departments (id, id_parent, name) VALUES (9,  NULL, 'Маркетинг');
+INSERT INTO public.departments (id, id_parent, name) VALUES (10, 9,    'Контент и PR');
+INSERT INTO public.departments (id, id_parent, name) VALUES (11, NULL, 'Финансовый отдел');
+INSERT INTO public.departments (id, id_parent, name) VALUES (12, 11,   'Бухгалтерия');
+INSERT INTO public.departments (id, id_parent, name) VALUES (13, NULL, 'Служба безопасности');
+
 
 CREATE TABLE users (
    id SERIAL PRIMARY KEY,
@@ -148,7 +159,15 @@ EXECUTE FUNCTION update_candidates_timestamp();
 INSERT INTO public.candidates (fio_1, fio_2, fio_3, birthdate, email, phone, resume_url, created_by)
 VALUES
     ('Иванов', 'Иван', 'Иванович', '1990-05-14', 'ivanov@example.com', '+79991112233', 'http://resume.com/ivanov', 2),
-    ('Петрова', 'Анна', 'Сергеевна', '1995-09-21', 'petrova@example.com', '+79992223344', 'http://resume.com/petrova', 2);
+    ('Петрова', 'Анна', 'Сергеевна', '1995-09-21', 'petrova@example.com', '+79992223344', 'http://resume.com/petrova', 2),
+    ('Сидоров',   'Павел',     'Алексеевич',   '1988-03-02', 'sidorov@example.com',   '+79993334455', 'http://resume.com/sidorov',   2),
+    ('Кузнецова', 'Мария',     'Игоревна',     '1992-12-10', 'kuznetsova@example.com','+79994445566', 'http://resume.com/kuznetsova',2),
+    ('Алексеев',  'Дмитрий',   'Петрович',     '1986-07-19', 'alekseev@example.com',  '+79995556677', 'http://resume.com/alekseev',  2),
+    ('Орлова',    'Екатерина', 'Андреевна',    '1998-01-23', 'orlova@example.com',    '+79996667788', 'http://resume.com/orlova',    2),
+    ('Морозов',   'Никита',    'Сергеевич',    '1993-11-05', 'morozov@example.com',   '+79997778899', 'http://resume.com/morozov',   2),
+    ('Смирнова',  'Ольга',     'Викторовна',   '1991-04-30', 'smirnova@example.com',  '+79998889900', 'http://resume.com/smirnova',  2),
+    ('Ершов',     'Алексей',   'Николаевич',   '1989-09-09', 'ershov@example.com',    '+79990001122', 'http://resume.com/ershov',    2),
+    ('Григорьева','Татьяна',   'Михайловна',   '1994-06-17', 'grigorieva@example.com','+79990112233', 'http://resume.com/grigorieva',2);
 
 
 CREATE TABLE time_slots (
@@ -163,11 +182,11 @@ COMMENT ON COLUMN time_slots.title IS 'Название записи';
 COMMENT ON COLUMN time_slots.default_on IS 'Включено по умолчанию (true/false)';
 
 INSERT INTO public.time_slots (id, title, default_on) VALUES
-  (1, '09:00', TRUE),
-  (2, '10:00', TRUE),
-  (3, '14:00', TRUE),
-  (4, '15:00', TRUE),
-  (5, '16:00', FALSE);
+  (1, '09:00-13:00', TRUE),
+  (2, '10:00-14:00', TRUE),
+  (3, '13:00-17:00', TRUE),
+  (4, '14:00-18:00', TRUE),
+  (5, '16:00-20:00', FALSE);
 
 -- ENUM-типы
 CREATE TYPE examination_type AS ENUM (
@@ -304,7 +323,14 @@ INSERT INTO public.examinations
 (candidate, examination_date, time_slot, examination_type_id, polygraphist_id, status, hr_specialist_id, department, unit, position, to_department, to_unit, to_position, hr_comment, updated_by)
 VALUES
     (1, '2025-08-20', 1, 2, 3, 'scheduled', 2, 1, 'Отдел кадров', 'Специалист по подбору', 2, 'Юридический отдел', 'Юрист', 'Проверка кандидата Иванова', 2),
-    (2, '2025-08-21', 5, 1, 4, 'scheduled', 2, 1, 'Отдел кадров', 'Специалист по кадрам', 3, 'ООО Цифролаб', 'Аналитик', 'Проверка кандидата Петровой', 2);
+    (2, '2025-08-21', 5, 1, 4, 'scheduled', 2, 1, 'Отдел кадров', 'Специалист по кадрам', 3, 'ООО Цифролаб', 'Аналитик', 'Проверка кандидата Петровой', 2),
+    (3, '2025-08-22', 2, 1, 3, 'scheduled', 2,
+     4, 'Разработка', 'Backend-разработчик', NULL, NULL, NULL, 'Плановое исследование Сидорова', 2),
+    (4, '2025-08-22', 3, 3, 4, 'scheduled', 2, 9, 'Digital', 'SMM-менеджер', 7, 'B2B продажи', 'Менеджер по продажам', 'Переходное исследование Кузнецовой', 2),
+    (5, '2025-08-23', 1, 2, 3, 'completed', 2, 1, 'Отдел кадров', 'Инспектор по кадрам', NULL, NULL, NULL, 'Входное исследование Алексеева', 2),
+    (6, '2025-08-24', 4, 1, 4, 'canceled', 2, 11, 'Бухгалтерия', 'Бухгалтер', NULL, NULL, NULL, 'Отмена по болезни', 2),
+    (7, '2025-08-25', 5, 3, 3, 'scheduled', 2, 3, 'Аналитика', 'Аналитик', 4, 'Тестирование (QA)', 'Инженер-тестировщик', 'Переход в ИТ-отдел', 2),
+    (8, '2025-08-26', 2, 1, 4, 'scheduled', 2, 9, 'PR', 'PR-менеджер', NULL, NULL, NULL, 'Плановое исследование Смирновой', 2);
 
 
 CREATE TABLE calendar_settings (

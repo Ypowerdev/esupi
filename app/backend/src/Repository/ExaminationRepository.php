@@ -62,6 +62,7 @@ class ExaminationRepository extends ServiceEntityRepository
              c.fio1          AS fio1,
              c.fio2          AS fio2,
              c.fio3          AS fio3,
+             c.birthDate    AS birthdate,
              c.phone         AS phone,
              c.email         AS email,
              ts.title        AS time_slot_title,
@@ -77,15 +78,67 @@ class ExaminationRepository extends ServiceEntityRepository
             return [
                 'id' => (int)$r['id'],
                 'fullName' => $fullName,
+                'date' => $r['examination_date']->format('d.m.Y'),
+                'slotDuration' => $r['time_slot_title'] ?? null,
+                'birthDate' => $r['birthdate'] ?? null,
                 'phone' => $r['phone'] ?? null,
                 'email' => $r['email'] ?? null,
-                'time' => $r['time_slot_title'] ?? null,
-                'examination_date' => $r['examination_date']->format('d.m.Y'),
                 'status' => $r['status'],
             ];
         }, $rows);
 
     }
+
+    public function findCandidatesAll(): array
+    {
+        $qb = $this->createQueryBuilder('e')
+            ->innerJoin('e.candidate', 'c')
+            ->leftJoin('e.timeSlot', 'ts')
+            ->leftJoin('e.hrSpecialist', 'h')   // HR
+            ->leftJoin('e.polygraphist', 'p')   // Полиграфолог
+            ->andWhere('e.examinationDate = (
+            SELECT MAX(e2.examinationDate)
+            FROM App\Entity\Examination e2
+            WHERE e2.candidate = e.candidate
+        )')
+            ->select("
+            c.id              AS id,
+            c.fio1            AS fio1,
+            c.fio2            AS fio2,
+            c.fio3            AS fio3,
+            c.birthDate       AS birthdate,
+            c.phone           AS phone,
+            c.email           AS email,
+            ts.title          AS time_slot_title,
+            e.examinationDate AS examination_date,
+            e.status          AS status,
+            h.id              AS hr_id,
+            h.fullName        AS hr_fullName,          
+            p.id              AS poly_id,
+            p.fullName        AS poly_fullName         
+        ")
+            ->orderBy('c.id', 'ASC');
+
+        $rows = $qb->getQuery()->getArrayResult();
+
+        return array_map(function (array $r): array {
+            $fullName = trim(($r['fio1'] ?? '') . ' ' . ($r['fio2'] ?? '') . ' ' . ($r['fio3'] ?? ''));
+
+            return [
+                'id'           => (int)$r['id'],
+                'fullName'     => $fullName,
+                'date'         => $r['examination_date']->format('d.m.Y'),
+                'slotDuration' => $r['time_slot_title'] ?: null,
+                'birthDate'    => $r['birthdate'] ?: null,
+                'phone'        => $r['phone'] ?: null,
+                'email'        => $r['email'] ?: null,
+                'status'       => $r['status'],
+                'hrFullName'   => $r['hr_fullName'],
+                'polygraphistFullName' => $r['poly_fullName'],
+            ];
+        }, $rows);
+    }
+
 
     public function getWeekAvailability($hrSpecialistId, $idDepartment)
     {

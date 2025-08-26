@@ -36,7 +36,6 @@ class TimeSlot
         return $this;
     }
 
-
     public function isDefaultOn(): bool
     {
         return $this->defaultOn;
