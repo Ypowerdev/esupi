@@ -252,6 +252,7 @@ export default function HomePage() {
           setShowAddSlotModal={setShowAddSlotModal}
           onSubmit={handleAddEvent}
           onCancel={() => setAddEventModal(false)}
+          departments={departments}
         />
       </Modal>
       {calendarView === "dayGridWeek" && (
@@ -271,6 +272,7 @@ export default function HomePage() {
             setShowAddSlotModal={setShowAddSlotModal}
             onSubmit={handleEditEvent}
             onCancel={() => setEditEventModal(false)}
+            departments={departments}
           />
         </Modal>
       )}
