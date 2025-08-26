@@ -18,6 +18,16 @@ import { FormLabel } from "../FormLabel";
 import { DepartmentNode } from "@/features/departments/departmentsApi";
 import { useEffect, useMemo } from "react";
 
+export type TestingTypeValue =
+  | "planned"
+  | "entry"
+  | "transfer"
+  | "internal_investigation";
+
+interface TestingType {
+  label: string;
+  value: TestingTypeValue;
+}
 interface FioFormProps {
   isEdit?: boolean;
   event?: CalendarEvent;
@@ -25,7 +35,7 @@ interface FioFormProps {
   slotsForSB?: string[];
   userRoles: string[];
   departments?: DepartmentNode[];
-  types: string[];
+  types: TestingType[];
   entrySubtype: string[];
   setShowAddSlotModal: (value: boolean) => void;
   onSubmit: (data: FormData) => void;
@@ -125,8 +135,8 @@ export const FioForm = ({
                 <SelectContent>
                   {Array.isArray(types) &&
                     types.map((type) => (
-                      <SelectItem key={type} value={type}>
-                        {type}
+                      <SelectItem key={type.value} value={type.value}>
+                        {type.label}
                       </SelectItem>
                     ))}
                 </SelectContent>
@@ -231,23 +241,57 @@ export const FioForm = ({
                 <div className="mb-2 flex gap-4">
                   <div className="w-1/2">
                     <FormLabel htmlFor="department">Департамент</FormLabel>
-                    <input
-                      type="text"
-                      id="department"
-                      className="w-full px-3 py-2 border rounded-md"
-                      placeholder="Введите департамент"
+                    <Select
                       {...register("department")}
-                    />
+                      value={watch("department")}
+                      onValueChange={(value) =>
+                        setValue("department", value, { shouldValidate: true })
+                      }
+                    >
+                      <SelectTrigger className="w-full px-3 py-2 border-2 border-black-800 rounded-md focus:ring-5">
+                        <SelectValue placeholder="Выберите департамент" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {Array.isArray(departments) &&
+                          departments.map((dep) => (
+                            <SelectItem key={dep.id} value={dep.name}>
+                              {dep.name}
+                            </SelectItem>
+                          ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                   <div className="w-1/2">
-                    <FormLabel htmlFor="institutionType">ГБУ</FormLabel>
-                    <input
-                      type="text"
-                      id="institutionType"
-                      className="w-full px-3 py-2 border rounded-md"
-                      placeholder="ГБУ, ПО, РАНО и т.д."
+                    <FormLabel htmlFor="institutionType">
+                      Тип учреждениия
+                    </FormLabel>
+                    <Select
                       {...register("institutionType")}
-                    />
+                      value={watch("institutionType")}
+                      onValueChange={(value) =>
+                        setValue("institutionType", value, {
+                          shouldValidate: true,
+                        })
+                      }
+                      disabled={!selectedDepartment}
+                    >
+                      <SelectTrigger className="w-full px-3 py-2 border-2 border-black-800 rounded-md focus:ring-5">
+                        <SelectValue placeholder="Выберите тип учреждения" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {institutionOptions.length === 0 ? (
+                          <div className="px-3 py-2 text-sm text-gray-500">
+                            Нет вариантов
+                          </div>
+                        ) : (
+                          institutionOptions.map((opt) => (
+                            <SelectItem key={opt.id} value={opt.name}>
+                              {opt.name}
+                            </SelectItem>
+                          ))
+                        )}
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
 
@@ -283,23 +327,59 @@ export const FioForm = ({
                   <div className="mb-2 flex gap-4">
                     <div className="w-1/2">
                       <FormLabel htmlFor="newDepartment">Департамент</FormLabel>
-                      <input
-                        type="text"
-                        id="newDepartment"
-                        className="w-full px-3 py-2 border rounded-md"
-                        placeholder="Введите департамент"
+                      <Select
                         {...register("newDepartment")}
-                      />
+                        value={watch("newDepartment")}
+                        onValueChange={(value) =>
+                          setValue("newDepartment", value, {
+                            shouldValidate: true,
+                          })
+                        }
+                      >
+                        <SelectTrigger className="w-full px-3 py-2 border-2 border-black-800 rounded-md focus:ring-5">
+                          <SelectValue placeholder="Выберите департамент" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {Array.isArray(departments) &&
+                            departments.map((dep) => (
+                              <SelectItem key={dep.id} value={dep.name}>
+                                {dep.name}
+                              </SelectItem>
+                            ))}
+                        </SelectContent>
+                      </Select>
                     </div>
                     <div className="w-1/2">
-                      <FormLabel htmlFor="newInstitutionType">ГБУ</FormLabel>
-                      <input
-                        type="text"
-                        id="newInstitutionType"
-                        className="w-full px-3 py-2 border rounded-md"
-                        placeholder="ГБУ, ПО, РАНО и т.д."
+                      <FormLabel htmlFor="newInstitutionType">
+                        Тип учреждениия
+                      </FormLabel>
+                      <Select
                         {...register("newInstitutionType")}
-                      />
+                        value={watch("newInstitutionType")}
+                        onValueChange={(value) =>
+                          setValue("newInstitutionType", value, {
+                            shouldValidate: true,
+                          })
+                        }
+                        disabled={!selectedDepartment}
+                      >
+                        <SelectTrigger className="w-full px-3 py-2 border-2 border-black-800 rounded-md focus:ring-5">
+                          <SelectValue placeholder="Выберите тип учреждения" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {institutionOptions.length === 0 ? (
+                            <div className="px-3 py-2 text-sm text-gray-500">
+                              Нет вариантов
+                            </div>
+                          ) : (
+                            institutionOptions.map((opt) => (
+                              <SelectItem key={opt.id} value={opt.name}>
+                                {opt.name}
+                              </SelectItem>
+                            ))
+                          )}
+                        </SelectContent>
+                      </Select>
                     </div>
                   </div>
 
