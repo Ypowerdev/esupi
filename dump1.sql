@@ -213,9 +213,10 @@ COMMENT ON COLUMN examination_types.default_on IS 'Включено по умо�
 COMMENT ON COLUMN examination_types.type_value IS 'Значение из перечисления examination_type';
 
 INSERT INTO public.examination_types (title, type_value) VALUES
-     ('Плановое исследование', 'planned'),
-     ('Входное исследование', 'input'),
-     ('Переходное исследование', 'transition');
+     ('Плановый', 'planned'),
+     ('Входной', 'input'),
+     ('Перевод', 'transition'),
+     ('Служебное расследование', 'internal investigation');
 
 -- Создаем таблицу типов рекомендаций
 CREATE TABLE recommendation_types (
@@ -440,38 +441,37 @@ INSERT INTO public.available_records (id_user, records_count) VALUES
 
 --Функция выбора полиграфолога
 CREATE OR REPLACE FUNCTION pick_least_busy_polygraphist(_date DATE, _slot_id INT)
-RETURNS INT AS $$
+    RETURNS INT AS $$
 DECLARE
-selected_id INT;
+    selected_id INT;
 BEGIN
-SELECT u.id
-INTO selected_id
-FROM users u
-     JOIN roles r ON r.id = u.role AND r.name = 'ROLE_POLYGRAPHOLOGIST'
-     JOIN available_slots avs
-          ON avs.user_id = u.id
-              AND avs.date = _date
-              AND avs.time_slot_id = _slot_id
-              AND avs.available = TRUE
-     LEFT JOIN examinations e_taken
-               ON e_taken.polygraphist_id = u.id
-                   AND e_taken.examination_date = _date
-                   AND e_taken.time_slot = _slot_id
-     LEFT JOIN p_priority pp
-               ON pp.id_user = u.id
-WHERE e_taken.id IS NULL
-GROUP BY u.id, COALESCE(pp.priority, 100)
-ORDER BY COALESCE(pp.priority, 100) ASC,
-         (SELECT COUNT(*) FROM examinations e2
-          WHERE e2.examination_date = _date
-            AND e2.polygraphist_id = u.id) ASC
+    SELECT u.id
+    INTO selected_id
+    FROM users u
+             JOIN roles r
+                  ON r.id = u.role
+                      AND r.name = 'ROLE_POLYGRAPHOLOGIST'
+             LEFT JOIN examinations e_taken
+                       ON e_taken.polygraphist_id = u.id
+                           AND e_taken.examination_date = _date
+                           AND e_taken.time_slot = _slot_id
+             LEFT JOIN p_priority pp
+                       ON pp.id_user = u.id
+    WHERE e_taken.id IS NULL
+    GROUP BY u.id, COALESCE(pp.priority, 100)
+    ORDER BY
+        COALESCE(pp.priority, 100) ASC,
+        (SELECT COUNT(*)
+         FROM examinations e2
+         WHERE e2.examination_date = _date
+           AND e2.polygraphist_id = u.id) ASC
     LIMIT 1;
 
-IF selected_id IS NULL THEN
-    RAISE EXCEPTION 'Нет доступного полиграфолога на %, slot_id=%', _date, _slot_id;
-END IF;
+    IF selected_id IS NULL THEN
+        RAISE EXCEPTION 'Нет доступного полиграфолога на %, slot_id=%', _date, _slot_id;
+    END IF;
 
-RETURN selected_id;
+    RETURN selected_id;
 END;
 $$ LANGUAGE plpgsql;
 

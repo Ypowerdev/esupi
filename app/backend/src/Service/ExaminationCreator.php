@@ -10,160 +10,159 @@ use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\ParameterType;
 
 
-final class ExaminationCreator
+final readonly class ExaminationCreator
 {
-    public function __construct(private readonly Connection $db) {}
+    public function __construct(private Connection $db) {}
 
-    public function createByHr(int $hrId, CreateExaminationDto $dto): int
-    {
-        return $this->db->transactional(function (Connection $conn) use ($hrId, $dto): int {
-
-            // HR: роль и активность
+    public function createByHr(
+        int $hrId,
+        int $candidateId,
+        string $examinationDate,
+        int $timeSlotId,
+        int $examinationTypeId,
+        ?int $departmentId,
+        ?string $unit,
+        ?string $position,
+        ?int $toDepartmentId,
+        ?string $toUnit,
+        ?string $toPosition,
+        ?string $comment
+    ): int {
+        return $this->db->transactional(function (\Doctrine\DBAL\Connection $conn) use (
+            $hrId,
+            $candidateId,
+            $examinationDate,
+            $timeSlotId,
+            $examinationTypeId,
+            $departmentId,
+            $unit,
+            $position,
+            $toDepartmentId,
+            $toUnit,
+            $toPosition,
+            $comment
+        ): int {
             $hrRow = $conn->fetchAssociative(
-                "SELECT u.is_active, u.department, r.name AS role_name
-                   FROM users u
-                   JOIN roles r ON r.id = u.role
-                  WHERE u.id = ?",
+                "SELECT u.is_active, r.name AS role_name
+               FROM users u
+               JOIN roles r ON r.id = u.role
+              WHERE u.id = ?",
                 [$hrId],
-                [ParameterType::INTEGER]
+                [\Doctrine\DBAL\ParameterType::INTEGER]
             );
-
             if (!$hrRow || $hrRow['role_name'] !== 'ROLE_HR' || (int)$hrRow['is_active'] !== 1) {
                 throw new \RuntimeException('Недостаточно прав или аккаунт HR неактивен.');
             }
-            $hrDepartmentId = (int)$hrRow['department'];
 
+            // Кандидат существует
             $candidateExists = (bool)$conn->fetchOne(
                 "SELECT 1 FROM candidates WHERE id = ?",
-                [$dto->candidateId],
-                [ParameterType::INTEGER]
+                [$candidateId],
+                [\Doctrine\DBAL\ParameterType::INTEGER]
             );
             if (!$candidateExists) {
                 throw new \RuntimeException('Кандидат не найден.');
             }
 
-            // Слот существует + календарные правила
+            // Слот существует
             $slotTitle = $conn->fetchOne(
                 "SELECT title FROM time_slots WHERE id = ?",
-                [$dto->timeSlotId],
-                [ParameterType::INTEGER]
+                [$timeSlotId],
+                [\Doctrine\DBAL\ParameterType::INTEGER]
             );
             if ($slotTitle === false) {
                 throw new \RuntimeException('Временной слот не найден.');
             }
 
-            // запрет на дату+слот
+            // Слот закрыт настройками календаря?
             $hasClosed = (bool)$conn->fetchOne(
                 "SELECT 1 FROM calendar_settings
-                  WHERE date = ? AND time_slot = ? AND is_available = FALSE",
-                [$dto->examinationDate, $dto->timeSlotId],
-                [ParameterType::STRING, ParameterType::INTEGER]
+              WHERE date = ? AND time_slot = ? AND is_available = FALSE",
+                [$examinationDate, $timeSlotId],
+                [\Doctrine\DBAL\ParameterType::STRING, \Doctrine\DBAL\ParameterType::INTEGER]
             );
             if ($hasClosed) {
                 throw new \RuntimeException('Слот недоступен по настройкам календаря.');
             }
 
-            // правило для 16:00: должна быть разрешающая запись, и если opened_for задан — совпасть с HR
+            // Правило для 16:00
             if ($slotTitle === '16:00') {
                 $opened = (bool)$conn->fetchOne(
                     "SELECT 1 FROM calendar_settings
-                      WHERE date = ?
-                        AND time_slot = ?
-                        AND is_available = TRUE
-                        AND (opened_for IS NULL OR opened_for = ?)",
-                    [$dto->examinationDate, $dto->timeSlotId, $hrId],
-                    [ParameterType::STRING, ParameterType::INTEGER, ParameterType::INTEGER]
+                  WHERE date = ?
+                    AND time_slot = ?
+                    AND is_available = TRUE
+                    AND (opened_for IS NULL OR opened_for = ?)",
+                    [$examinationDate, $timeSlotId, $hrId],
+                    [\Doctrine\DBAL\ParameterType::STRING, \Doctrine\DBAL\ParameterType::INTEGER, \Doctrine\DBAL\ParameterType::INTEGER]
                 );
                 if (!$opened) {
                     throw new \RuntimeException('Слот 16:00 не открыт для данного HR.');
                 }
             }
 
-            // Нет ли уже записи у кандидата на эту дату+слот?
+            // Дубликат на ту же дату+слот
             $dup = (bool)$conn->fetchOne(
                 "SELECT 1 FROM examinations
-                  WHERE candidate = ? AND examination_date = ? AND time_slot = ?
-                  LIMIT 1",
-                [$dto->candidateId, $dto->examinationDate, $dto->timeSlotId],
-                [ParameterType::INTEGER, ParameterType::STRING, ParameterType::INTEGER]
+              WHERE candidate = ? AND examination_date = ? AND time_slot = ?
+              LIMIT 1",
+                [$candidateId, $examinationDate, $timeSlotId],
+                [\Doctrine\DBAL\ParameterType::INTEGER, \Doctrine\DBAL\ParameterType::STRING, \Doctrine\DBAL\ParameterType::INTEGER]
             );
             if ($dup) {
                 throw new \RuntimeException('Для кандидата уже есть запись на эту дату и слот.');
             }
 
-            // Списание квоты
-            $personalHit = $conn->fetchOne(
-                "UPDATE available_records
-                    SET records_count = records_count - 1
-                  WHERE id_user = ? AND records_count > 0
-                  RETURNING id",
-                [$hrId],
-                [ParameterType::INTEGER]
-            );
-
-            if ($personalHit === false) {
-                $deptHit = $conn->fetchOne(
-                    "UPDATE available_records
-                        SET records_count = records_count - 1
-                      WHERE id_department = ? AND records_count > 0
-                      RETURNING id",
-                    [$hrDepartmentId],
-                    [ParameterType::INTEGER]
-                );
-                if ($deptHit === false) {
-                    throw new \RuntimeException('Квота исчерпана: ни личной, ни по отделу.');
-                }
-            }
-
+            // При polygraphist = null на стороне psgr отработает триггер по автоматическому выбору полиграфолога
             try {
                 $newId = $conn->fetchOne(
                     "INSERT INTO examinations
-                        (candidate, examination_date, time_slot, examination_type_id,
-                         polygraphist_id, status, hr_specialist_id,
-                         department, unit, position,
-                         to_department, to_unit, to_position,
-                         hr_comment, updated_by)
-                     VALUES
-                        (?, ?, ?, ?,
-                         NULL, 'scheduled', ?,
-                         ?, ?, ?,
-                         ?, ?, ?,
-                         ?, ?)
-                     RETURNING id",
+                    (candidate, examination_date, time_slot, examination_type_id,
+                     polygraphist_id, status, hr_specialist_id,
+                     department, unit, position,
+                     to_department, to_unit, to_position,
+                     hr_comment, updated_by)
+                 VALUES
+                    (?, ?, ?, ?,
+                     NULL, 'scheduled', ?,
+                     ?, ?, ?,
+                     ?, ?, ?,
+                     ?, ?)
+                 RETURNING id",
                     [
-                        $dto->candidateId,
-                        $dto->examinationDate,
-                        $dto->timeSlotId,
-                        $dto->examinationTypeId,
+                        $candidateId,
+                        $examinationDate,
+                        $timeSlotId,
+                        $examinationTypeId,
                         $hrId,
-                        $dto->department,
-                        $dto->unit,
-                        $dto->position,
-                        $dto->toDepartment,
-                        $dto->toUnit,
-                        $dto->toPosition,
-                        $dto->hrComment,
+                        $departmentId,
+                        $unit,
+                        $position,
+                        $toDepartmentId,
+                        $toUnit,
+                        $toPosition,
+                        $comment,
                         $hrId,
                     ],
                     [
-                        ParameterType::INTEGER,
-                        ParameterType::STRING,
-                        ParameterType::INTEGER,
-                        ParameterType::INTEGER,
-                        ParameterType::INTEGER,
-                        ParameterType::INTEGER,
-                        ParameterType::STRING,
-                        ParameterType::STRING,
-                        ParameterType::INTEGER,
-                        ParameterType::STRING,
-                        ParameterType::STRING,
-                        ParameterType::STRING,
-                        ParameterType::INTEGER,
+                        \Doctrine\DBAL\ParameterType::INTEGER,
+                        \Doctrine\DBAL\ParameterType::STRING,
+                        \Doctrine\DBAL\ParameterType::INTEGER,
+                        \Doctrine\DBAL\ParameterType::INTEGER,
+                        \Doctrine\DBAL\ParameterType::INTEGER,
+                        \Doctrine\DBAL\ParameterType::INTEGER,
+                        \Doctrine\DBAL\ParameterType::STRING,
+                        \Doctrine\DBAL\ParameterType::STRING,
+                        \Doctrine\DBAL\ParameterType::INTEGER,
+                        \Doctrine\DBAL\ParameterType::STRING,
+                        \Doctrine\DBAL\ParameterType::STRING,
+                        \Doctrine\DBAL\ParameterType::STRING,
+                        \Doctrine\DBAL\ParameterType::INTEGER,
                     ]
                 );
-            } catch (UniqueConstraintViolationException $e) {
+            } catch (\Doctrine\DBAL\Exception\UniqueConstraintViolationException $e) {
                 throw new \RuntimeException('Нарушение уникальности (возможно дубликат кандидата или занятый слот полиграфолога).', 0, $e);
-            } catch (Exception $e) {
+            } catch (\Throwable $e) {
                 throw new \RuntimeException($e->getMessage(), 0, $e);
             }
 
@@ -174,5 +173,7 @@ final class ExaminationCreator
             return (int)$newId;
         });
     }
+
+
 
 }
