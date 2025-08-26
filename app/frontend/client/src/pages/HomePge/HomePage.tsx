@@ -33,6 +33,7 @@ import { AddSlotForm } from "@/components/forms/AddSlotForm/AddSlotForm";
 import { selectHrSpecialists } from "@/features/hrSpecialists/hrSpecialistsSlice";
 import { selectWeeklyLimit } from "@/features/availableRecords/availableRecords";
 import { useGetDepartmentsQuery } from "@/features/departments/departmentsApi";
+import { CalendarEvent } from "@/shared/types/Calendar/Calendar";
 
 const slots = ["09:00-13:00", "10:00-14:00", "13:00-17:00", "14:00-18:00"];
 const slotForSB = ["09:00-18:00"];
@@ -111,7 +112,7 @@ export default function HomePage() {
   };
 
   const handleClick = (id: string) => {
-    const event = events.find((e) => e.id === id);
+    const event = events.find((e: CalendarEvent) => e.id === id);
     if (event) {
       dispatch(setCurrentEvent(event));
       setCurrentClickDay("");
