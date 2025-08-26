@@ -8,13 +8,13 @@ export interface CalendarEvent {
   recordType?: string;
   email?: string;
   extendedProps: {
-    date: string;
+    birthDate: string;
     phone: string;
   };
   slotDuration: string;
   specialistId?: number;
-  specialistName: string;
-  poligrafologistName: string;
+  hrFullName?: string;
+  polygraphistFullName?: string;
 
   // Поля должности (Плановый + Входной + Перевод)
   department?: string;

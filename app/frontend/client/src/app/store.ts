@@ -5,6 +5,7 @@ import hrSpecialistsSlice from "@/features/hrSpecialists/hrSpecialistsSlice";
 import availableRecordsSlice from "@/features/availableRecords/availableRecords";
 import { departmentsApi } from "@/features/departments/departmentsApi";
 import { intervieweesApi } from "@/features/interviewees/IntervieweesApi";
+import { examinationTypesApi } from "@/features/examinationTypes/examinationTypesApi";
 
 export const store = configureStore({
   reducer: {
@@ -14,13 +15,15 @@ export const store = configureStore({
     availableRecords: availableRecordsSlice,
     [departmentsApi.reducerPath]: departmentsApi.reducer,
     [intervieweesApi.reducerPath]: intervieweesApi.reducer,
+    [examinationTypesApi.reducerPath]: examinationTypesApi.reducer
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
       serializableCheck: false,
     })
       .concat(departmentsApi.middleware)
-      .concat(intervieweesApi.middleware),
+      .concat(intervieweesApi.middleware)
+      .concat(examinationTypesApi.middleware)
 });
 
 export type RootState = ReturnType<typeof store.getState>;
