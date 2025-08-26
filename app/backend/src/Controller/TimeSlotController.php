@@ -13,22 +13,21 @@ use App\Repository\TimeSlotRepository;
 
 final class TimeSlotController extends AbstractController
 {
-    #[Route('api/time/slots', name: 'app_time_slot')]
+    #[Route('api/time_slots', name: 'app_time_slot')]
     public function getAllTimeSlots (
         #[CurrentUser] ?User $currentUser,
         TimeSlotRepository $timeSlotRepository
     ): Response {
-            if (!$currentUser) {
+          /*  if (!$currentUser) {
                 return new JsonResponse(['status' => 'Пользователь не авторизован'], 401);
-            }
+            }*/
 
             $timeSlots = $timeSlotRepository->findAll();
 
             $timeSlotsArray = array_map(fn(TimeSlot $t) => [
                 'id' => $t->getId(),
-                'label' => $t->getLabel(),
-                'start_time' =>  $t->getStartTime()->format('H:i'),
-                'end_time' =>  $t->getEndTime()->format('H:i'),
+                'title' => $t->getTitle(),
+                'defaultOn' =>  $t->isDefaultOn(),
             ], $timeSlots);
 
             return new JsonResponse($timeSlotsArray);

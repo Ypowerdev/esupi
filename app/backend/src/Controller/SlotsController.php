@@ -283,7 +283,7 @@ final class SlotsController extends AbstractController
      */
 
     #[Route('api/process_slot', name: 'app_process_slot', methods: ['POST'])]
-    /*#[IsGranted('ROLE_CURATOR')]*/
+    #[IsGranted('ROLE_CURATOR')]
     public function setSlotStatus(
         #[CurrentUser] ?User $user,
         EntityManagerInterface $em,
