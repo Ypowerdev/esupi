@@ -52,7 +52,8 @@ CREATE TABLE users (
    department INT NOT NULL REFERENCES departments(id) ON DELETE RESTRICT,
    is_active BOOLEAN NOT NULL DEFAULT TRUE,
    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+   availability JSON
 );
 
 -- Комментарии к таблице users
@@ -85,13 +86,25 @@ CREATE TRIGGER users_update_timestamp
     FOR EACH ROW
     EXECUTE FUNCTION update_users_timestamp();
 
-INSERT INTO users (id, username, password_hash, full_name, role, email, phone, department, is_active)
+INSERT INTO users (id, username, password_hash, full_name, role, email, phone, department, is_active, availability)
 VALUES
-    (1, 'admin',      '$2y$04$hK0WugFq0jRH9XAdQIrQs.SmAowCyhaGp/xVKw95.McrdBTeqgzeq', 'Администратор Системы', 1, 'admin@example.com', '+79990000001', 3, TRUE),
-    (2, 'hr_user',    '$2y$04$DOhNKurWcWH5jNBxKsUS8e6PTFfAm72wilzmZi811SY78XDN23CUq', 'Иванова Мария Петровна', 2, 'hr@example.com', '+79990000002', 1, TRUE),
-    (3, 'poly_user1', '$2y$04$vJzVReOv2vpRWDGehzl0zOxVwz3I2/ip/jhUAJMK1xPL8sHuKO8Dq', 'Сидоров Алексей Николаевич', 3, 'poly1@example.com', '+79990000003', 3, TRUE),
-    (4, 'poly_user2', '$2y$04$pdNTqEgx0RwVJeVTki1Sx.3fMVcchDM5agzMIsYfHgk51uUfJolii', 'Кузнецова Ольга Владимировна', 3, 'poly2@example.com', '+79990000004', 3, TRUE),
-    (5, 'curator',    '$2y$04$AiyU8Q1QhhP8VTwS/hems.grc.5YzdG8MneqospgF8hVnlEGocDWS', 'Петров Николай Сергеевич', 4, 'curator@example.com', '+79990000005', 2, TRUE);
+    (1, 'admin',      '$2y$04$hK0WugFq0jRH9XAdQIrQs.SmAowCyhaGp/xVKw95.McrdBTeqgzeq', 'Администратор Системы', 1, 'admin@example.com', '+79990000001', 3, TRUE, '{}'::JSON),
+    (2, 'hr_user',    '$2y$04$DOhNKurWcWH5jNBxKsUS8e6PTFfAm72wilzmZi811SY78XDN23CUq', 'Иванова Мария Петровна', 2, 'hr@example.com', '+79990000002', 1, TRUE, '{}'::JSON),
+    (3, 'poly_user1', '$2y$04$vJzVReOv2vpRWDGehzl0zOxVwz3I2/ip/jhUAJMK1xPL8sHuKO8Dq', 'Сидоров Алексей Николаевич', 3, 'poly1@example.com', '+79990000003', 3, TRUE, '{
+      "Понедельник": 2,
+      "Вторник": 2,
+      "Среда": 2,
+      "Четверг": 1,
+      "Пятница": 1
+    }'::JSON),
+    (4, 'poly_user2', '$2y$04$pdNTqEgx0RwVJeVTki1Sx.3fMVcchDM5agzMIsYfHgk51uUfJolii', 'Кузнецова Ольга Владимировна', 3, 'poly2@example.com', '+79990000004', 3, TRUE, '{
+      "Понедельник": 2,
+      "Вторник": 2,
+      "Среда": 2,
+      "Четверг": 1,
+      "Пятница": 1
+    }'::JSON),
+    (5, 'curator',    '$2y$04$AiyU8Q1QhhP8VTwS/hems.grc.5YzdG8MneqospgF8hVnlEGocDWS', 'Петров Николай Сергеевич', 4, 'curator@example.com', '+79990000005', 2, TRUE, '{}'::JSON);
 
 CREATE TABLE public.p_priority (
     id SERIAL PRIMARY KEY,
