@@ -37,14 +37,9 @@ import {
   useCreateExaminationMutation,
   useGetIntervieweesQuery,
 } from "@/features/interviewees/IntervieweesApi";
+import { useGetTimeSlotsQuery } from "@/features/timeSlots/timeSlots";
+import { useGetExaminationTypesQuery } from "@/features/examinationTypes/examinationTypesApi";
 
-const slots: Slot[] = [
-  { id: 1, title: "09:00-13:00", defaultOn: true },
-  { id: 2, title: "10:00-14:00", defaultOn: true },
-  { id: 3, title: "13:00-17:00", defaultOn: true },
-  { id: 4, title: "14:00-18:00", defaultOn: true },
-  { id: 5, title: "16:00-20:00", defaultOn: false },
-];
 const slotForSB = [{ id: 6, title: "09:00-18:00", defaultOn: true }];
 const testingTypes = [
   { id: 1, title: "Плановый", defaultOn: true, typeValue: "planned" },
@@ -72,7 +67,15 @@ export default function HomePage() {
   const [currentClickDay, setCurrentClickDay] = useState("");
   const [calendarView, setCalendarView] = useState("");
   const [showAddSlotModal, setShowAddSlotModal] = useState(false);
-  const { data: intervieweesResponse } = useGetIntervieweesQuery();
+  const { data: intervieweesResponse, refetch } = useGetIntervieweesQuery();
+  const { data: slots = [] } = useGetTimeSlotsQuery();
+
+  const {
+    data: examinationTypes,
+
+    isError,
+  } = useGetExaminationTypesQuery();
+  const examTypes = examinationTypes?.data ?? [];
 
   const intervieweeEvents: CalendarEvent[] = (
     intervieweesResponse?.data ?? []
@@ -97,12 +100,11 @@ export default function HomePage() {
     };
   });
 
-  console.log("in", intervieweesResponse);
   const [pendingEventClick, setPendingEventClick] =
     useState<EventClickArg | null>(null);
   const isPrivileged =
     user?.username === "admin" || user?.username === "curator";
-  const { data: departments, error, refetch } = useGetDepartmentsQuery();
+  const { data: departments, error } = useGetDepartmentsQuery();
 
   const mockUserId = 2;
   const mockDepartmentId = 3;
@@ -145,14 +147,15 @@ export default function HomePage() {
         examinationDate: currentClickDay,
         timeSlotId: Number(data.slotDuration?.split("-")[0]), // или id слота
         examinationTypeId: Number(data.recordType),
-        // department: Number(data.department),
-        // subDepartment: Number(data.institutionType),
+        departmentId: Number(data.department),
+        subDepartment: Number(data.institutionType),
         // unit: data.division,
         // position: data.position,
         // comment: data.comment,
       };
       console.log("form", payload);
       await createExamination(payload).unwrap();
+      await refetch();
       toast({ title: "Создана запись" });
       setAddEventModal(false);
     } catch (error) {
@@ -327,7 +330,7 @@ export default function HomePage() {
         <FioForm
           slots={slots}
           slotsForSB={slotForSB}
-          types={testingTypes}
+          types={examTypes}
           entrySubtype={entrySubtype}
           userRoles={user.roles}
           setShowAddSlotModal={setShowAddSlotModal}
@@ -347,7 +350,7 @@ export default function HomePage() {
             event={currentEvent ?? undefined}
             slots={slots}
             slotsForSB={slotForSB}
-            types={testingTypes}
+            types={examTypes ?? []}
             entrySubtype={entrySubtype}
             userRoles={user.roles}
             setShowAddSlotModal={setShowAddSlotModal}

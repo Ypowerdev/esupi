@@ -17,12 +17,15 @@ import {
   selectHrSpecialists,
 } from "@/features/hrSpecialists/hrSpecialistsSlice";
 import { HrSpecialistsPageTable } from "./HrSpecialistsPageTable";
+import { useGetHrQuery } from "@/features/hrSpecialists/hrSpecialistsApi";
 
 export const HrSpecialistsPageBody = () => {
-  const hrSpecialists = useAppSelector(selectHrSpecialists);
+  const { data: hrSpecialistsResponse, isLoading } = useGetHrQuery();
+  const hrSpecialists = hrSpecialistsResponse?.data || [];
+  // const hrSpecialists = useAppSelector(selectHrSpecialists);
   const searchTerm = useAppSelector(selectHrSearchTerm);
   const filtered = hrSpecialists.filter((hr) =>
-    hr.name.toLowerCase().includes(searchTerm.toLowerCase())
+    hr.fullname.toLowerCase().includes(searchTerm.toLowerCase())
   );
   return (
     <Card>

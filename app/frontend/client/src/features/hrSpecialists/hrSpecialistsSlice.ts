@@ -3,9 +3,13 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 export interface HrSpecialist {
   id: number;
-  name: string;
+  fullname: string;
   phone: string;
   email: string;
+  department: {
+    id: number,
+    name: string
+  }
   allowedSlots: Record<string, string[]>;
 }
 
