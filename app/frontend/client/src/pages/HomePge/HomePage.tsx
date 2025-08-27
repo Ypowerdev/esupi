@@ -38,14 +38,8 @@ import {
   useGetIntervieweesQuery,
 } from "@/features/interviewees/IntervieweesApi";
 import { useGetTimeSlotsQuery } from "@/features/timeSlots/timeSlots";
+import { useGetExaminationTypesQuery } from "@/features/examinationTypes/examinationTypesApi";
 
-const slots: Slot[] = [
-  { id: 1, title: "09:00-13:00", defaultOn: true },
-  { id: 2, title: "10:00-14:00", defaultOn: true },
-  { id: 3, title: "13:00-17:00", defaultOn: true },
-  { id: 4, title: "14:00-18:00", defaultOn: true },
-  { id: 5, title: "16:00-20:00", defaultOn: false },
-];
 const slotForSB = [{ id: 6, title: "09:00-18:00", defaultOn: true }];
 const testingTypes = [
   { id: 1, title: "Плановый", defaultOn: true, typeValue: "planned" },
@@ -74,8 +68,9 @@ export default function HomePage() {
   const [calendarView, setCalendarView] = useState("");
   const [showAddSlotModal, setShowAddSlotModal] = useState(false);
   const { data: intervieweesResponse } = useGetIntervieweesQuery();
-  const { data: slotss = [] } = useGetTimeSlotsQuery();
-  console.log("sl", slots);
+  const { data: slots = [] } = useGetTimeSlotsQuery();
+  const { data: examinationTypes } = useGetExaminationTypesQuery();
+  console.log("ex", examinationTypes);
 
   const intervieweeEvents: CalendarEvent[] = (
     intervieweesResponse?.data ?? []
@@ -330,7 +325,7 @@ export default function HomePage() {
         <FioForm
           slots={slots}
           slotsForSB={slotForSB}
-          types={testingTypes}
+          types={examinationTypes}
           entrySubtype={entrySubtype}
           userRoles={user.roles}
           setShowAddSlotModal={setShowAddSlotModal}
@@ -350,7 +345,7 @@ export default function HomePage() {
             event={currentEvent ?? undefined}
             slots={slots}
             slotsForSB={slotForSB}
-            types={testingTypes}
+            types={examinationTypes}
             entrySubtype={entrySubtype}
             userRoles={user.roles}
             setShowAddSlotModal={setShowAddSlotModal}

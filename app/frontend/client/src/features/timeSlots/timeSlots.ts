@@ -15,7 +15,7 @@ export const timeSlotsApi = createApi({
   }),
   endpoints: (builder) => ({
     getTimeSlots: builder.query<TimeSlot[], void>({
-      query: () => 'api/time_slots',
+      query: () => 'time_slots',
     }),
   }),
 });
