@@ -189,21 +189,16 @@ INSERT INTO public.time_slots (id, title, default_on) VALUES
   (5, '16:00-20:00', FALSE);
 
 -- ENUM-типы
-CREATE TYPE examination_type AS ENUM (
-    'planned',    -- плановое
-    'input',      -- входное
-    'transition'  -- переходное
-);
+
 CREATE TYPE examination_status AS ENUM ('scheduled', 'completed', 'canceled');
 --CREATE TYPE time_slot AS ENUM ('9:00', '10:00', '14:00', '15:00', '16:00');
 CREATE TYPE recommendation_type AS ENUM ('recommended','not recommended','there are risks');
-
 
 CREATE TABLE examination_types (
    id SERIAL PRIMARY KEY,
    title VARCHAR(255) NOT NULL,
    default_on BOOLEAN NOT NULL DEFAULT TRUE,
-   type_value examination_type NOT NULL UNIQUE
+   type_value VARCHAR(255) NOT NULL UNIQUE
 );
 
 COMMENT ON TABLE examination_types IS 'Таблица типов исследований';
