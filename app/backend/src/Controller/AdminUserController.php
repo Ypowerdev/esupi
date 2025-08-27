@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Role;
 use App\Entity\User;
+use App\Repository\DepartmentRepository;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -18,13 +19,14 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class AdminUserController extends AbstractController
 {
     #[Route('api/admin/user', name: 'api_admin_user_create', methods: ['POST'])]
-    #[IsGranted('ROLE_ADMIN')]
     public function createUser(
         Request $request,
         UserPasswordHasherInterface $passwordHasher,
         #[CurrentUser] ?User $currentUser,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        DepartmentRepository $depRep,
     ): JsonResponse {
+
         if (!$currentUser) {
             return $this->json(['error' => 'Unauthorized'], 401);
         }
@@ -47,13 +49,19 @@ final class AdminUserController extends AbstractController
             return $this->json(['error' => 'Роль не найдена'], 400);
         }
 
+        $departmentId = (int)$data['department'];
+        $department = $depRep->find($departmentId);
+        if (!$department) {
+            return $this->json(['error' => 'Департамент не найден'], 400);
+        }
+
         $user = new User();
         $user->setUsername((string)$data['username']);
         $user->setEmail((string)$data['email']);
         $user->setFullname((string)$data['fullname']);
         $user->setCreatedAt(new \DateTimeImmutable());
+        $user->setDepartment($department);
         $user->setRole($role);
-
         $hashedPassword = $passwordHasher->hashPassword($user, (string)$data['password']);
         $user->setPassword($hashedPassword);
 
@@ -73,8 +81,8 @@ final class AdminUserController extends AbstractController
                 'id' => $user->getId(),
                 'username' => $user->getUsername(),
                 'email' => $user->getEmail(),
+                'department' => $department->getName(),
             ],
-
         ]);
 
         $response = $this->json($responseData, 201);

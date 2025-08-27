@@ -43,5 +43,5 @@ security:
         - { path: ^/api/examinations$, roles: PUBLIC_ACCESS }
         - { path: ^/api/(login|auth)$, roles: PUBLIC_ACCESS }
         - { path: ^/api/logout$, roles: IS_AUTHENTICATED_FULLY }
-        - { path: ^/api/admin, roles: ROLE_ADMIN }
+        - { path: ^/api/admin/user$, roles: [ROLE_ADMIN, ROLE_CURATOR] }
         - { path: ^/api/(appointment|candidate)/create$, roles: ROLE_HR }

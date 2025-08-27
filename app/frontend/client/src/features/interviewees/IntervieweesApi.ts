@@ -35,6 +35,7 @@ export const intervieweesApi = createApi({
   endpoints: (builder) => ({
     getInterviewees: builder.query<EmployeeResponse, void>({
       query: () => 'interviewees',
+      keepUnusedDataFor: 10,
     }),
 
   
@@ -46,8 +47,10 @@ export const intervieweesApi = createApi({
       }),
     
       invalidatesTags: [{ type: "Interviewees", id: "LIST" }],
+    
     }),
   }),
+  refetchOnMountOrArgChange: true,
   tagTypes: ['Interviewees'],
 });
 

@@ -12,6 +12,7 @@ use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: 'users')]
+#[ORM\HasLifecycleCallbacks]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
@@ -167,9 +168,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function onPrePersist(): void
     {
         $now = new \DateTimeImmutable();
-        $this->createdAt ??= $now;
-        $this->updatedAt ??= $now;
+        $this->createdAt = $now;
+        $this->updatedAt = $now;
     }
+
     #[ORM\PreUpdate]
     public function onPreUpdate(): void
     {
