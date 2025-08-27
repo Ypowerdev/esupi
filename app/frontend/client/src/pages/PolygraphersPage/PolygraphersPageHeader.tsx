@@ -4,7 +4,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   addPolygrapher,
-  Polygrapher,
   selectPolygraphers,
   selectSearchTerm,
   setSearchTerm,
@@ -12,6 +11,7 @@ import {
 import { useAppDispatch, useAppSelector } from "@/hooks/hooks";
 import { ECommonFields } from "@/shared/Enums/ECommonFields";
 import { ElokalesKeys } from "@/shared/Enums/ElokalesKeys";
+import { Polygrapher } from "@/shared/types/Polygrapher/Polygrapher";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
@@ -22,6 +22,8 @@ interface ScheduleItem {
 
 interface PolygrapherFormData {
   name: string;
+  login: string;
+  password: string;
   phone: string;
   email: string;
   schedule: ScheduleItem[];
@@ -36,6 +38,8 @@ export const PolygraphersPageHeader = () => {
   const { register, handleSubmit, reset } = useForm<Polygrapher>({
     defaultValues: {
       name: ECommonFields.EMPTY,
+      login: ECommonFields.EMPTY,
+      password: ECommonFields.EMPTY,
       phone: ECommonFields.EMPTY,
       email: ECommonFields.EMPTY,
       schedule: [
@@ -49,14 +53,18 @@ export const PolygraphersPageHeader = () => {
   });
 
   const onSubmit = (data: PolygrapherFormData) => {
-    dispatch(
-      addPolygrapher({
-        id: polygraphers.length + 1,
-        ...data,
-      })
-    );
-    reset();
-    setIsModalOpen(false);
+    const newPolygrapher = {
+      name: data.name,
+      login: data.login,
+      password: data.password,
+      phone: data.phone,
+      email: data.email,
+      role: 3,
+      shedule: data.schedule,
+    };
+    console.log("p", newPolygrapher);
+    // reset();
+    // setIsModalOpen(false);
   };
 
   return (
@@ -85,6 +93,22 @@ export const PolygraphersPageHeader = () => {
               <Input
                 {...register(ECommonFields.NAME)}
                 placeholder={ElokalesKeys.NAME_PLACEHOLDER}
+                required
+              />
+            </div>
+            <div>
+              <Label>{ElokalesKeys.LOGIN}</Label>
+              <Input
+                {...register(ECommonFields.LOGIN)}
+                placeholder={ElokalesKeys.LOGIN}
+                required
+              />
+            </div>
+            <div>
+              <Label>{ElokalesKeys.PASSWORD}</Label>
+              <Input
+                {...register(ECommonFields.PASSWORD)}
+                placeholder={ElokalesKeys.PASSWORD}
                 required
               />
             </div>
