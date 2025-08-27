@@ -17,21 +17,20 @@ import { Textarea } from "@/components/ui/textarea";
 import { FormLabel } from "../FormLabel";
 import { useEffect, useMemo } from "react";
 import { DepartmentNode } from "@/shared/types/Department/Department";
-import { useGetExaminationTypesQuery } from "@/features/examinationTypes/examinationTypesApi";
-
-interface TestingType {
-  label: string;
-  value: string;
+import { ExaminationTypes } from "@/shared/types/ExaminationTypes/ExaminationTypes";
+export interface Slot {
+  id: number;
+  title: string; // то, что показываем пользователю ("09:00-13:00")
+  defaultOn: boolean;
 }
-
 interface FioFormProps {
   isEdit?: boolean;
   event?: CalendarEvent;
-  slots?: string[];
-  slotsForSB?: string[];
+  slots?: Slot[];
+  slotsForSB?: Slot[];
   userRoles: string[];
   departments?: DepartmentNode[];
-  types: TestingType[];
+  types: ExaminationTypes[];
   entrySubtype: string[];
   setShowAddSlotModal: (value: boolean) => void;
   onSubmit: (data: FormData) => void;
@@ -75,22 +74,29 @@ export const FioForm = ({
     },
   });
 
-  const {
-    data: examinationTypes,
-    isLoading,
-    error,
-  } = useGetExaminationTypesQuery();
   const recordType = watch("recordType");
   const resumeOptions = watch("resumeOption");
   const selectedSlot = watch("slotDuration");
   const depName = watch("department");
+  const depId = watch("department");
 
+  const visibleSlots = useMemo(
+    () => (Array.isArray(slots) ? slots.filter((s) => s.defaultOn) : []),
+    [slots]
+  );
+
+  // если выбранный слот скрыт — сбросим выбор
+  useEffect(() => {
+    if (!visibleSlots.some((s) => String(s.id) === selectedSlot)) {
+      setValue("slotDuration", "", { shouldValidate: true });
+    }
+  }, [visibleSlots, selectedSlot, setValue]);
   const selectedDepartment = useMemo(
     () =>
       Array.isArray(departments)
-        ? departments.find((d) => d.name === depName) ?? null
+        ? departments.find((d) => String(d.id) === depId) ?? null
         : null,
-    [departments, depName]
+    [departments, depId]
   );
 
   const institutionOptions = useMemo(
@@ -139,8 +145,8 @@ export const FioForm = ({
                 <SelectContent>
                   {Array.isArray(types) &&
                     types.map((type) => (
-                      <SelectItem key={type.label} value={type.label}>
-                        {type.label}
+                      <SelectItem key={type.id} value={String(type.id)}>
+                        {type.title}
                       </SelectItem>
                     ))}
                 </SelectContent>
@@ -179,10 +185,10 @@ export const FioForm = ({
           )}
         </div>
       )}
-      {(recordType === "Плановый" ||
-        recordType === "Входной" ||
-        recordType === "Перевод" ||
-        "Служебное расследование") && (
+      {(recordType === "1" ||
+        recordType === "2" ||
+        recordType === "3" ||
+        "4") && (
         <>
           {recordType && !isEdit && (
             <>
@@ -238,6 +244,29 @@ export const FioForm = ({
                   </p>
                 )}
               </div>
+              <div className="h-[70px] mb-2">
+                <FormLabel
+                  htmlFor="email"
+                  isRequired={false}
+                  isError={errors.email}
+                >
+                  Email
+                </FormLabel>
+                <Input
+                  id="email"
+                  type="email"
+                  className={`w-full px-3 py-2 border rounded-md ${
+                    errors.email ? "border-red-500" : "border-gray-300"
+                  }`}
+                  placeholder="example@mail.com"
+                  {...register("email")}
+                />
+                {errors.email && (
+                  <p className="mt-0.25 text-xs text-red-500">
+                    {errors.email.message}
+                  </p>
+                )}
+              </div>
 
               <fieldset className="mb-6 border rounded-md p-4">
                 {recordType === "Перевод" && (
@@ -264,7 +293,7 @@ export const FioForm = ({
                       <SelectContent>
                         {Array.isArray(departments) &&
                           departments.map((dep) => (
-                            <SelectItem key={dep.id} value={dep.name}>
+                            <SelectItem key={dep.id} value={String(dep.id)}>
                               {dep.name}
                             </SelectItem>
                           ))}
@@ -295,7 +324,7 @@ export const FioForm = ({
                           </div>
                         ) : (
                           institutionOptions.map((opt) => (
-                            <SelectItem key={opt.id} value={opt.name}>
+                            <SelectItem key={opt.id} value={String(opt.id)}>
                               {opt.name}
                             </SelectItem>
                           ))
@@ -328,7 +357,7 @@ export const FioForm = ({
                   </div>
                 </div>
               </fieldset>
-              {recordType === "Перевод" && (
+              {recordType === "3" && (
                 <fieldset className="mb-2 border rounded-md p-4">
                   <legend className="px-2 font-semibold text-gray-700">
                     Новая позиция
@@ -352,7 +381,7 @@ export const FioForm = ({
                         <SelectContent>
                           {Array.isArray(departments) &&
                             departments.map((dep) => (
-                              <SelectItem key={dep.id} value={dep.name}>
+                              <SelectItem key={dep.id} value={String(dep.id)}>
                                 {dep.name}
                               </SelectItem>
                             ))}
@@ -383,7 +412,7 @@ export const FioForm = ({
                             </div>
                           ) : (
                             institutionOptions.map((opt) => (
-                              <SelectItem key={opt.id} value={opt.name}>
+                              <SelectItem key={opt.id} value={String(opt.id)}>
                                 {opt.name}
                               </SelectItem>
                             ))
@@ -422,7 +451,7 @@ export const FioForm = ({
             </>
           )}
 
-          {recordType === "Входной" && (
+          {recordType === "2" && (
             <>
               <div className="mb-4">
                 <FormLabel>Загрузите резюме</FormLabel>
@@ -517,52 +546,62 @@ export const FioForm = ({
         </FormLabel>
         <div
           className={`gap-4 ${
-            recordType === "Служебное расследование"
-              ? "flex flex-col"
-              : "grid grid-cols-2"
+            recordType === "4" ? "flex flex-col" : "grid grid-cols-2"
           }`}
         >
-          {recordType === "Служебное расследование"
+          {recordType === "4"
             ? Array.isArray(slotsForSB) &&
               slotsForSB.map((slot) => (
                 <label
-                  key={slot}
+                  key={slot.id}
                   className={`flex w-full items-center cursor-pointer rounded-md border-2 px-3 py-2
-            ${selectedSlot === slot ? "border-green-800" : "border-gray-200"}`}
+            ${
+              selectedSlot === String(slot.id)
+                ? "border-green-800"
+                : "border-gray-200"
+            }`}
                 >
                   <input
                     type="radio"
-                    value={slot}
+                    value={slot.id}
                     {...register("slotDuration", {
                       required: "Выберите слот",
                     })}
-                    checked={selectedSlot === slot}
+                    checked={selectedSlot === String(slot.id)}
                     onChange={() =>
-                      setValue("slotDuration", slot, { shouldValidate: true })
+                      setValue("slotDuration", String(slot.id), {
+                        shouldValidate: true,
+                      })
                     }
                     className="appearance-none mr-2 h-5 w-5 border-2 rounded-full checked:bg-green-800 checked:border-green-700 focus:outline-none focus:ring-2 focus:ring-green-700"
                   />
-                  {slot}
+                  {slot.title}
                 </label>
               ))
-            : Array.isArray(slots) &&
-              slots.map((slot) => (
+            : Array.isArray(visibleSlots) &&
+              visibleSlots.map((slot) => (
                 <label
-                  key={slot}
+                  key={slot.id}
                   className={`flex items-center cursor-pointer rounded-md border-2 px-3 py-2
-            ${selectedSlot === slot ? "border-green-800" : "border-gray-200"}`}
+            ${
+              selectedSlot === String(slot.id)
+                ? "border-green-800"
+                : "border-gray-200"
+            }`}
                 >
                   <input
                     type="radio"
-                    value={slot}
+                    value={slot.id}
                     {...register("slotDuration", { required: "Выберите слот" })}
-                    checked={selectedSlot === slot}
+                    checked={selectedSlot === String(slot.id)}
                     onChange={() =>
-                      setValue("slotDuration", slot, { shouldValidate: true })
+                      setValue("slotDuration", String(slot.id), {
+                        shouldValidate: true,
+                      })
                     }
                     className="appearance-none mr-2 h-5 w-5 border-2 rounded-full checked:bg-green-800 checked:border-green-700 focus:outline-none focus:ring-2 focus:ring-green-700"
                   />
-                  {slot}
+                  {slot.title}
                 </label>
               ))}
         </div>

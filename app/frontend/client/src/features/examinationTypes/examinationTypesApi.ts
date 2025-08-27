@@ -1,10 +1,10 @@
 import { API_BASE_URL } from '@/shared/consts/api';
-import { ExaminationType } from '@/shared/types/ExaminationTypes/ExaminationTypes';
+import { ExaminationTypes } from '@/shared/types/ExaminationTypes/ExaminationTypes';
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
 export interface ExaminationTypesResponse {
   status: string;
-  data: ExaminationType[];
+  data: ExaminationTypes[];
 }
   
   export const examinationTypesApi = createApi({
@@ -16,6 +16,7 @@ export interface ExaminationTypesResponse {
     endpoints: (builder) => ({
       getExaminationTypes: builder.query<ExaminationTypesResponse, void>({
         query: () => 'examination/types',
+       
       }),
     }),
   });
