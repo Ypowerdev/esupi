@@ -35,7 +35,8 @@ final class ExaminationController extends AbstractController
         Request $request,
         ValidatorInterface $validator,
         EntityManagerInterface $em,
-        ExaminationCreator $creator
+        ExaminationCreator $creator,
+        UserRepository $userRepository
     ): JsonResponse {
 
         if (!$user){
@@ -173,7 +174,13 @@ final class ExaminationController extends AbstractController
             }
         }
 
-        $toDepartmentId = !empty($data['toDepartment']) ? (int)$data['toDepartment'] : (int)$data['departmentId'];
+        if (isset($data['toDepartment']) && isset($data['departmentId'])) {
+            if(!empty($data['toDepartment']) || $data['toDepartment'] !== '') {
+                $toDepartmentId = (int)$data['toDepartment'];
+            } else {
+                $toDepartmentId = (int)$data['departmentId'];
+            }
+        }
 
         $unit        = $norm($data['unit']       ?? null);
         $position    = $norm($data['position']   ?? null);
@@ -196,24 +203,20 @@ final class ExaminationController extends AbstractController
         $ex->setUnit($unit);
         $ex->setDepartment($departmentId !== null ? $em->getReference(\App\Entity\Department::class, $departmentId) : null);
 
-        // transition
-        $ex->setToDepartment($toDepartmentId !== null ? $em->getReference(\App\Entity\Department::class, $toDepartmentId) : null);
-        $ex->setToUnit($toUnit);
-        $ex->setToPosition($toPosition);
 
-        try {
+        /*try {
             $domainErrors = $validator->validate($ex, new \App\Validator\Constraints\ExaminationContext());
         } catch (\Throwable) {
             return $this->json(['error' => 'Ошибка валидации типа исследования.'], 422);
-        }
+        }*/
 
-        if (count($domainErrors) > 0) {
+      /*  if (count($domainErrors) > 0) {
             $out = [];
             foreach ($domainErrors as $e) {
                 $out[] = ['field' => $e->getPropertyPath(), 'error' => $e->getMessage()];
             }
             return $this->json(['errors' => $out], 422);
-        }
+        }*/
 
 
         try {
@@ -226,7 +229,6 @@ final class ExaminationController extends AbstractController
                 $departmentId,
                 $unit,
                 $position,
-                $toDepartmentId,
                 $toUnit,
                 $toPosition,
                 $comment

@@ -52,6 +52,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(name: 'updated_at', type: Types::DATETIME_MUTABLE, options: ['default' => 'CURRENT_TIMESTAMP'])]
     private \DateTimeInterface $updatedAt;
 
+    #[ORM\Column(name: 'availability', type: Types::JSON, options: ['default' => '{}'])]
+    private array $availability = [];
+
     public function getId(): ?int
     {
         return $this->id;
@@ -104,6 +107,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         $this->passwordHash = $password;
         return $this;
+    }
+
+    public function getPhone(): string
+    {
+        return $this->phone;
     }
 
     public function isActive(): bool
@@ -164,11 +172,72 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         // Очищаем временные/чувствительные данные, если есть
     }
 
+    public function getAvailability(): array
+    {
+        return $this->availability;
+    }
+
+    public function setAvailability(array $availability): self
+    {
+        $this->availability = $availability;
+        return $this;
+    }
+
+    public function getDayAvailability(string $day): ?int
+    {
+        return $this->availability[$day] ?? null;
+    }
+
+    public function setDayAvailability(string $day, int $value): self
+    {
+        $this->availability[$day] = $value;
+        return $this;
+    }
+
+    public function hasDayAvailability(string $day): bool
+    {
+        return array_key_exists($day, $this->availability);
+    }
+
+    public function removeDayAvailability(string $day): self
+    {
+        if ($this->hasDayAvailability($day)) {
+            unset($this->availability[$day]);
+        }
+        return $this;
+    }
+
+    public function getAvailableDays(): array
+    {
+        return array_keys($this->availability);
+    }
+
+    public function hasAvailability(): bool
+    {
+        return !empty($this->availability);
+    }
+
+    public function clearAvailability(): self
+    {
+        $this->availability = [];
+        return $this;
+    }
+
+    public function getAvailabilityJson(): string
+    {
+        return json_encode($this->availability, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+    }
+
+    public function mergeAvailability(array $newAvailability): self
+    {
+        $this->availability = array_merge($this->availability, $newAvailability);
+        return $this;
+    }
+
     #[ORM\PrePersist]
     public function onPrePersist(): void
     {
         $now = new \DateTimeImmutable();
-        $this->createdAt = $now;
         $this->updatedAt = $now;
     }
 
@@ -177,4 +246,5 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         $this->updatedAt = new \DateTimeImmutable();
     }
+
 }

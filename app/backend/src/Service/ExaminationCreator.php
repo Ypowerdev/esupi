@@ -23,7 +23,6 @@ final readonly class ExaminationCreator
         ?int $departmentId,
         ?string $unit,
         ?string $position,
-        ?int $toDepartmentId,
         ?string $toUnit,
         ?string $toPosition,
         ?string $comment
@@ -37,7 +36,6 @@ final readonly class ExaminationCreator
             $departmentId,
             $unit,
             $position,
-            $toDepartmentId,
             $toUnit,
             $toPosition,
             $comment
@@ -138,7 +136,7 @@ final readonly class ExaminationCreator
                         $departmentId,
                         $unit,
                         $position,
-                        $toDepartmentId,
+                        null,
                         $toUnit,
                         $toPosition,
                         $comment,
