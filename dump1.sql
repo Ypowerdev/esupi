@@ -439,41 +439,45 @@ INSERT INTO public.available_records (id_department, records_count) VALUES
 INSERT INTO public.available_records (id_user, records_count) VALUES
     (2, 5);   -- 5 записей для HR специалиста (id 2)
 
---Функция выбора полиграфолога
-CREATE OR REPLACE FUNCTION pick_least_busy_polygraphist(_date DATE, _slot_id INT)
-    RETURNS INT AS $$
-DECLARE
-    selected_id INT;
-BEGIN
-    SELECT u.id
-    INTO selected_id
-    FROM users u
-             JOIN roles r
-                  ON r.id = u.role
-                      AND r.name = 'ROLE_POLYGRAPHOLOGIST'
-             LEFT JOIN examinations e_taken
-                       ON e_taken.polygraphist_id = u.id
-                           AND e_taken.examination_date = _date
-                           AND e_taken.time_slot = _slot_id
-             LEFT JOIN p_priority pp
-                       ON pp.id_user = u.id
-    WHERE e_taken.id IS NULL
-    GROUP BY u.id, COALESCE(pp.priority, 100)
-    ORDER BY
-        COALESCE(pp.priority, 100) ASC,
-        (SELECT COUNT(*)
-         FROM examinations e2
-         WHERE e2.examination_date = _date
-           AND e2.polygraphist_id = u.id) ASC
-    LIMIT 1;
+--получаю список дней в которых задействованы все полиграфологи по всем слотам
+CREATE OR REPLACE FUNCTION get_fully_busy_days()
+    RETURNS TABLE (busy_day date)
+    LANGUAGE sql
+AS $$
+WITH
+    polygraphists AS (
+        SELECT id
+        FROM public.users
+        WHERE role = 3 AND is_active = true
+    ),
 
-    IF selected_id IS NULL THEN
-        RAISE EXCEPTION 'Нет доступного полиграфолога на %, slot_id=%', _date, _slot_id;
-    END IF;
+    polygraphist_count AS (
+        SELECT COUNT(*) AS total FROM polygraphists
+    ),
 
-    RETURN selected_id;
-END;
-$$ LANGUAGE plpgsql;
+    occupied_slots AS (
+        SELECT
+            examination_date,
+            time_slot,
+            COUNT(DISTINCT polygraphist_id) AS busy_polygraphists
+        FROM public.examinations
+        GROUP BY examination_date, time_slot
+    ),
+
+    full_busy_slots AS (
+        SELECT
+            examination_date
+        FROM occupied_slots, polygraphist_count
+        WHERE busy_polygraphists = polygraphist_count.total
+        GROUP BY examination_date
+        HAVING COUNT(time_slot) = (SELECT COUNT(*) FROM public.time_slots)
+    )
+
+SELECT examination_date
+FROM full_busy_slots;
+$$;
+-- получение всех занятых дней за период сегодня + 2 месяца
+SELECT * FROM get_fully_busy_days();
 
 --Триггер
 CREATE OR REPLACE FUNCTION before_insert_examination()
