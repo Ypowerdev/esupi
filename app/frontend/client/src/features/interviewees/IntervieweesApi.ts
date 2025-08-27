@@ -17,8 +17,10 @@ export const intervieweesApi = createApi({
   endpoints: (builder) => ({
     getInterviewees: builder.query<EmployeeResponse, void>({
       query: () => "interviewees",
+      keepUnusedDataFor: 10,
     }),
   }),
+  refetchOnMountOrArgChange: true,
 });
 
 export const { useGetIntervieweesQuery } = intervieweesApi;
