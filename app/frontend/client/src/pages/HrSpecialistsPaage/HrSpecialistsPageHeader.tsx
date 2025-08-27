@@ -10,45 +10,47 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useGetDepartmentsQuery } from "@/features/departments/departmentsApi";
+import { useCreateHrMutation } from "@/features/hrSpecialists/hrSpecialistsApi";
 import { selectHrSearchTerm } from "@/features/hrSpecialists/hrSpecialistsSlice";
 import { useAppSelector } from "@/hooks/hooks";
+import { toast } from "@/hooks/use-toast";
 import { ECommonFields } from "@/shared/Enums/ECommonFields";
 import { ElokalesKeys } from "@/shared/Enums/ElokalesKeys";
+import { HRSpecialistForm } from "@/shared/types/HrSpecialist/HrSpecialist";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
-
-interface HRSpecialist {
-  name: string;
-  login: string;
-  phone: string;
-  password: string;
-  email: string;
-  department: string;
-  subDepartment: string;
-}
 
 export const HrSpecialistsPageHeader = () => {
   const searchTerm = useAppSelector(selectHrSearchTerm);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { data: departments, error, refetch } = useGetDepartmentsQuery();
-
+  const [createHr, { isLoading }] = useCreateHrMutation();
   const { register, handleSubmit, reset, watch, setValue } =
-    useForm<HRSpecialist>();
+    useForm<HRSpecialistForm>();
 
-  const onSubmit = (data: HRSpecialist) => {
-    const newHr = {
-      department: Number(data.department),
-      role: 2,
-      email: data.email,
-      login: data.login,
-      name: data.name,
-      password: data.password,
-      phone: data.phone,
-      subDepartment: Number(data.subDepartment),
-    };
-    console.log("hr", newHr);
-    setIsModalOpen(false);
+  const onSubmit = async (data: HRSpecialistForm) => {
+    try {
+      const newHr = {
+        department: Number(data.department),
+        role: 2,
+        email: data.email,
+        userName: data.login,
+        fullName: data.fullName,
+        password: data.password,
+        phone: data.phone,
+        subDepartment: Number(data.subDepartment),
+      };
+      await createHr(newHr).unwrap();
+      await refetch();
+      setIsModalOpen(false);
+    } catch (error) {
+      toast({
+        title: "Ошибка создания HR специалиста!",
+        variant: "destructive",
+      });
+    }
   };
+
   const depId = watch(ECommonFields.DEPARTMENT);
 
   const selectedDepartment = useMemo(
@@ -58,6 +60,7 @@ export const HrSpecialistsPageHeader = () => {
         : null,
     [departments, depId]
   );
+
   const institutionOptions = useMemo(
     () =>
       (selectedDepartment?.children ?? []).map((child) => ({
@@ -66,6 +69,7 @@ export const HrSpecialistsPageHeader = () => {
       })),
     [selectedDepartment]
   );
+
   useEffect(() => {
     const current = watch("subDepartment");
     const exists = institutionOptions.some((o) => o.name === current);
@@ -96,7 +100,7 @@ export const HrSpecialistsPageHeader = () => {
             <div>
               <Label>{ElokalesKeys.FULLNAME}</Label>
               <Input
-                {...register(ECommonFields.NAME)}
+                {...register(ECommonFields.FULL_NAME)}
                 placeholder={ElokalesKeys.FULLNAME}
                 required
               />

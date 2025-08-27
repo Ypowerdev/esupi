@@ -51,7 +51,7 @@ export interface LabelProps
 
 export type Specialist = {
   id: number;
-  name: string;
+  fullName: string;
   phone: string;
   email: string;
   allowedSlots: Record<string, string[]>;

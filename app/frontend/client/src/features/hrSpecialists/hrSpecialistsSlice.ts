@@ -20,43 +20,43 @@ interface HrSpecialistsState {
 
 const initialState: HrSpecialistsState = {
   specialists: [
-    {
-      id: 1,
-      name: "Иванов Сергей Петрович",
-      phone: "+7 (900) 101-10-10",
-      email: "ivanov.hr@example.com",
-      allowedSlots: {},
-    },
-    {
-      id: 2,
-      name: "Петров Алексей Иванович",
-      phone: "+7 (900) 202-20-20",
-      email: "petrov.hr@example.com",
-      allowedSlots: {},
-    },
-    {
-      id: 3,
-      name: "Сидорова Анна Михайловна",
-      phone: "+7 (900) 303-30-30",
-      email: "sidorova.hr@example.com",
-      allowedSlots: {},
-    },
-    {
-      id: 4,
-      name: "Кузнецова Мария Владимировна",
-      phone: "+7 (900) 404-40-40",
-      email: "kuznetsova.hr@example.com",
-      allowedSlots: {
-        "2025-08-06": ["16:00-20:00"],
-      },
-    },
-    {
-      id: 5,
-      name: "Орлов Дмитрий Николаевич",
-      phone: "+7 (900) 505-50-50",
-      email: "orlov.hr@example.com",
-      allowedSlots: {},
-    },
+    // {
+    //   id: 1,
+    //   name: "Иванов Сергей Петрович",
+    //   phone: "+7 (900) 101-10-10",
+    //   email: "ivanov.hr@example.com",
+    //   allowedSlots: {},
+    // },
+    // {
+    //   id: 2,
+    //   name: "Петров Алексей Иванович",
+    //   phone: "+7 (900) 202-20-20",
+    //   email: "petrov.hr@example.com",
+    //   allowedSlots: {},
+    // },
+    // {
+    //   id: 3,
+    //   name: "Сидорова Анна Михайловна",
+    //   phone: "+7 (900) 303-30-30",
+    //   email: "sidorova.hr@example.com",
+    //   allowedSlots: {},
+    // },
+    // {
+    //   id: 4,
+    //   name: "Кузнецова Мария Владимировна",
+    //   phone: "+7 (900) 404-40-40",
+    //   email: "kuznetsova.hr@example.com",
+    //   allowedSlots: {
+    //     "2025-08-06": ["16:00-20:00"],
+    //   },
+    // },
+    // {
+    //   id: 5,
+    //   name: "Орлов Дмитрий Николаевич",
+    //   phone: "+7 (900) 505-50-50",
+    //   email: "orlov.hr@example.com",
+    //   allowedSlots: {},
+    // },
   ],
   searchTerm: "",
 };

@@ -61,7 +61,7 @@ export const HrSpecialistsPageTable = () => {
   const searchTerm = useAppSelector(selectHrSearchTerm);
   const dispatch = useAppDispatch();
   const filtered = hrSpecialists.filter((p) =>
-    p?.fullname.toLowerCase().includes(searchTerm.toLowerCase())
+    p?.fullName.toLowerCase().includes(searchTerm.toLowerCase())
   );
   const [selectedHr, setSelectedHr] = useState<HrSpecialist | null>(null);
   const [modal, setModal] = useState<ModalState>({
@@ -146,13 +146,13 @@ export const HrSpecialistsPageTable = () => {
             <TableRow
               key={hr.id}
               className="even:bg-gray-50 cursor-pointer"
-              onClick={() => {
-                setSelectedHr(hr);
-                setModal({ isOpen: true, mode: "add" });
-              }}
+              // onClick={() => {
+              //   setSelectedHr(hr);
+              //   setModal({ isOpen: true, mode: "add" });
+              // }}
             >
               <TableCell className="border px-4 py-2">{hr.id}</TableCell>
-              <TableCell className="border px-4 py-2">{hr?.fullname}</TableCell>
+              <TableCell className="border px-4 py-2">{hr?.fullName}</TableCell>
               <TableCell className="border px-4 py-2">
                 {hr?.department.name}
               </TableCell>
