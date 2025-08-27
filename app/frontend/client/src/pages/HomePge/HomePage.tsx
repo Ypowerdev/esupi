@@ -100,7 +100,6 @@ export default function HomePage() {
     };
   });
 
-  console.log("in", intervieweesResponse);
   const [pendingEventClick, setPendingEventClick] =
     useState<EventClickArg | null>(null);
   const isPrivileged =
