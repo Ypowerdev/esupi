@@ -39,4 +39,6 @@ export enum ECommonFields {
   POSITION = "position",
   HR_SPECIALIST = "hrSpecialist",
   POLYGRAPHOLOG = "polygrapholog",
+  LOGIN = 'login',
+  PASSWORD = 'password',
 }
