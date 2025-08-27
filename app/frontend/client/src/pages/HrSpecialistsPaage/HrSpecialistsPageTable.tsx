@@ -34,9 +34,13 @@ import { useGetHrQuery } from "@/features/hrSpecialists/hrSpecialistsApi";
 const columns: ITableHeaderColumn[] = [
   { id: "id", label: "#", align: "center", width: "50px" },
   { id: "name", label: "ФИО", align: "left" },
-  { id: "department", label: "Департамент", align: "left"},
-  { id: "sub_organization", label: "Подведомственная организация", align: "left"},
-  // { id: "phone", label: "Телефон", align: "left" },
+  { id: "department", label: "Департамент", align: "left" },
+  {
+    id: "sub_organization",
+    label: "Подведомственная организация",
+    align: "left",
+  },
+  { id: "phone", label: "Телефон", align: "left" },
   { id: "email", label: "Email", align: "left" },
   // { id: "allowedSlots", label: "Доп. слоты", align: "left" },
   { id: "actions", label: "", align: "center" },
@@ -79,7 +83,6 @@ export const HrSpecialistsPageTable = () => {
       slotDuration: "",
     },
   });
-
 
   const onSubmit = (data: FormValues) => {
     if (!selectedHr) return;
@@ -148,12 +151,16 @@ export const HrSpecialistsPageTable = () => {
                 setModal({ isOpen: true, mode: "add" });
               }}
             >
-              <TableCell className="border px-4 py-2">{idx + 1}</TableCell>
+              <TableCell className="border px-4 py-2">{hr.id}</TableCell>
               <TableCell className="border px-4 py-2">{hr?.fullname}</TableCell>
-              <TableCell className="border px-4 py-2">{hr?.department.name}</TableCell>
-              {/* <TableCell className="border px-4 py-2">{hr?.type}</TableCell> */}
-              {/* <TableCell className="border px-4 py-2">{hr?.phone}</TableCell> */}
-              <TableCell className="border px-4 py-2">{hr?.email}</TableCell>
+              <TableCell className="border px-4 py-2">
+                {hr?.department.name}
+              </TableCell>
+              <TableCell className="border px-4 py-2">--</TableCell>{" "}
+              <TableCell className="border px-4 py-2">
+                {hr?.phone ?? "--"}
+              </TableCell>
+              <TableCell className="border px-4 py-2">{hr.email}</TableCell>
               {/* <TableCell className="border px-4 py-2"> 
                 {Object.entries(hr?.allowedSlots).map(([date, slots]) => (
                   <div key={date}>
