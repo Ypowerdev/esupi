@@ -1,6 +1,6 @@
 import Loader from "@/components/Loader/Loader";
 import { Modal } from "@/components/Modal/Modal";
-import { FioForm } from "@/components/forms/FioForm/FioForm";
+import { FioForm, Slot } from "@/components/forms/FioForm/FioForm";
 import { CloseEventForm } from "@/components/forms/CloseEventForm/CloseEventForm";
 import { DateClickArg } from "@fullcalendar/interaction";
 import { EventClickArg } from "@fullcalendar/core";
@@ -33,26 +33,28 @@ import { selectHrSpecialists } from "@/features/hrSpecialists/hrSpecialistsSlice
 import { selectWeeklyLimit } from "@/features/availableRecords/availableRecords";
 import { useGetDepartmentsQuery } from "@/features/departments/departmentsApi";
 import { CalendarEvent } from "@/shared/types/Calendar/Calendar";
-import { useGetIntervieweesQuery } from "@/features/interviewees/IntervieweesApi";
+import {
+  useCreateExaminationMutation,
+  useGetIntervieweesQuery,
+} from "@/features/interviewees/IntervieweesApi";
 
-const slots = ["09:00-13:00", "10:00-14:00", "13:00-17:00", "14:00-18:00"];
-const slotForSB = ["09:00-18:00"];
+const slots: Slot[] = [
+  { id: 1, title: "09:00-13:00", defaultOn: true },
+  { id: 2, title: "10:00-14:00", defaultOn: true },
+  { id: 3, title: "13:00-17:00", defaultOn: true },
+  { id: 4, title: "14:00-18:00", defaultOn: true },
+  { id: 5, title: "16:00-20:00", defaultOn: false },
+];
+const slotForSB = [{ id: 6, title: "09:00-18:00", defaultOn: true }];
 const testingTypes = [
+  { id: 1, title: "Плановый", defaultOn: true, typeValue: "planned" },
+  { id: 2, title: "Входной", defaultOn: true, typeValue: "input" },
+  { id: 3, title: "Перевод", defaultOn: true, typeValue: "transition" },
   {
-    label: "Плановый",
-    value: "planned",
-  },
-  {
-    label: "Входной",
-    value: "entry",
-  },
-  {
-    label: "Перевод",
-    value: "transfer",
-  },
-  {
-    label: "Служебное расследование",
-    value: "internal_investigation",
+    id: 4,
+    title: "Служебное расследование",
+    defaultOn: true,
+    typeValue: "internal investigation",
   },
 ];
 const entrySubtype = ["Внутренний", "Внешний"];
@@ -60,6 +62,7 @@ const entrySubtype = ["Внутренний", "Внешний"];
 export default function HomePage() {
   const { user } = useAuth();
   const dispatch = useAppDispatch();
+  const [createExamination] = useCreateExaminationMutation();
   const currentEvent = useAppSelector(selectCurrentEvent);
   const [isLoading, setIsLoading] = useState(false);
   const [addEventModal, setAddEventModal] = useState(false);
@@ -128,32 +131,62 @@ export default function HomePage() {
 
   const handleAddEvent = async (data: FormData) => {
     try {
-      dispatch(
-        addEvent({
-          id: String(data.id),
-          title: `${data.fullName}`,
-          extendedProps: {
-            birthDate: data.extendedProps.birthDate,
-            phone: data.extendedProps.phone,
-          },
-          start: new Date(
-            `${currentClickDay}T${data.slotDuration.split("-")[0]}`
-          ),
-          end: new Date(
-            `${currentClickDay}T${data.slotDuration.split("-")[1]}`
-          ),
-          slotDuration: data.slotDuration,
-          hrFullName: data.hrFullName,
-          polygraphistFullName: data.polygraphistFullName,
-        })
-      );
+      // const [startTime, endTime] = (data.slotDuration ?? "").split("-");
+      // if (!currentClickDay || !startTime || !endTime) {
+      //   toast({ title: "Не выбран слот времени", variant: "destructive" });
+      //   return;
+      // }
+      console.log("dtat", data);
+      const payload = {
+        fullName: data.fullName,
+        email: data.email,
+        phone: data.extendedProps?.phone,
+        // resumeUrl: data.resumeLink || undefined,
+        examinationDate: currentClickDay,
+        timeSlotId: Number(data.slotDuration?.split("-")[0]), // или id слота
+        examinationTypeId: Number(data.recordType),
+        // department: Number(data.department),
+        // subDepartment: Number(data.institutionType),
+        // unit: data.division,
+        // position: data.position,
+        // comment: data.comment,
+      };
+      console.log("form", payload);
+      await createExamination(payload).unwrap();
+      toast({ title: "Создана запись" });
       setAddEventModal(false);
     } catch (error) {
       toast({ title: "Ошибка создания записи!", variant: "destructive" });
-    } finally {
-      setIsLoading(false);
     }
   };
+  // const handleAddEvent = async (data: FormData) => {
+  //   try {
+  //     dispatch(
+  //       addEvent({
+  //         id: String(data.id),
+  //         title: `${data.fullName}`,
+  //         extendedProps: {
+  //           birthDate: data.extendedProps.birthDate,
+  //           phone: data.extendedProps.phone,
+  //         },
+  //         start: new Date(
+  //           `${currentClickDay}T${data.slotDuration.split("-")[0]}`
+  //         ),
+  //         end: new Date(
+  //           `${currentClickDay}T${data.slotDuration.split("-")[1]}`
+  //         ),
+  //         slotDuration: data.slotDuration,
+  //         hrFullName: data.hrFullName,
+  //         polygraphistFullName: data.polygraphistFullName,
+  //       })
+  //     );
+  //     setAddEventModal(false);
+  //   } catch (error) {
+  //     toast({ title: "Ошибка создания записи!", variant: "destructive" });
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
 
   const handleClick = (id: string) => {
     const event = intervieweeEvents.find((e: CalendarEvent) => e.id === id);
@@ -358,7 +391,7 @@ export default function HomePage() {
               <h3 className="text-lg font-semibold">{currentEvent!.title}</h3>
             </div>
 
-            <div className="mb-3 flex flex-col gap-2 text-gray-600">
+            <div className="mb-2 flex flex-col gap-2 text-gray-600">
               <div className="flex items-center">
                 <span className="mr-2">Время записи:</span>
                 <span>{currentEvent!.slotDuration}</span>
