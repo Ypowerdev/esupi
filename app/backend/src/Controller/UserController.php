@@ -36,7 +36,7 @@ class UserController extends AbstractController
     }
 
     #[Route('/api/hrusers', name: 'api_hrusers', methods: ['GET'])]
-     #[IsGranted('IS_AUTHENTICATED_FULLY')]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     public function getHrSpecialists(
         EntityManagerInterface $em,
         #[CurrentUser] ?User $currentUser,
@@ -85,4 +85,57 @@ class UserController extends AbstractController
         ]);
 
     }
+
+    #[Route('/api/polyusers', name: 'api_polyusers', methods: ['GET'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
+    public function getPolySpecialists(
+        EntityManagerInterface $em,
+        #[CurrentUser] ?User $currentUser,
+    ): JsonResponse
+    {
+
+        if (!$currentUser) {
+            return $this->json(['error' => 'Unauthorized'], 401);
+        }
+
+        $hrRole = $em->getRepository(Role::class)->findOneBy(['name' => 'ROLE_HR']);
+        if (!$hrRole) {
+            return $this->json(['error' => 'Роль ROLE_HR не найдена'], 500);
+        }
+
+        $users = $em->createQueryBuilder()
+            ->select('u', 'd')
+            ->from(User::class, 'u')
+            ->leftJoin('u.department', 'd')
+            ->where('u.role = :role')
+            ->setParameter('role', $hrRole)
+            ->orderBy('u.username', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        $data = [];
+        foreach ($users as $u) {
+            /** @var User $u */
+            $dept = $u->getDepartment();
+
+            $data[] = [
+                'id'        => $u->getId(),
+                'username'  => $u->getUsername(),
+                'email'     => $u->getEmail(),
+                'fullname'  => $u->getFullname(),
+                'department' => $dept ? [
+                    'id'   => $dept->getId(),
+                    'name' => $dept->getName(),
+                ] : null,
+            ];
+        }
+
+        return $this->json([
+            'status' => 'success',
+            'data'   => $data,
+        ]);
+
+    }
+
+
 }
