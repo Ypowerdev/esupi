@@ -69,8 +69,13 @@ export default function HomePage() {
   const [showAddSlotModal, setShowAddSlotModal] = useState(false);
   const { data: intervieweesResponse } = useGetIntervieweesQuery();
   const { data: slots = [] } = useGetTimeSlotsQuery();
-  const { data: examinationTypes } = useGetExaminationTypesQuery();
-  console.log("ex", examinationTypes);
+
+  const {
+    data: examinationTypes,
+
+    isError,
+  } = useGetExaminationTypesQuery();
+  const examTypes = examinationTypes?.data ?? [];
 
   const intervieweeEvents: CalendarEvent[] = (
     intervieweesResponse?.data ?? []
@@ -325,7 +330,7 @@ export default function HomePage() {
         <FioForm
           slots={slots}
           slotsForSB={slotForSB}
-          types={examinationTypes}
+          types={examTypes}
           entrySubtype={entrySubtype}
           userRoles={user.roles}
           setShowAddSlotModal={setShowAddSlotModal}
@@ -345,7 +350,7 @@ export default function HomePage() {
             event={currentEvent ?? undefined}
             slots={slots}
             slotsForSB={slotForSB}
-            types={examinationTypes}
+            types={examTypes ?? []}
             entrySubtype={entrySubtype}
             userRoles={user.roles}
             setShowAddSlotModal={setShowAddSlotModal}

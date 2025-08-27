@@ -16,6 +16,7 @@ export interface ExaminationTypesResponse {
     endpoints: (builder) => ({
       getExaminationTypes: builder.query<ExaminationTypesResponse, void>({
         query: () => 'examination/types',
+     
        
       }),
     }),
