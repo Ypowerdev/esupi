@@ -87,16 +87,16 @@ class UserController extends AbstractController
     }
 
     #[Route('/api/polyusers', name: 'api_polyusers', methods: ['GET'])]
-    #[IsGranted('IS_AUTHENTICATED_FULLY')]
+//   /* #[IsGranted('IS_AUTHENTICATED_FULLY')]*/
     public function getPolySpecialists(
         EntityManagerInterface $em,
         #[CurrentUser] ?User $currentUser,
     ): JsonResponse
     {
 
-        if (!$currentUser) {
+        /*if (!$currentUser) {
             return $this->json(['error' => 'Unauthorized'], 401);
-        }
+        }*/
         $polyRole = $em->getRepository(Role::class)->findOneBy(['name' => 'ROLE_POLYGRAPHOLOGIST']);
         if (!$polyRole) {
             return $this->json(['error' => 'Роль ROLE_POLYGRAPHOLOGIST не найдена'], 500);
@@ -119,16 +119,15 @@ class UserController extends AbstractController
             /** @var User $u */
             $dept = $u->getDepartment();
 
-            $availabilityReadable = $this->formatAvailability($u->getAvailability());
+
 
             $data[] = [
                 'id'           => $u->getId(),
-                'username'     => $u->getUsername(),
+                'userName'     => $u->getUsername(),
                 'email'        => $u->getEmail(),
-                'fullname'     => $u->getFullName(),
+                'fullName'     => $u->getFullName(),
                 'phone'        => $u->getPhone(),
-                'availability' => $availabilityReadable,
-                'availability_raw' => $u->getAvailability(), // сырые данные на всякий случай
+                'schedule' => $this->formatAvailability($u->getAvailability()),
                 'department'   => $dept ? [
                     'id'   => $dept->getId(),
                     'name' => $dept->getName(),
@@ -143,10 +142,10 @@ class UserController extends AbstractController
 
     }
 
-    private function formatAvailability(array $availability): string
+    private function formatAvailability(array $availability): array
     {
         if (empty($availability)) {
-            return 'Нет данных о доступности';
+            return [];
         }
 
         $daysMapping = [
@@ -159,13 +158,16 @@ class UserController extends AbstractController
             'Воскресенье' => 'Воскресенье'
         ];
 
-        $formatted = [];
-        foreach ($availability as $day => $value) {
+        $schedule = [];
+        foreach ($availability as $day => $maxClients) {
             $dayName = $daysMapping[$day] ?? $day;
-            $formatted[] = sprintf('%s: %d', $dayName, $value);
+            $schedule[] = [
+                'day' => $dayName,
+                'maxClients' => (int)$maxClients
+            ];
         }
 
-        return implode(', ', $formatted);
+        return $schedule;
     }
 
 
