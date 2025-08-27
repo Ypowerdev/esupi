@@ -154,6 +154,19 @@ export default function IntervieweeCardPage() {
               </div>
             </section>
 
+            <ReportSection
+              label="Отчёт от полиграфолога"
+              comment={hrCommentEdit}
+              onCommentChange={handleCommentChange}
+              file={hrReportFile}
+              onFileChange={handleFileChange}
+              onFileDelete={() => setHrReportFile(null)}
+              textareaId="polygraphologist"
+              fileInputId="polygraphologistFile"
+              deleteButtonId="polygraphologistDel"
+              placeholder="Введите отчёт"
+            />
+
             <section>
               <h2 className="text-xl font-bold mb-3">Комментарии:</h2>
 

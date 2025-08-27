@@ -1,12 +1,9 @@
 import { API_BASE_URL } from '@/shared/consts/api';
+import { DepartmentNode } from '@/shared/types/Department/Department';
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
-export interface DepartmentNode {
-    id: number;
-    name: string;
-    children: DepartmentNode[];
-  }
-  export type DepartmentsResponse = DepartmentNode[];
-  console.log(import.meta.env.DEV)
+
+export type DepartmentsResponse = DepartmentNode[];
+  
   export const departmentsApi = createApi({
     reducerPath: 'departmentsApi',
     baseQuery: fetchBaseQuery({

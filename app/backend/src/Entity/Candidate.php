@@ -72,9 +72,9 @@ class Candidate
         return $this;
     }
 
-    public function setMiddleName(string $fio3): self
+    public function setMiddleName(?string $fio3): self
     {
-        $this->fio3= $fio3;
+        $this->fio3=$fio3;
         return $this;
     }
 
@@ -89,7 +89,7 @@ class Candidate
         return $this;
     }
 
-    public function setPhoneNumber(string $phoneNumber): self
+    public function setPhoneNumber(?string $phoneNumber): self
     {
         $this->phone = $phoneNumber;
         return $this;
@@ -104,7 +104,7 @@ class Candidate
     {
         return $this->email;
     }
-    public function setEmail(string $email): self
+    public function setEmail(?string $email): self
     {
         $this->email = $email;
         return $this;

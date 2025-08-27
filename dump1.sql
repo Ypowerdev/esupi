@@ -189,21 +189,16 @@ INSERT INTO public.time_slots (id, title, default_on) VALUES
   (5, '16:00-20:00', FALSE);
 
 -- ENUM-типы
-CREATE TYPE examination_type AS ENUM (
-    'planned',    -- плановое
-    'input',      -- входное
-    'transition'  -- переходное
-);
+
 CREATE TYPE examination_status AS ENUM ('scheduled', 'completed', 'canceled');
 --CREATE TYPE time_slot AS ENUM ('9:00', '10:00', '14:00', '15:00', '16:00');
 CREATE TYPE recommendation_type AS ENUM ('recommended','not recommended','there are risks');
-
 
 CREATE TABLE examination_types (
    id SERIAL PRIMARY KEY,
    title VARCHAR(255) NOT NULL,
    default_on BOOLEAN NOT NULL DEFAULT TRUE,
-   type_value examination_type NOT NULL UNIQUE
+   type_value VARCHAR(255) NOT NULL UNIQUE
 );
 
 COMMENT ON TABLE examination_types IS 'Таблица типов исследований';
@@ -213,9 +208,10 @@ COMMENT ON COLUMN examination_types.default_on IS 'Включено по умо�
 COMMENT ON COLUMN examination_types.type_value IS 'Значение из перечисления examination_type';
 
 INSERT INTO public.examination_types (title, type_value) VALUES
-     ('Плановое исследование', 'planned'),
-     ('Входное исследование', 'input'),
-     ('Переходное исследование', 'transition');
+     ('Плановый', 'planned'),
+     ('Входной', 'input'),
+     ('Перевод', 'transition'),
+     ('Служебное расследование', 'internal investigation');
 
 -- Создаем таблицу типов рекомендаций
 CREATE TABLE recommendation_types (
@@ -438,42 +434,45 @@ INSERT INTO public.available_records (id_department, records_count) VALUES
 INSERT INTO public.available_records (id_user, records_count) VALUES
     (2, 5);   -- 5 записей для HR специалиста (id 2)
 
---Функция выбора полиграфолога
-CREATE OR REPLACE FUNCTION pick_least_busy_polygraphist(_date DATE, _slot_id INT)
-RETURNS INT AS $$
-DECLARE
-selected_id INT;
-BEGIN
-SELECT u.id
-INTO selected_id
-FROM users u
-     JOIN roles r ON r.id = u.role AND r.name = 'ROLE_POLYGRAPHOLOGIST'
-     JOIN available_slots avs
-          ON avs.user_id = u.id
-              AND avs.date = _date
-              AND avs.time_slot_id = _slot_id
-              AND avs.available = TRUE
-     LEFT JOIN examinations e_taken
-               ON e_taken.polygraphist_id = u.id
-                   AND e_taken.examination_date = _date
-                   AND e_taken.time_slot = _slot_id
-     LEFT JOIN p_priority pp
-               ON pp.id_user = u.id
-WHERE e_taken.id IS NULL
-GROUP BY u.id, COALESCE(pp.priority, 100)
-ORDER BY COALESCE(pp.priority, 100) ASC,
-         (SELECT COUNT(*) FROM examinations e2
-          WHERE e2.examination_date = _date
-            AND e2.polygraphist_id = u.id) ASC
-    LIMIT 1;
+--получаю список дней в которых задействованы все полиграфологи по всем слотам
+CREATE OR REPLACE FUNCTION get_fully_busy_days()
+    RETURNS TABLE (busy_day date)
+    LANGUAGE sql
+AS $$
+WITH
+    polygraphists AS (
+        SELECT id
+        FROM public.users
+        WHERE role = 3 AND is_active = true
+    ),
 
-IF selected_id IS NULL THEN
-    RAISE EXCEPTION 'Нет доступного полиграфолога на %, slot_id=%', _date, _slot_id;
-END IF;
+    polygraphist_count AS (
+        SELECT COUNT(*) AS total FROM polygraphists
+    ),
 
-RETURN selected_id;
-END;
-$$ LANGUAGE plpgsql;
+    occupied_slots AS (
+        SELECT
+            examination_date,
+            time_slot,
+            COUNT(DISTINCT polygraphist_id) AS busy_polygraphists
+        FROM public.examinations
+        GROUP BY examination_date, time_slot
+    ),
+
+    full_busy_slots AS (
+        SELECT
+            examination_date
+        FROM occupied_slots, polygraphist_count
+        WHERE busy_polygraphists = polygraphist_count.total
+        GROUP BY examination_date
+        HAVING COUNT(time_slot) = (SELECT COUNT(*) FROM public.time_slots)
+    )
+
+SELECT examination_date
+FROM full_busy_slots;
+$$;
+-- получение всех занятых дней за период сегодня + 2 месяца
+SELECT * FROM get_fully_busy_days();
 
 --Триггер
 CREATE OR REPLACE FUNCTION before_insert_examination()

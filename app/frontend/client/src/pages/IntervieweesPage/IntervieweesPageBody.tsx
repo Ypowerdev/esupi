@@ -24,9 +24,7 @@ export const IntervieweesPageBody = () => {
         employee.fullName.toLowerCase().includes(searchTerm.toLowerCase())
       )
       .sort(
-        (a, b) =>
-          new Date(b.examination_date).getTime() -
-          new Date(a.examination_date).getTime()
+        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
       ) || [];
 
   const onChangeStatus = (id: string, status: Status) => {
