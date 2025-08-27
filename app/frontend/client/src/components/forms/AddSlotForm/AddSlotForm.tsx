@@ -37,7 +37,6 @@ export const AddSlotForm = ({
       currentClickDay: currentClickDay,
     },
   });
-
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <div className="mb-6">
@@ -62,7 +61,7 @@ export const AddSlotForm = ({
               {Array.isArray(specialists) &&
                 specialists.map((specialist) => (
                   <SelectItem key={specialist.id} value={String(specialist.id)}>
-                    {specialist.fullName}
+                    {specialist.fullname}
                   </SelectItem>
                 ))}
             </SelectContent>

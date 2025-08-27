@@ -141,7 +141,7 @@ export const HrSpecialistsPageTable = () => {
               // }}
             >
               <TableCell className="border px-4 py-2">{hr.id}</TableCell>
-              <TableCell className="border px-4 py-2">{hr?.fullName}</TableCell>
+              <TableCell className="border px-4 py-2">{hr?.fullname}</TableCell>
               <TableCell className="border px-4 py-2">
                 {hr?.department.name}
               </TableCell>
@@ -193,8 +193,8 @@ export const HrSpecialistsPageTable = () => {
           onClose={() => setModal((prev) => ({ ...prev, isOpen: false }))}
           title={
             modal.mode === "edit"
-              ? `Редактировать слот для ${getInitials(selectedHr.fullName)}`
-              : `Добавить слот для ${getInitials(selectedHr.fullName)}`
+              ? `Редактировать слот для ${getInitials(selectedHr.fullname)}`
+              : `Добавить слот для ${getInitials(selectedHr.fullname)}`
           }
         >
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 px-2">

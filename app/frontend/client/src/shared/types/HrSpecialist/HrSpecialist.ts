@@ -10,7 +10,7 @@ export interface HRSpecialistForm {
 }
 export interface HrSpecialist {
     id: number;
-    fullName: string;
+    fullname: string;
     phone: string;
     email: string;
     department: {
