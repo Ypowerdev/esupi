@@ -7,6 +7,7 @@ import { departmentsApi } from "@/features/departments/departmentsApi";
 import { intervieweesApi } from "@/features/interviewees/IntervieweesApi";
 import { examinationTypesApi } from "@/features/examinationTypes/examinationTypesApi";
 import { hrSpecialistsApi } from "@/features/hrSpecialists/hrSpecialistsApi";
+import { timeSlotsApi } from "@/features/timeSlots/timeSlots";
 
 export const store = configureStore({
   reducer: {
@@ -17,7 +18,8 @@ export const store = configureStore({
     [departmentsApi.reducerPath]: departmentsApi.reducer,
     [intervieweesApi.reducerPath]: intervieweesApi.reducer,
     [examinationTypesApi.reducerPath]: examinationTypesApi.reducer,
-    [hrSpecialistsApi.reducerPath]:hrSpecialistsApi.reducer
+    [hrSpecialistsApi.reducerPath]:hrSpecialistsApi.reducer,
+    [timeSlotsApi.reducerPath]:timeSlotsApi.reducer
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
@@ -27,6 +29,7 @@ export const store = configureStore({
       .concat(intervieweesApi.middleware)
       .concat(examinationTypesApi.middleware)
       .concat(hrSpecialistsApi.middleware)
+      .concat(timeSlotsApi.middleware)
 });
 
 export type RootState = ReturnType<typeof store.getState>;
