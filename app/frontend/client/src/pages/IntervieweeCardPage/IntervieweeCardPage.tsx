@@ -25,12 +25,10 @@ export default function IntervieweeCardPage() {
     status,
     resumeFile,
     resumeLink,
-    hrComment,
-    sbComment,
   } = useAppSelector(selectEvents)[Number(intervieweeId)];
 
-  const [hrCommentEdit, setHrCommentEdit] = useState<string>(hrComment || "");
-  const [sbCommentEdit, setSbCommentEdit] = useState<string>(sbComment || "");
+  const [hrCommentEdit, setHrCommentEdit] = useState<string>("");
+  const [sbCommentEdit, setSbCommentEdit] = useState<string>("");
   const [hrReportFile, setHrReportFile] = useState<File | null>(null);
   const [sbReportFile, setSbReportFile] = useState<File | null>(null);
 
@@ -186,7 +184,7 @@ export default function IntervieweeCardPage() {
               />
             </section>
           </div>
-        </CardContent>      
+        </CardContent>
       </Card>
     </div>
   );
