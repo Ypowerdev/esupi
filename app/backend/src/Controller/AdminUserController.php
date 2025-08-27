@@ -19,7 +19,6 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class AdminUserController extends AbstractController
 {
     #[Route('api/admin/user', name: 'api_admin_user_create', methods: ['POST'])]
-    #[IsGranted('ROLE_ADMIN')]
     public function createUser(
         Request $request,
         UserPasswordHasherInterface $passwordHasher,
