@@ -67,7 +67,7 @@ export default function HomePage() {
   const [currentClickDay, setCurrentClickDay] = useState("");
   const [calendarView, setCalendarView] = useState("");
   const [showAddSlotModal, setShowAddSlotModal] = useState(false);
-  const { data: intervieweesResponse } = useGetIntervieweesQuery();
+  const { data: intervieweesResponse, refetch } = useGetIntervieweesQuery();
   const { data: slots = [] } = useGetTimeSlotsQuery();
 
   const {
@@ -105,7 +105,7 @@ export default function HomePage() {
     useState<EventClickArg | null>(null);
   const isPrivileged =
     user?.username === "admin" || user?.username === "curator";
-  const { data: departments, error, refetch } = useGetDepartmentsQuery();
+  const { data: departments, error } = useGetDepartmentsQuery();
 
   const mockUserId = 2;
   const mockDepartmentId = 3;
@@ -148,14 +148,15 @@ export default function HomePage() {
         examinationDate: currentClickDay,
         timeSlotId: Number(data.slotDuration?.split("-")[0]), // или id слота
         examinationTypeId: Number(data.recordType),
-        // department: Number(data.department),
-        // subDepartment: Number(data.institutionType),
+        departmentId: Number(data.department),
+        subDepartment: Number(data.institutionType),
         // unit: data.division,
         // position: data.position,
         // comment: data.comment,
       };
       console.log("form", payload);
       await createExamination(payload).unwrap();
+      await refetch();
       toast({ title: "Создана запись" });
       setAddEventModal(false);
     } catch (error) {
