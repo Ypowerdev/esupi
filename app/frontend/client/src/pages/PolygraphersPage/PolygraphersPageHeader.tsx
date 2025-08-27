@@ -126,8 +126,8 @@ export const PolygraphersPageHeader = () => {
                 placeholder={ElokalesKeys.EMAIL_PLACEHOLDER}
               />
             </div>
-            <div>
-              <h4 className="font-medium mb-2">Доступность</h4>
+            <div className="mt-4">
+              <h4 className="font-medium mb-2">Доступность записей в неделю</h4>
               <div className="space-y-2">
                 {[0, 1, 2, 3, 4].map((i) => (
                   <div key={i} className="flex justify-between items-center">
@@ -157,7 +157,7 @@ export const PolygraphersPageHeader = () => {
                 ))}
               </div>
             </div>
-            <div className="flex justify-end gap-2">
+            <div className="flex justify-end gap-2 mt-4">
               <Button
                 type="button"
                 variant="secondary"
