@@ -40,8 +40,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private string $email;
 
     #[ORM\ManyToOne(targetEntity: Department::class)]
-    #[ORM\JoinColumn(name: 'department', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
-    private Department $department;
+    #[ORM\JoinColumn(name: 'department', referencedColumnName: 'id', nullable: true, onDelete: 'CASCADE')]
+    private ?Department $department = null;
 
     #[ORM\Column(name: 'is_active', type: Types::BOOLEAN, options: ['default' => true])]
     private bool $isActive = true;
@@ -112,6 +112,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getPhone(): string
     {
         return $this->phone;
+    }
+
+    public function setPhone(string $phone): self
+    {
+        $this->phone = $phone;
+        return $this;
     }
 
     public function isActive(): bool
