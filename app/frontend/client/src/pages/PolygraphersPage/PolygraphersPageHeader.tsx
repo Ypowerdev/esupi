@@ -87,7 +87,7 @@ export const PolygraphersPageHeader = () => {
           onClose={() => setIsModalOpen(false)}
           title={ElokalesKeys.ADD_POLYGRAPH}
         >
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <form onSubmit={handleSubmit(onSubmit)} className="px-4">
             <div>
               <Label>{ElokalesKeys.FULLNAME}</Label>
               <Input

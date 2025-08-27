@@ -96,7 +96,7 @@ export const HrSpecialistsPageHeader = () => {
           onClose={() => setIsModalOpen(false)}
           title="Добавить HR"
         >
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <form onSubmit={handleSubmit(onSubmit)} className="px-4">
             <div>
               <Label>{ElokalesKeys.FULLNAME}</Label>
               <Input
@@ -139,7 +139,6 @@ export const HrSpecialistsPageHeader = () => {
               />
             </div>
             <fieldset className="mb-6 border rounded-md p-4">
-              {" "}
               <div className="mb-2 flex gap-4">
                 <div className="w-1/2">
                   <Label htmlFor={ECommonFields.DEPARTMENT}>Департамент</Label>
