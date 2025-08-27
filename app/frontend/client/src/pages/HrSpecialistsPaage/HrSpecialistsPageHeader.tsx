@@ -10,51 +10,53 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useGetDepartmentsQuery } from "@/features/departments/departmentsApi";
-import {
-  addHrSpecialist,
-  selectHrSearchTerm,
-  selectHrSpecialists,
-  setSearchTerm,
-} from "@/features/hrSpecialists/hrSpecialistsSlice";
-import { useAppDispatch, useAppSelector } from "@/hooks/hooks";
+import { selectHrSearchTerm } from "@/features/hrSpecialists/hrSpecialistsSlice";
+import { useAppSelector } from "@/hooks/hooks";
+import { ECommonFields } from "@/shared/Enums/ECommonFields";
+import { ElokalesKeys } from "@/shared/Enums/ElokalesKeys";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 
-interface HrFormData {
+interface HRSpecialist {
   name: string;
+  login: string;
   phone: string;
+  password: string;
   email: string;
   department: string;
-  institutionType: string;
+  subDepartment: string;
 }
+
 export const HrSpecialistsPageHeader = () => {
-  const hrSpecialists = useAppSelector(selectHrSpecialists);
   const searchTerm = useAppSelector(selectHrSearchTerm);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const dispatch = useAppDispatch();
   const { data: departments, error, refetch } = useGetDepartmentsQuery();
 
   const { register, handleSubmit, reset, watch, setValue } =
-    useForm<HrFormData>();
+    useForm<HRSpecialist>();
 
-  const onSubmit = (data: HrFormData) => {
-    dispatch(
-      addHrSpecialist({
-        id: hrSpecialists.length + 1,
-        ...data,
-        allowedSlots: {},
-      })
-    );
-    reset();
+  const onSubmit = (data: HRSpecialist) => {
+    const newHr = {
+      department: Number(data.department),
+      role: 2,
+      email: data.email,
+      login: data.login,
+      name: data.name,
+      password: data.password,
+      phone: data.phone,
+      subDepartment: Number(data.subDepartment),
+    };
+    console.log("hr", newHr);
     setIsModalOpen(false);
   };
-  const depName = watch("department");
+  const depId = watch(ECommonFields.DEPARTMENT);
+
   const selectedDepartment = useMemo(
     () =>
       Array.isArray(departments)
-        ? departments.find((d) => d.name === depName) ?? null
+        ? departments.find((d) => String(d.id) === String(depId)) ?? null
         : null,
-    [departments, depName]
+    [departments, depId]
   );
   const institutionOptions = useMemo(
     () =>
@@ -65,10 +67,10 @@ export const HrSpecialistsPageHeader = () => {
     [selectedDepartment]
   );
   useEffect(() => {
-    const current = watch("institutionType");
+    const current = watch("subDepartment");
     const exists = institutionOptions.some((o) => o.name === current);
     if (!exists) {
-      setValue("institutionType", "");
+      setValue("subDepartment", "");
     }
   }, [institutionOptions, setValue, watch]);
 
@@ -79,7 +81,7 @@ export const HrSpecialistsPageHeader = () => {
         <Input
           placeholder="Поиск"
           value={searchTerm}
-          onChange={(e) => dispatch(setSearchTerm(e.target.value))}
+          // onChange={(e) => dispatch(setSearchTerm(e.target.value))}
           className="max-w-sm"
         />
         <Button onClick={() => setIsModalOpen(true)}>Добавить HR</Button>
@@ -92,18 +94,43 @@ export const HrSpecialistsPageHeader = () => {
         >
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div>
-              <Label>ФИО</Label>
-              <Input {...register("name")} placeholder="Введите ФИО" required />
+              <Label>{ElokalesKeys.FULLNAME}</Label>
+              <Input
+                {...register(ECommonFields.NAME)}
+                placeholder={ElokalesKeys.FULLNAME}
+                required
+              />
             </div>
             <div>
+              <Label>{ElokalesKeys.LOGIN}</Label>
+              <Input
+                {...register(ECommonFields.LOGIN)}
+                placeholder={ElokalesKeys.LOGIN}
+                required
+              />
+            </div>
+            <div>
+              <Label>{ElokalesKeys.PASSWORD}</Label>
+              <Input
+                {...register(ECommonFields.PASSWORD)}
+                placeholder={ElokalesKeys.PASSWORD}
+                required
+              />
+            </div>
+
+            <div>
               <Label>Телефон</Label>
-              <Input {...register("phone")} placeholder="+7..." required />
+              <Input
+                {...register(ECommonFields.PHONE)}
+                placeholder="+7..."
+                required
+              />
             </div>
             <div>
               <Label>Email</Label>
               <Input
-                {...register("email")}
-                placeholder="example@mail.com"
+                {...register(ECommonFields.EMAIL)}
+                placeholder={ElokalesKeys.EMAIL}
                 required
               />
             </div>
@@ -111,12 +138,14 @@ export const HrSpecialistsPageHeader = () => {
               {" "}
               <div className="mb-2 flex gap-4">
                 <div className="w-1/2">
-                  <Label htmlFor="department">Департамент</Label>
+                  <Label htmlFor={ECommonFields.DEPARTMENT}>Департамент</Label>
                   <Select
-                    {...register("department")}
-                    value={watch("department")}
+                    {...register(ECommonFields.DEPARTMENT)}
+                    value={watch(ECommonFields.DEPARTMENT)}
                     onValueChange={(value) =>
-                      setValue("department", value, { shouldValidate: true })
+                      setValue(ECommonFields.DEPARTMENT, value, {
+                        shouldValidate: true,
+                      })
                     }
                   >
                     <SelectTrigger className="w-full px-3 py-2 border-2 border-black-800 rounded-md focus:ring-5">
@@ -125,7 +154,7 @@ export const HrSpecialistsPageHeader = () => {
                     <SelectContent>
                       {Array.isArray(departments) &&
                         departments.map((dep) => (
-                          <SelectItem key={dep.id} value={dep.name}>
+                          <SelectItem key={dep.id} value={String(dep.id)}>
                             {dep.name}
                           </SelectItem>
                         ))}
@@ -133,12 +162,14 @@ export const HrSpecialistsPageHeader = () => {
                   </Select>
                 </div>
                 <div className="w-1/2">
-                  <Label htmlFor="institutionType">Тип учреждениия</Label>
+                  <Label htmlFor="subDepartment">
+                    Подведомтсвенное учреждение
+                  </Label>
                   <Select
-                    {...register("institutionType")}
-                    value={watch("institutionType")}
+                    {...register("subDepartment")}
+                    value={watch("subDepartment")}
                     onValueChange={(value) =>
-                      setValue("institutionType", value, {
+                      setValue("subDepartment", value, {
                         shouldValidate: true,
                       })
                     }
@@ -154,7 +185,7 @@ export const HrSpecialistsPageHeader = () => {
                         </div>
                       ) : (
                         institutionOptions.map((opt) => (
-                          <SelectItem key={opt.id} value={opt.name}>
+                          <SelectItem key={opt.id} value={String(opt.id)}>
                             {opt.name}
                           </SelectItem>
                         ))
@@ -173,7 +204,7 @@ export const HrSpecialistsPageHeader = () => {
               >
                 Отмена
               </Button>
-              <Button type="submit">Сохранить</Button>
+              <Button type="submit">Добавить</Button>
             </div>
           </form>
         </Modal>

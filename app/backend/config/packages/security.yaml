@@ -39,6 +39,7 @@ security:
                 invalidate_session: true
 
     access_control:
+        - { path: ^/api/user/create$, roles: [ROLE_ADMIN, ROLE_CURATOR, ROLE_SECURITY] }
         - { path: ^/api/examinations/create$, roles: [ROLE_HR, ROLE_ADMIN, ROLE_CURATOR, ROLE_SECURITY] }
         - { path: ^/api/examinations$, roles: PUBLIC_ACCESS }
         - { path: ^/api/(login|auth)$, roles: PUBLIC_ACCESS }

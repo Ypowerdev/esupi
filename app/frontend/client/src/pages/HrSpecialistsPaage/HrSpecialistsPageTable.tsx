@@ -29,13 +29,16 @@ import { TableHeaderCustom } from "@/shared/ui/TableHeaderCustom/TableHeaderCust
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { MdDelete } from "react-icons/md";
+import { useGetHrQuery } from "@/features/hrSpecialists/hrSpecialistsApi";
 
 const columns: ITableHeaderColumn[] = [
   { id: "id", label: "#", align: "center", width: "50px" },
   { id: "name", label: "ФИО", align: "left" },
-  { id: "phone", label: "Телефон", align: "left" },
+  { id: "department", label: "Департамент", align: "left"},
+  { id: "sub_organization", label: "Подведомственная организация", align: "left"},
+  // { id: "phone", label: "Телефон", align: "left" },
   { id: "email", label: "Email", align: "left" },
-  { id: "allowedSlots", label: "Доп. слоты", align: "left" },
+  // { id: "allowedSlots", label: "Доп. слоты", align: "left" },
   { id: "actions", label: "", align: "center" },
 ];
 interface FormValues {
@@ -49,11 +52,12 @@ type ModalState = {
   hrId?: number;
 };
 export const HrSpecialistsPageTable = () => {
-  const hrSpecialists = useAppSelector(selectHrSpecialists);
+  const { data: hrSpecialistsResponse, isLoading } = useGetHrQuery();
+  const hrSpecialists = hrSpecialistsResponse?.data || [];
   const searchTerm = useAppSelector(selectHrSearchTerm);
   const dispatch = useAppDispatch();
   const filtered = hrSpecialists.filter((p) =>
-    p.name.toLowerCase().includes(searchTerm.toLowerCase())
+    p?.fullname.toLowerCase().includes(searchTerm.toLowerCase())
   );
   const [selectedHr, setSelectedHr] = useState<HrSpecialist | null>(null);
   const [modal, setModal] = useState<ModalState>({
@@ -75,6 +79,8 @@ export const HrSpecialistsPageTable = () => {
       slotDuration: "",
     },
   });
+
+
   const onSubmit = (data: FormValues) => {
     if (!selectedHr) return;
     if (!data.date || !data.slotDuration) return;
@@ -143,11 +149,13 @@ export const HrSpecialistsPageTable = () => {
               }}
             >
               <TableCell className="border px-4 py-2">{idx + 1}</TableCell>
-              <TableCell className="border px-4 py-2">{hr.name}</TableCell>
-              <TableCell className="border px-4 py-2">{hr.phone}</TableCell>
-              <TableCell className="border px-4 py-2">{hr.email}</TableCell>
-              <TableCell className="border px-4 py-2">
-                {Object.entries(hr.allowedSlots).map(([date, slots]) => (
+              <TableCell className="border px-4 py-2">{hr?.fullname}</TableCell>
+              <TableCell className="border px-4 py-2">{hr?.department.name}</TableCell>
+              {/* <TableCell className="border px-4 py-2">{hr?.type}</TableCell> */}
+              {/* <TableCell className="border px-4 py-2">{hr?.phone}</TableCell> */}
+              <TableCell className="border px-4 py-2">{hr?.email}</TableCell>
+              {/* <TableCell className="border px-4 py-2"> 
+                {Object.entries(hr?.allowedSlots).map(([date, slots]) => (
                   <div key={date}>
                     <strong
                       className="leading-5 hover:text-green-800"
@@ -167,7 +175,7 @@ export const HrSpecialistsPageTable = () => {
                     {slots.join(", ")}
                   </div>
                 ))}
-              </TableCell>
+              </TableCell>*/}
               <TableCell>
                 <Button
                   variant="ghost"
@@ -189,8 +197,8 @@ export const HrSpecialistsPageTable = () => {
           onClose={() => setModal((prev) => ({ ...prev, isOpen: false }))}
           title={
             modal.mode === "edit"
-              ? `Редактировать слот для ${getInitials(selectedHr.name)}`
-              : `Добавить слот для ${getInitials(selectedHr.name)}`
+              ? `Редактировать слот для ${getInitials(selectedHr.fullname)}`
+              : `Добавить слот для ${getInitials(selectedHr.fullname)}`
           }
         >
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 px-2">

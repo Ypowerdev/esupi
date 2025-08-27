@@ -45,6 +45,8 @@ export enum ElokalesKeys {
   TUESDAY = "Вторник",
   WEDNESDAY = "Среда",
   NO_DATA = "Нет данных",
+  LOGIN = 'Логин',
+  PASSWORD = 'Пароль',
 
   // Placeholders
   EMAIL_PLACEHOLDER = "example@mail.com",

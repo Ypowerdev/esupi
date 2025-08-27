@@ -6,6 +6,7 @@ import availableRecordsSlice from "@/features/availableRecords/availableRecords"
 import { departmentsApi } from "@/features/departments/departmentsApi";
 import { intervieweesApi } from "@/features/interviewees/IntervieweesApi";
 import { examinationTypesApi } from "@/features/examinationTypes/examinationTypesApi";
+import { hrSpecialistsApi } from "@/features/hrSpecialists/hrSpecialistsApi";
 import { timeSlotsApi } from "@/features/timeSlots/timeSlots";
 
 export const store = configureStore({
@@ -17,6 +18,7 @@ export const store = configureStore({
     [departmentsApi.reducerPath]: departmentsApi.reducer,
     [intervieweesApi.reducerPath]: intervieweesApi.reducer,
     [examinationTypesApi.reducerPath]: examinationTypesApi.reducer,
+    [hrSpecialistsApi.reducerPath]:hrSpecialistsApi.reducer,
     [timeSlotsApi.reducerPath]:timeSlotsApi.reducer
   },
   middleware: (getDefaultMiddleware) =>
@@ -26,6 +28,7 @@ export const store = configureStore({
       .concat(departmentsApi.middleware)
       .concat(intervieweesApi.middleware)
       .concat(examinationTypesApi.middleware)
+      .concat(hrSpecialistsApi.middleware)
       .concat(timeSlotsApi.middleware)
 });
 
