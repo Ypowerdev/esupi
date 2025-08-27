@@ -1,4 +1,4 @@
-export interface ExaminationType {
+export interface ExaminationTypes {
     id: number;
     title: string;
     defaultOn: boolean;
