@@ -487,6 +487,45 @@ $$;
 -- получение всех занятых дней за период сегодня + 2 месяца
 SELECT * FROM get_fully_busy_days();
 
+create function pick_least_busy_polygraphist(_date date, _slot_id integer) returns integer
+    language plpgsql
+as
+$$
+DECLARE
+    selected_id INT;
+BEGIN
+    SELECT u.id
+    INTO selected_id
+    FROM users u
+             JOIN roles r
+                  ON r.id = u.role
+                      AND r.name = 'ROLE_POLYGRAPHOLOGIST'
+             LEFT JOIN examinations e_taken
+                       ON e_taken.polygraphist_id = u.id
+                           AND e_taken.examination_date = _date
+                           AND e_taken.time_slot = _slot_id
+             LEFT JOIN p_priority pp
+                       ON pp.id_user = u.id
+    WHERE e_taken.id IS NULL
+    GROUP BY u.id, COALESCE(pp.priority, 100)
+    ORDER BY
+        COALESCE(pp.priority, 100) ASC,
+        (SELECT COUNT(*)
+         FROM examinations e2
+         WHERE e2.examination_date = _date
+           AND e2.polygraphist_id = u.id) ASC
+    LIMIT 1;
+
+    IF selected_id IS NULL THEN
+        RAISE EXCEPTION 'Нет доступного полиграфолога на %, slot_id=%', _date, _slot_id;
+    END IF;
+
+    RETURN selected_id;
+END;
+$$;
+
+alter function pick_least_busy_polygraphist(date, integer) owner to "user";
+
 --Триггер
 CREATE OR REPLACE FUNCTION before_insert_examination()
 RETURNS TRIGGER AS $$
