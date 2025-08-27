@@ -17,7 +17,6 @@ final class CandidatesListVoter extends Voter
 
     protected function supports(string $attribute, mixed $subject): bool
     {
-        // subject здесь не нужен, поэтому игнорируем
         return $attribute === self::ATTRIBUTE;
     }
 
