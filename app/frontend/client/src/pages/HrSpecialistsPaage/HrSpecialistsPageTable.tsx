@@ -11,25 +11,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
-import {
-  addAllowedSlot,
-  deleteHrSpecialist,
-  deleteSlotHrSpecialist,
-  editHrSpecialist,
-  HrSpecialist,
-  selectHrSearchTerm,
-  selectHrSpecialists,
-} from "@/features/hrSpecialists/hrSpecialistsSlice";
-
-import { useAppDispatch, useAppSelector } from "@/hooks/hooks";
 import { getFormattedDate, getInitials } from "@/lib/utils";
-
 import { ITableHeaderColumn } from "@/shared/types/TableHeader/TableHeader";
 import { TableHeaderCustom } from "@/shared/ui/TableHeaderCustom/TableHeaderCustom";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { MdDelete } from "react-icons/md";
 import { useGetHrQuery } from "@/features/hrSpecialists/hrSpecialistsApi";
+import { HrSpecialist } from "@/shared/types/HrSpecialist/HrSpecialist";
 
 const columns: ITableHeaderColumn[] = [
   { id: "id", label: "#", align: "center", width: "50px" },
@@ -58,11 +47,11 @@ type ModalState = {
 export const HrSpecialistsPageTable = () => {
   const { data: hrSpecialistsResponse, isLoading } = useGetHrQuery();
   const hrSpecialists = hrSpecialistsResponse?.data || [];
-  const searchTerm = useAppSelector(selectHrSearchTerm);
-  const dispatch = useAppDispatch();
-  const filtered = hrSpecialists.filter((p) =>
-    p?.fullName.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // const searchTerm = useAppSelector(selectHrSearchTerm);
+  // const dispatch = useAppDispatch();
+  // const filtered = hrSpecialists.filter((p) =>
+  //   p?.fullName.toLowerCase().includes(searchTerm.toLowerCase())
+  // );
   const [selectedHr, setSelectedHr] = useState<HrSpecialist | null>(null);
   const [modal, setModal] = useState<ModalState>({
     isOpen: false,
@@ -89,13 +78,13 @@ export const HrSpecialistsPageTable = () => {
     if (!data.date || !data.slotDuration) return;
 
     if (modal.mode === "add") {
-      dispatch(
-        addAllowedSlot({
-          hrId: selectedHr.id,
-          date: data.date,
-          slot: [data.slotDuration],
-        })
-      );
+      // dispatch(
+      //   addAllowedSlot({
+      //     hrId: selectedHr.id,
+      //     date: data.date,
+      //     slot: [data.slotDuration],
+      //   })
+      // );
     }
     if (modal.mode === "edit") {
       const updatedSlots = { ...selectedHr.allowedSlots };
@@ -106,12 +95,12 @@ export const HrSpecialistsPageTable = () => {
 
       updatedSlots[data.date] = [data.slotDuration];
 
-      dispatch(
-        editHrSpecialist({
-          id: selectedHr.id,
-          allowedSlots: updatedSlots,
-        })
-      );
+      // dispatch(
+      //   editHrSpecialist({
+      //     id: selectedHr.id,
+      //     allowedSlots: updatedSlots,
+      //   })
+      // );
     }
 
     setModal({ isOpen: false, mode: "add" });
@@ -129,12 +118,12 @@ export const HrSpecialistsPageTable = () => {
   }, [modal, selectedHr, setValue, reset]);
   const deleteSlot = () => {
     if (!modal.date || !modal.hrId) return;
-    dispatch(
-      deleteSlotHrSpecialist({
-        id: modal.hrId,
-        date: modal.date,
-      })
-    );
+    // dispatch(
+    //   deleteSlotHrSpecialist({
+    //     id: modal.hrId,
+    //     date: modal.date,
+    //   })
+    // );
     setModal((prev) => ({ ...prev, isOpen: false }));
   };
   return (
@@ -142,7 +131,7 @@ export const HrSpecialistsPageTable = () => {
       <Table className="w-full border-collapse">
         <TableHeaderCustom columns={columns} />
         <TableBody>
-          {filtered.map((hr, idx) => (
+          {hrSpecialists.map((hr, idx) => (
             <TableRow
               key={hr.id}
               className="even:bg-gray-50 cursor-pointer"
@@ -188,7 +177,7 @@ export const HrSpecialistsPageTable = () => {
                   variant="ghost"
                   onClick={(e) => {
                     e.stopPropagation();
-                    dispatch(deleteHrSpecialist(hr.id));
+                    // dispatch(deleteHrSpecialist(hr.id));
                   }}
                 >
                   <MdDelete className="h-5 w-5 text-red-600" />
@@ -204,8 +193,8 @@ export const HrSpecialistsPageTable = () => {
           onClose={() => setModal((prev) => ({ ...prev, isOpen: false }))}
           title={
             modal.mode === "edit"
-              ? `Редактировать слот для ${getInitials(selectedHr.fullname)}`
-              : `Добавить слот для ${getInitials(selectedHr.fullname)}`
+              ? `Редактировать слот для ${getInitials(selectedHr.fullName)}`
+              : `Добавить слот для ${getInitials(selectedHr.fullName)}`
           }
         >
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 px-2">
