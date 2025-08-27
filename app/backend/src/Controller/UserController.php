@@ -2,10 +2,13 @@
 
 namespace App\Controller;
 
+use App\Entity\Role;
 use App\Entity\User;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class UserController extends AbstractController
@@ -30,5 +33,56 @@ class UserController extends AbstractController
                 'roles' => $user->getRoles(),
             ],
         ]);
+    }
+
+    #[Route('/api/hrusers', name: 'api_hrusers', methods: ['GET'])]
+     #[IsGranted('IS_AUTHENTICATED_FULLY')]
+    public function getHrSpecialists(
+        EntityManagerInterface $em,
+        #[CurrentUser] ?User $currentUser,
+    ): JsonResponse
+    {
+
+        if (!$currentUser) {
+            return $this->json(['error' => 'Unauthorized'], 401);
+        }
+
+        $hrRole = $em->getRepository(Role::class)->findOneBy(['name' => 'ROLE_HR']);
+        if (!$hrRole) {
+            return $this->json(['error' => 'Роль ROLE_HR не найдена'], 500);
+        }
+
+        $users = $em->createQueryBuilder()
+            ->select('u', 'd')
+            ->from(User::class, 'u')
+            ->leftJoin('u.department', 'd')
+            ->where('u.role = :role')
+            ->setParameter('role', $hrRole)
+            ->orderBy('u.username', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        $data = [];
+        foreach ($users as $u) {
+            /** @var User $u */
+            $dept = $u->getDepartment();
+
+            $data[] = [
+                'id'        => $u->getId(),
+                'username'  => $u->getUsername(),
+                'email'     => $u->getEmail(),
+                'fullname'  => $u->getFullname(),
+                'department' => $dept ? [
+                    'id'   => $dept->getId(),
+                    'name' => $dept->getName(),
+                ] : null,
+            ];
+        }
+
+        return $this->json([
+            'status' => 'success',
+            'data'   => $data,
+        ]);
+
     }
 }
