@@ -37,6 +37,7 @@ import {
   useCreateExaminationMutation,
   useGetIntervieweesQuery,
 } from "@/features/interviewees/IntervieweesApi";
+import { useGetTimeSlotsQuery } from "@/features/timeSlots/timeSlots";
 
 const slots: Slot[] = [
   { id: 1, title: "09:00-13:00", defaultOn: true },
@@ -73,6 +74,8 @@ export default function HomePage() {
   const [calendarView, setCalendarView] = useState("");
   const [showAddSlotModal, setShowAddSlotModal] = useState(false);
   const { data: intervieweesResponse } = useGetIntervieweesQuery();
+  const { data: slotss = [] } = useGetTimeSlotsQuery();
+  console.log("sl", slots);
 
   const intervieweeEvents: CalendarEvent[] = (
     intervieweesResponse?.data ?? []
