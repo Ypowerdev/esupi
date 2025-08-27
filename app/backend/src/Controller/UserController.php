@@ -97,10 +97,9 @@ class UserController extends AbstractController
         if (!$currentUser) {
             return $this->json(['error' => 'Unauthorized'], 401);
         }
-
-        $hrRole = $em->getRepository(Role::class)->findOneBy(['name' => 'ROLE_HR']);
-        if (!$hrRole) {
-            return $this->json(['error' => 'Роль ROLE_HR не найдена'], 500);
+        $polyRole = $em->getRepository(Role::class)->findOneBy(['name' => 'ROLE_POLYGRAPHOLOGIST']);
+        if (!$polyRole) {
+            return $this->json(['error' => 'Роль ROLE_POLYGRAPHOLOGIST не найдена'], 500);
         }
 
         $users = $em->createQueryBuilder()
@@ -108,7 +107,9 @@ class UserController extends AbstractController
             ->from(User::class, 'u')
             ->leftJoin('u.department', 'd')
             ->where('u.role = :role')
-            ->setParameter('role', $hrRole)
+            ->andWhere('u.isActive = :isActive')
+            ->setParameter('role', $polyRole)
+            ->setParameter('isActive', true)
             ->orderBy('u.username', 'ASC')
             ->getQuery()
             ->getResult();
@@ -118,12 +119,17 @@ class UserController extends AbstractController
             /** @var User $u */
             $dept = $u->getDepartment();
 
+            $availabilityReadable = $this->formatAvailability($u->getAvailability());
+
             $data[] = [
-                'id'        => $u->getId(),
-                'username'  => $u->getUsername(),
-                'email'     => $u->getEmail(),
-                'fullname'  => $u->getFullname(),
-                'department' => $dept ? [
+                'id'           => $u->getId(),
+                'username'     => $u->getUsername(),
+                'email'        => $u->getEmail(),
+                'fullname'     => $u->getFullName(),
+                'phone'        => $u->getPhone(),
+                'availability' => $availabilityReadable,
+                'availability_raw' => $u->getAvailability(), // сырые данные на всякий случай
+                'department'   => $dept ? [
                     'id'   => $dept->getId(),
                     'name' => $dept->getName(),
                 ] : null,
@@ -135,6 +141,31 @@ class UserController extends AbstractController
             'data'   => $data,
         ]);
 
+    }
+
+    private function formatAvailability(array $availability): string
+    {
+        if (empty($availability)) {
+            return 'Нет данных о доступности';
+        }
+
+        $daysMapping = [
+            'Понедельник' => 'Понедельник',
+            'Вторник'     => 'Вторник',
+            'Среда'       => 'Среда',
+            'Четверг'     => 'Четверг',
+            'Пятница'     => 'Пятница',
+            'Суббота'     => 'Суббота',
+            'Воскресенье' => 'Воскресенье'
+        ];
+
+        $formatted = [];
+        foreach ($availability as $day => $value) {
+            $dayName = $daysMapping[$day] ?? $day;
+            $formatted[] = sprintf('%s: %d', $dayName, $value);
+        }
+
+        return implode(', ', $formatted);
     }
 
 
