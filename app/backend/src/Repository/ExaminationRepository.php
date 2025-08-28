@@ -103,7 +103,7 @@ class ExaminationRepository extends ServiceEntityRepository
             )')
             ->setParameter('polyId', $polyId)
             ->select(
-             'c.id    AS id,
+                'c.id    AS id,
              c.fio1          AS fio1,
              c.fio2          AS fio2,
              c.fio3          AS fio3,
@@ -170,15 +170,15 @@ class ExaminationRepository extends ServiceEntityRepository
             $fullName = trim(($r['fio1'] ?? '') . ' ' . ($r['fio2'] ?? '') . ' ' . ($r['fio3'] ?? ''));
 
             return [
-                'id'           => (int)$r['id'],
-                'fullName'     => $fullName,
-                'date'         => $r['examination_date']->format('d.m.Y'),
+                'id' => (int)$r['id'],
+                'fullName' => $fullName,
+                'date' => $r['examination_date']->format('d.m.Y'),
                 'slotDuration' => $r['time_slot_title'] ?: null,
-                'birthDate'    => $r['birthdate'] ?: null,
-                'phone'        => $r['phone'] ?: null,
-                'email'        => $r['email'] ?: null,
-                'status'       => $r['status'],
-                'hrFullName'   => $r['hr_fullName'],
+                'birthDate' => $r['birthdate'] ?: null,
+                'phone' => $r['phone'] ?: null,
+                'email' => $r['email'] ?: null,
+                'status' => $r['status'],
+                'hrFullName' => $r['hr_fullName'],
                 'polygraphistFullName' => $r['poly_fullName'],
             ];
         }, $rows);
@@ -216,7 +216,7 @@ class ExaminationRepository extends ServiceEntityRepository
         foreach ($interviews as $date) {
             $ts = strtotime($date);
             $weekNumber = (int)date('W', $ts);
-            $year       = (int)date('Y', $ts);
+            $year = (int)date('Y', $ts);
 
             if (!isset($weeklyCounts[$year])) {
                 $weeklyCounts[$year] = [];
@@ -229,11 +229,11 @@ class ExaminationRepository extends ServiceEntityRepository
 
         $availability = [];
         $currentDate = new \DateTime();
-        $endDate     = new \DateTime('+1 year');
+        $endDate = new \DateTime('+1 year');
 
         while ($currentDate <= $endDate) {
             $weekNumber = (int)$currentDate->format('W');
-            $year       = (int)$currentDate->format('Y');
+            $year = (int)$currentDate->format('Y');
 
             if (!isset($availability[$year])) {
                 $availability[$year] = [];
@@ -247,5 +247,15 @@ class ExaminationRepository extends ServiceEntityRepository
 
         return $availability;
     }
+    // TODO: реализовать метод вывода свободных дней для HR
+    public function getDayAvailability(
+        int                 $hrSpecialistId,
+        ?int                $departmentId,
+        ?\DateTimeInterface $from = null,
+        ?\DateTimeInterface $to = null
+    ): array
+    {
 
+    }
 }
+

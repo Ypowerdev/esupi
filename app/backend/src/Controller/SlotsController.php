@@ -122,8 +122,6 @@ final class SlotsController extends AbstractController
         return $this->json(['status' => 'success', 'data' => $data], 200, [],  ['json_encode_options' => JSON_UNESCAPED_UNICODE]);
     }
 
-
-
     /**
      * Отправка запроса на дополнительный слот
      * POST: api/request_slots
