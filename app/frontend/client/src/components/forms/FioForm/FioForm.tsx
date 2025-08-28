@@ -18,16 +18,13 @@ import { FormLabel } from "../FormLabel";
 import { useEffect, useMemo } from "react";
 import { DepartmentNode } from "@/shared/types/Department/Department";
 import { ExaminationTypes } from "@/shared/types/ExaminationTypes/ExaminationTypes";
-export interface Slot {
-  id: number;
-  title: string; // то, что показываем пользователю ("09:00-13:00")
-  defaultOn: boolean;
-}
+import { TimeSlot } from "@/shared/types/TimeSlot/TimeSlot";
+
 interface FioFormProps {
   isEdit?: boolean;
   event?: CalendarEvent;
-  slots?: Slot[];
-  slotsForSB?: Slot[];
+  slots?: TimeSlot[];
+  slotsForSB?: TimeSlot[];
   userRoles: string[];
   departments?: DepartmentNode[];
   types: ExaminationTypes[];
