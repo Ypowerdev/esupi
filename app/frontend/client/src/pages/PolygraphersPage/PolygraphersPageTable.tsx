@@ -2,15 +2,14 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import {
   deletePolygrapher,
-  selectPolygraphers,
   selectSearchTerm,
 } from "@/features/polygraphers/polygraphersSlice";
 import { useAppDispatch, useAppSelector } from "@/hooks/hooks";
 import { ECommonFields } from "@/shared/Enums/ECommonFields";
 import { ElokalesKeys } from "@/shared/Enums/ElokalesKeys";
+import { Polygrapher } from "@/shared/types/Polygrapher/Polygrapher";
 import { ITableHeaderColumn } from "@/shared/types/TableHeader/TableHeader";
 import { TableHeaderCustom } from "@/shared/ui/TableHeaderCustom/TableHeaderCustom";
-import { useState } from "react";
 import { MdDelete } from "react-icons/md";
 
 const columns: ITableHeaderColumn[] = [
@@ -31,12 +30,15 @@ const columns: ITableHeaderColumn[] = [
   { id: ECommonFields.ICON, label: ECommonFields.EMPTY, align: "left" },
 ];
 
-export const PolygraphersPageTable = () => {
+interface PolygraphersPageBodyProps {
+  polygraphers: Polygrapher[];
+}
+
+export const PolygraphersPageTable = ({polygraphers}: PolygraphersPageBodyProps) => {
   const searchTerm = useAppSelector(selectSearchTerm);
-  const polygraphers = useAppSelector(selectPolygraphers);
   const dispatch = useAppDispatch();
   const filtered = polygraphers.filter((p) =>
-    p.name.toLowerCase().includes(searchTerm.toLowerCase())
+    p.fullName.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
@@ -47,7 +49,7 @@ export const PolygraphersPageTable = () => {
           {filtered.map((p, idx) => (
             <TableRow key={p.id} className="even:bg-gray-50">
               <TableCell className="border px-4 py-2">{idx + 1}</TableCell>
-              <TableCell className="border px-4 py-2">{p.name}</TableCell>
+              <TableCell className="border px-4 py-2">{p.fullName}</TableCell>
               <TableCell className="border px-4 py-2">{p.phone}</TableCell>
               <TableCell className="border px-4 py-2">{p.email}</TableCell>
               <TableCell className="border px-4 py-2">
