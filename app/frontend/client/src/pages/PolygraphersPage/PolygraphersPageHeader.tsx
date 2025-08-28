@@ -76,7 +76,7 @@ export const PolygraphersPageHeader = ({
       setIsModalOpen(false);
     } catch (error) {
       toast({
-        title: "Ошибка создания HR специалиста!",
+        title: "Ошибка создания полиграфолога!",
         variant: "destructive",
       });
     }
