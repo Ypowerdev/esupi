@@ -1,5 +1,5 @@
 import { API_BASE_URL } from "@/shared/consts/api";
-import { Employee } from "@/shared/types/Employees/Employees";
+import { Employee, IntervieweeDetail } from "@/shared/types/Employees/Employees";
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
 
@@ -49,9 +49,12 @@ export const intervieweesApi = createApi({
       invalidatesTags: [{ type: "Interviewees", id: "LIST" }],
     
     }),
+    getIntervieweeById: builder.query<IntervieweeDetail , number | string>({
+      query: (id) => `interviewees/${id}`,
+    }),
   }),
   refetchOnMountOrArgChange: true,
   tagTypes: ['Interviewees'],
 });
 
-export const { useGetIntervieweesQuery, useCreateExaminationMutation } = intervieweesApi;
+export const { useGetIntervieweesQuery, useCreateExaminationMutation,  useLazyGetIntervieweeByIdQuery } = intervieweesApi;
