@@ -243,7 +243,8 @@ INSERT INTO public.time_slots (id, title, default_on) VALUES
   (2, '10:00-14:00', TRUE),
   (3, '13:00-17:00', TRUE),
   (4, '14:00-18:00', TRUE),
-  (5, '16:00-20:00', FALSE);
+  (5, '16:00-20:00', FALSE),
+  (6, '9:00-18:00', TRUE);
 
 -- ENUM-типы
 
