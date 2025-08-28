@@ -122,6 +122,7 @@ export default function HomePage() {
         fullName: data.fullName,
         email: data.email,
         phone: data.extendedProps?.phone,
+        birthDate: data.extendedProps.birthDate,
         // resumeUrl: data.resumeLink || undefined,
         examinationDate: currentClickDay,
         timeSlotId: Number(data.slotDuration?.split("-")[0]),
