@@ -31,8 +31,6 @@ export const IntervieweesPageBody = () => {
     console.log(id, status);
   };
 
-  console.log(isLoading);
-
   return (
     <Card>
       <CardContent>
