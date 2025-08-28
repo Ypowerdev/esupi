@@ -26,19 +26,41 @@ create table public.departments
 
 ALTER TABLE departments ADD CONSTRAINT fk_departments_parent FOREIGN KEY (id_parent) REFERENCES departments(id) ON DELETE SET NULL;
 
-INSERT INTO public.departments (id, id_parent, name) VALUES (1, null, 'HR Отдел');
-INSERT INTO public.departments (id, id_parent, name) VALUES (2, 1, 'Юридический отдел');
-INSERT INTO public.departments (id, id_parent, name) VALUES (3, null, 'ООО Цифролаб');
-INSERT INTO public.departments (id, id_parent, name) VALUES (4, NULL, 'IT-отдел');
-INSERT INTO public.departments (id, id_parent, name) VALUES (5, 4,    'Разработка');
-INSERT INTO public.departments (id, id_parent, name) VALUES (6, 4,    'Тестирование (QA)');
-INSERT INTO public.departments (id, id_parent, name) VALUES (7, NULL, 'Отдел продаж');
-INSERT INTO public.departments (id, id_parent, name) VALUES (8, 7,    'B2B продажи');
-INSERT INTO public.departments (id, id_parent, name) VALUES (9,  NULL, 'Маркетинг');
-INSERT INTO public.departments (id, id_parent, name) VALUES (10, 9,    'Контент и PR');
-INSERT INTO public.departments (id, id_parent, name) VALUES (11, NULL, 'Финансовый отдел');
-INSERT INTO public.departments (id, id_parent, name) VALUES (12, 11,   'Бухгалтерия');
-INSERT INTO public.departments (id, id_parent, name) VALUES (13, NULL, 'Служба безопасности');
+-- 1. Вставляем основные департаменты (у них id_parent = NULL)
+INSERT INTO departments (id, id_parent, name) VALUES
+                                                  (1, NULL, 'Департамент градостроительной политики города Москвы'),
+                                                  (2, NULL, 'Департамент строительства города Москвы'),
+                                                  (3, NULL, 'Департамент развития новых территорий города Москвы'),
+                                                  (4, NULL, 'Комплекс городского хозяйства Москвы (КГХ)');
+
+-- 2. Вставляем подведомственные организации для Департамента градостроительной политики (id_parent = 1)
+INSERT INTO departments (id, id_parent, name) VALUES
+                                                  (5, 1, 'ГАУ «Институт Генплана Москвы»'),
+                                                  (6, 1, 'ГБУ «Объединенная дирекция по развитию улично-дорожной сети»'),
+                                                  (7, 1, 'ГБУ «Мосстройразвитие»'),
+                                                  (8, 1, 'ГКУ «Управление гражданского строительства»'),
+                                                  (9, 1, 'ГАУ «Мосгорэкспертиза»'),
+                                                  (10, 1, 'ООО "Цифролаб"'),
+                                                  (11, 1, 'ГБУ "Мосстройинформ"');
+
+-- 3. Вставляем подведомственные организации для Департамента строительства (id_parent = 2)
+INSERT INTO departments (id, id_parent, name) VALUES
+                                                  (12, 2, 'ГБУ «Главное управление государственного строительного надзора города Москвы»'),
+                                                  (13, 2, 'ГБУ «Управление по реновации жилого фонда города Москвы»'),
+                                                  (14, 2, 'ГБУ «Мосжилстройинспекция»'),
+                                                  (15, 2, 'ГКУ «Дирекция по обеспечению деятельности государственных органов города Москвы»');
+
+-- 4. Вставляем подведомственные организации для Департамента развития новых территорий (id_parent = 3)
+INSERT INTO departments (id, id_parent, name) VALUES
+                                                  (16, 3, 'ГБУ «Управление по обеспечению развития новых территорий города Москвы»'),
+                                                  (17, 3, 'ГБУ «Дирекция по развитию транспортной инфраструктуры новых территорий»');
+
+-- 5. Вставляем организации из Комплекса городского хозяйства (id_parent = 4)
+INSERT INTO departments (id, id_parent, name) VALUES
+                                                  (18, 4, 'ГБУ «Гормост»'),
+                                                  (19, 4, 'ГБУ «Автомобильные дороги»'),
+                                                  (20, 4, 'ГУП «Мосводосток»'),
+                                                  (21, 4, 'ГБУ «Жилищник» (по районам)');
 
 
 CREATE TABLE users (
