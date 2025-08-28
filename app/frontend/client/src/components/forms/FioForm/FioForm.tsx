@@ -115,6 +115,7 @@ export const FioForm = ({
       setValue("institutionType", "");
     }
   }, [institutionOptions, setValue, watch]);
+
   const canAddTimeSlot = userRoles.some(
     (role) => role === "ROLE_CURATOR" || role === "ROLE_ADMIN"
   );
@@ -203,6 +204,10 @@ export const FioForm = ({
                 <DateInput
                   {...register("extendedProps.birthDate")}
                   value={watch("extendedProps.birthDate") ?? ""}
+                  hasError={
+                    errors.extendedProps?.birthDate?.message !== undefined &&
+                    errors.extendedProps?.birthDate?.message !== ""
+                  }
                   onDateChange={(date) =>
                     setValue(
                       "extendedProps.birthDate",
@@ -244,7 +249,7 @@ export const FioForm = ({
                   </p>
                 )}
               </div>
-              <div className="h-[70px] mb-2">
+              <div className="h-[70px] mb-4">
                 <FormLabel
                   htmlFor="email"
                   isRequired={false}
@@ -268,7 +273,7 @@ export const FioForm = ({
                 )}
               </div>
 
-              <fieldset className="mb-6 border rounded-md p-4">
+              <fieldset className="mb-4 border rounded-md p-4">
                 {recordType === "Перевод" && (
                   <legend className="px-2 font-semibold text-gray-700">
                     Текущая позиция
@@ -487,10 +492,17 @@ export const FioForm = ({
                     </FormLabel>
                     <input
                       type="text"
-                      className="w-full px-3 py-2 border rounded-md h-[50px]"
+                      className={`w-full px-3 py-2 rounded-md h-[50px] ${
+                        errors.resumeLink ? "border-red-500" : "border"
+                      }`}
                       placeholder="https://hh.ru/..."
                       {...register("resumeLink")}
                     />
+                    {errors.resumeLink && (
+                      <p className="mt-0.25 text-xs text-red-500">
+                        {errors.resumeLink.message}
+                      </p>
+                    )}
                   </div>
                 )}
 
@@ -502,8 +514,15 @@ export const FioForm = ({
                       onChange={(e) =>
                         setValue("resumeFile", e.target.files?.[0] ?? null)
                       }
-                      className="w-full px-3 py-2 border rounded-md h-[50px]"
+                      className={`w-full px-3 py-2 rounded-md h-[50px] ${
+                        errors.resumeFile ? "border-red-500" : "border"
+                      }`}
                     />
+                    {errors.resumeFile && (
+                      <p className="mt-0.25 text-xs text-red-500">
+                        {errors.resumeFile.message}
+                      </p>
+                    )}
                   </div>
                 )}
               </div>
@@ -515,7 +534,7 @@ export const FioForm = ({
               <div className="mb-4">
                 <Textarea
                   {...register("comment")}
-                  className="w-full px-3 py-2 border rounded-md"
+                  className="w-full px-3 py-2 border rounded-md max-h-[200px]"
                   rows={3}
                   placeholder="Комментарий"
                 />
