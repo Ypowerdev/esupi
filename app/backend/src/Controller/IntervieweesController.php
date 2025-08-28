@@ -64,7 +64,7 @@ final class IntervieweesController extends AbstractController
      * @return Response
      */
 
-#[Route('/api/interviewees/{id}', name: 'app_interviewees', methods: ['GET'])]
+#[Route('/api/interviewees/{id}', name: 'app_interviewees_id', methods: ['GET'])]
 #[IsGranted(CandidatesListVoter::ATTRIBUTE, message: 'Недостаточно прав.')]
 public function candidateInfo(
     #[MapEntity(id: 'id')] Examination $exam,
