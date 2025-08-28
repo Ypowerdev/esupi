@@ -67,6 +67,7 @@ class ExaminationRepository extends ServiceEntityRepository
              c.email         AS email,
              ts.title        AS time_slot_title,
              e.examinationDate AS examination_date,
+             e.id            AS examination_id,
              e.status        AS status'
             )
             ->orderBy('c.id', 'ASC');
@@ -76,6 +77,7 @@ class ExaminationRepository extends ServiceEntityRepository
         return array_map(function (array $r): array {
             $fullName = trim(($r['fio1'] ?? '') . ' ' . ($r['fio2'] ?? '') . ' ' . ($r['fio3'] ?? ''));
             return [
+                'examinationId' => (int)$r['examination_id'],
                 'id' => (int)$r['id'],
                 'fullName' => $fullName,
                 'date' => $r['examination_date']->format('d.m.Y'),
@@ -112,6 +114,7 @@ class ExaminationRepository extends ServiceEntityRepository
              c.email         AS email,
              ts.title        AS time_slot_title,
              e.examinationDate AS examination_date,
+             e.id            AS examination_id,
              e.status        AS status'
             )
             ->orderBy('c.id', 'ASC');
@@ -155,6 +158,7 @@ class ExaminationRepository extends ServiceEntityRepository
             c.phone           AS phone,
             c.email           AS email,
             ts.title          AS time_slot_title,
+            e.id              AS examination_id,
             e.examinationDate AS examination_date,
             e.status          AS status,
             h.id              AS hr_id,
@@ -170,6 +174,7 @@ class ExaminationRepository extends ServiceEntityRepository
             $fullName = trim(($r['fio1'] ?? '') . ' ' . ($r['fio2'] ?? '') . ' ' . ($r['fio3'] ?? ''));
 
             return [
+                'examinationId' => (int)$r['examination_id'],
                 'id' => (int)$r['id'],
                 'fullName' => $fullName,
                 'date' => $r['examination_date']->format('d.m.Y'),

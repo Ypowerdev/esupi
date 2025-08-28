@@ -21,6 +21,7 @@ final readonly class ExaminationCreator
         int $timeSlotId,
         int $examinationTypeId,
         ?int $departmentId,
+        ?int $toDepartmentId,
         ?string $unit,
         ?string $position,
         ?string $toUnit,
@@ -34,6 +35,7 @@ final readonly class ExaminationCreator
             $timeSlotId,
             $examinationTypeId,
             $departmentId,
+            $toDepartmentId,
             $unit,
             $position,
             $toUnit,
@@ -114,18 +116,18 @@ final readonly class ExaminationCreator
             // При polygraphist = null на стороне psgr отработает триггер по автоматическому выбору полиграфолога
             try {
                 $newId = $conn->fetchOne(
-                    "INSERT INTO examinations
-                    (candidate, examination_date, time_slot, examination_type_id,
-                     polygraphist_id, status, hr_specialist_id,
-                     department, unit, position,
-                     to_department, to_unit, to_position,
-                     hr_comment, updated_by)
+                      "INSERT INTO examinations
+                 (candidate, examination_date, time_slot, examination_type_id,
+                  polygraphist_id, status, hr_specialist_id,
+                  department, unit, position,
+                  to_department, to_unit, to_position,
+                  hr_comment, updated_by)
                  VALUES
-                    (?, ?, ?, ?,
-                     NULL, 'scheduled', ?,
-                     ?, ?, ?,
-                     ?, ?, ?,
-                     ?, ?)
+                 (?, ?, ?, ?,
+                  NULL, 'scheduled', ?,
+                  ?, ?, ?,
+                  ?, ?, ?,
+                  ?, ?)
                  RETURNING id",
                     [
                         $candidateId,
@@ -136,26 +138,26 @@ final readonly class ExaminationCreator
                         $departmentId,
                         $unit,
                         $position,
-                        null,
+                        $toDepartmentId,
                         $toUnit,
                         $toPosition,
                         $comment,
                         $hrId,
                     ],
                     [
-                        \Doctrine\DBAL\ParameterType::INTEGER,
-                        \Doctrine\DBAL\ParameterType::STRING,
-                        \Doctrine\DBAL\ParameterType::INTEGER,
-                        \Doctrine\DBAL\ParameterType::INTEGER,
-                        \Doctrine\DBAL\ParameterType::INTEGER,
-                        \Doctrine\DBAL\ParameterType::INTEGER,
-                        \Doctrine\DBAL\ParameterType::STRING,
-                        \Doctrine\DBAL\ParameterType::STRING,
-                        \Doctrine\DBAL\ParameterType::INTEGER,
-                        \Doctrine\DBAL\ParameterType::STRING,
-                        \Doctrine\DBAL\ParameterType::STRING,
-                        \Doctrine\DBAL\ParameterType::STRING,
-                        \Doctrine\DBAL\ParameterType::INTEGER,
+                        ParameterType::INTEGER,
+                        ParameterType::STRING,
+                        ParameterType::INTEGER,
+                        ParameterType::INTEGER,
+                        ParameterType::INTEGER,
+                        ParameterType::INTEGER,
+                        ParameterType::STRING,
+                        ParameterType::STRING,
+                        ParameterType::INTEGER,
+                        ParameterType::STRING,
+                        ParameterType::STRING,
+                        ParameterType::STRING,
+                        ParameterType::INTEGER,
                     ]
                 );
             } catch (\Doctrine\DBAL\Exception\UniqueConstraintViolationException $e) {
