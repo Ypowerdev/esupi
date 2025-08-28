@@ -1,6 +1,6 @@
 import Loader from "@/components/Loader/Loader";
 import { Modal } from "@/components/Modal/Modal";
-import { FioForm, Slot } from "@/components/forms/FioForm/FioForm";
+import { FioForm } from "@/components/forms/FioForm/FioForm";
 import { CloseEventForm } from "@/components/forms/CloseEventForm/CloseEventForm";
 import { DateClickArg } from "@fullcalendar/interaction";
 import { EventClickArg } from "@fullcalendar/core";
@@ -59,7 +59,6 @@ export default function HomePage() {
   const { data: intervieweesResponse, refetch } = useGetIntervieweesQuery();
   const { data: slots = [] } = useGetTimeSlotsQuery();
   const { data: hrSpecialistsResponse } = useGetHrQuery();
-
   const { data: examinationTypes } = useGetExaminationTypesQuery();
   const examTypes = examinationTypes?.data ?? [];
 
@@ -123,6 +122,7 @@ export default function HomePage() {
         fullName: data.fullName,
         email: data.email,
         phone: data.extendedProps?.phone,
+        birthDate: data.extendedProps.birthDate,
         // resumeUrl: data.resumeLink || undefined,
         examinationDate: currentClickDay,
         timeSlotId: Number(data.slotDuration?.split("-")[0]),

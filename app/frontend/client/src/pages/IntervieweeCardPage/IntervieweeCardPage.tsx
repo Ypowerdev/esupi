@@ -5,6 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ReportSection } from "@/components/ReportSection";
 import { useGetIntervieweeByIdQuery } from "@/features/interviewees/IntervieweesApi";
 import { StatusIcon } from "@/components/StatusIcon/StatusIcon";
+import { formatDateToDisplay } from "@/lib/utils";
+import clsx from "clsx";
 
 export default function IntervieweeCardPage() {
   const { id: intervieweeId } = useParams<{ id: string }>();
@@ -41,7 +43,27 @@ export default function IntervieweeCardPage() {
 
   const handleDeleteFile = (e: { target: { id: string } }) =>
     e.target.id === "hrDel" ? setHrReportFile(null) : setSbReportFile(null);
-
+  const Block = ({
+    title,
+    className,
+    children,
+  }: {
+    title?: string;
+    className?: string;
+    children: React.ReactNode;
+  }) => (
+    <div
+      className={clsx(
+        "rounded-xl border border-[#12511966] bg-[#1251191a] p-5",
+        "shadow-md hover:shadow-lg transition-transform transition-shadow duration-200 ease-out",
+        "hover:-translate-y-0.5",
+        className
+      )}
+    >
+      {title && <h2 className="text-lg font-semibold mb-3">{title}</h2>}
+      {children}
+    </div>
+  );
   return (
     <div className="h-full pr-4 pt-4 pb-10 w-full">
       <Card className="h-full p-4 w-full overflow-y-scroll custom-scrollbar">
@@ -72,50 +94,104 @@ export default function IntervieweeCardPage() {
             </div>
 
             <div className="flex gap-8 mb-6 text-lg">
-              <div>
-                Дата опроса:
-                <span className="font-medium ml-2">
-                  {person?.examinationDate
-                    ? new Date(person.examinationDate).toLocaleDateString(
-                        "ru-RU",
-                        {
-                          day: "2-digit",
-                          month: "2-digit",
-                          year: "numeric",
-                        }
-                      )
-                    : "—"}
-                </span>
-              </div>
-              <div>
-                Время опроса:{" "}
-                <span className="font-medium">
-                  {person?.timeSlot.title || "—"}
-                </span>
-              </div>
+              <Block className="flex-1">
+                <div>
+                  Дата опроса:
+                  <span className="font-medium ml-2">
+                    {formatDateToDisplay(person?.examinationDate) ?? "—"}
+                  </span>
+                </div>
+              </Block>
+              <Block className="flex-1">
+                <div>
+                  Время опроса:
+                  <span className="font-medium ml-2">
+                    {person?.timeSlot.title || "—"}
+                  </span>
+                </div>
+              </Block>
             </div>
 
-            <section className="mb-8">
-              <h2 className="text-xl font-bold mb-3">
-                Основные данные опрашиваемого:
-              </h2>
+            <Block title="Основные данные опрашиваемого:" className="mb-6">
               <InfoItem
                 label="Дата рождения"
-                value={person?.candidate.birthDate}
+                value={formatDateToDisplay(person?.candidate.birthDate)}
               />
               <InfoItem label="Телефон" value={person?.candidate.phone} />
               <InfoItem label="Email" value={person?.candidate.email} />
-            </section>
+            </Block>
+
+            <Block title="Дополнительные сведения:" className="mb-6">
+              <InfoItem label="Тип записи" value={person?.type.title} />
+              <InfoItem
+                label="Комментарий"
+                value={person?.comment ?? "Нет данных"}
+              />
+
+              {person?.type?.id !== 3 && (
+                <div className="mt-4">
+                  <InfoItem
+                    label="Департамент"
+                    value={person?.department?.name}
+                  />
+                  <InfoItem
+                    label="Тип учреждения"
+                    value={person?.subDepartment?.name ?? "Нет данных"}
+                  />
+                  <InfoItem
+                    label="Отдел/управление"
+                    value={person?.division ?? "Нет данных"}
+                  />
+                  <InfoItem
+                    label="Должность"
+                    value={person?.position ?? "Нет данных"}
+                  />
+                </div>
+              )}
+              {person?.type?.id === 3 && (
+                <div className="grid gap-4 md:grid-cols-2 mt-2">
+                  <Block title="Откуда" className="mb-0">
+                    <InfoItem
+                      label="Департамент"
+                      value={person?.department?.name}
+                    />
+                    <InfoItem
+                      label="Тип учреждения"
+                      value={person?.subDepartment?.name ?? "Нет данных"}
+                    />
+                    <InfoItem
+                      label="Отдел/управление"
+                      value={person?.division ?? "Нет данных"}
+                    />
+                    <InfoItem
+                      label="Должность"
+                      value={person?.position ?? "Нет данных"}
+                    />
+                  </Block>
+
+                  <Block title="Куда" className="mb-0">
+                    <InfoItem
+                      label="Департамент"
+                      value={person?.newDepartment?.name ?? "Нет данных"}
+                    />
+                    <InfoItem
+                      label="Тип учреждения"
+                      value={person?.newSubDepartment?.name ?? "Нет данных"}
+                    />
+                    <InfoItem
+                      label="Отдел/управление"
+                      value={person?.newDivision ?? "Нет данных"}
+                    />
+                    <InfoItem
+                      label="Должность"
+                      value={person?.newPosition ?? "Нет данных"}
+                    />
+                  </Block>
+                </div>
+              )}
+            </Block>
 
             <section className="mb-8">
-              <h2 className="text-xl font-bold mb-3">
-                Дополнительные сведения:
-              </h2>
-              <InfoItem label="Департамент" value={person?.department.name} />
-              <InfoItem label="Тип учреждения" value={"Нет данных"} />
-              <InfoItem label="Отдел/управление" value={"Нет данных"} />
-              <InfoItem label="Должность" value={"Нет данных"} />
-
               <div className="my-8">
                 <h2 className="text-xl font-bold mb-3">Связанные документы:</h2>
                 <div className="flex gap-3 mt-2">
@@ -139,10 +215,6 @@ export default function IntervieweeCardPage() {
                       </a>
                     )}
                 </div>
-                {!person?.candidate.resumeUrl &&
-                  !person?.candidate.resumePath && (
-                    <div className="text-gray-400 text-sm mt-1">Нет данных</div>
-                  )}
               </div>
             </section>
 

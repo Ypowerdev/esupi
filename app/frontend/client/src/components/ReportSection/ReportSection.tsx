@@ -38,7 +38,7 @@ export function ReportSection({
           <label className="block font-medium mb-1 text-gray-700">
             {label}:
           </label>
-          <div className="border rounded w-full p-2 min-h-[72px] text-sm mb-3">
+          <div className="border rounded w-full p-2 min-h-[72px] text-sm mb-3 border-[#12511966] bg-white">
             {comment}
           </div>
         </>
