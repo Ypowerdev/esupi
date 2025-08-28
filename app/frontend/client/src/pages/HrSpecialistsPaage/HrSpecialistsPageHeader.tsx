@@ -10,7 +10,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useGetDepartmentsQuery } from "@/features/departments/departmentsApi";
-import { useCreateHrMutation } from "@/features/hrSpecialists/hrSpecialistsApi";
+import {
+  useCreateHrMutation,
+  useGetHrQuery,
+} from "@/features/hrSpecialists/hrSpecialistsApi";
 import { selectHrSearchTerm } from "@/features/hrSpecialists/hrSpecialistsSlice";
 import { useAppSelector } from "@/hooks/hooks";
 import { toast } from "@/hooks/use-toast";
@@ -23,7 +26,8 @@ import { useForm } from "react-hook-form";
 export const HrSpecialistsPageHeader = () => {
   const searchTerm = useAppSelector(selectHrSearchTerm);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const { data: departments, error, refetch } = useGetDepartmentsQuery();
+  const { refetch } = useGetHrQuery();
+  const { data: departments, error } = useGetDepartmentsQuery();
   const [createHr, { isLoading }] = useCreateHrMutation();
   const { register, handleSubmit, reset, watch, setValue } =
     useForm<HRSpecialistForm>();
@@ -165,9 +169,7 @@ export const HrSpecialistsPageHeader = () => {
                   </Select>
                 </div>
                 <div className="w-1/2">
-                  <Label htmlFor="subDepartment">
-                    Подведомтсвенное учреждение
-                  </Label>
+                  <Label htmlFor="subDepartment">Учреждение</Label>
                   <Select
                     {...register("subDepartment")}
                     value={watch("subDepartment")}

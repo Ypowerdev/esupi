@@ -1,11 +1,24 @@
 import { API_BASE_URL } from "@/shared/consts/api";
-import { Polygrapher} from "@/shared/types/Polygrapher/Polygrapher";
+import { Polygrapher, ScheduleItem} from "@/shared/types/Polygrapher/Polygrapher";
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
 export type PolygrapherResponse = {
     status: boolean;
     data: Array<Polygrapher>
 };
+export interface CreatePolygrapherDto {
+    fullName: string;
+    userName: string;
+    phone: string;
+    password: string;
+    email: string;
+    role: number
+    schedule:  ScheduleItem[];
+}
+  export type CreatePolygrapherResponse = {
+    status: boolean;
+    data: Polygrapher;
+  };
 
 export const polygraphersApi = createApi({
     reducerPath: 'polygraphersApi',
@@ -27,8 +40,17 @@ export const polygraphersApi = createApi({
                     : [{ type: "Polygraphers", id: "LIST" }]
             },
         }),
+          createPolygrapher: builder.mutation<CreatePolygrapherResponse, CreatePolygrapherDto>({
+              query: (body) => ({
+                url: "user/create",
+                method: "POST",
+                body,
+              }),
+             
+            }),
     }),
+    
     refetchOnMountOrArgChange: true,
 })
 
-export const { useGetPolygraphersQuery } = polygraphersApi;
+export const { useGetPolygraphersQuery, useCreatePolygrapherMutation} = polygraphersApi;
