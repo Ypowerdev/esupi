@@ -3,21 +3,21 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  addPolygrapher,
-  selectPolygraphers,
   selectSearchTerm,
   setSearchTerm,
 } from "@/features/polygraphers/polygraphersSlice";
 import { useAppDispatch, useAppSelector } from "@/hooks/hooks";
 import { ECommonFields } from "@/shared/Enums/ECommonFields";
 import { ElokalesKeys } from "@/shared/Enums/ElokalesKeys";
-import { Polygrapher } from "@/shared/types/Polygrapher/Polygrapher";
+import {
+  Polygrapher,
+  ScheduleItem,
+} from "@/shared/types/Polygrapher/Polygrapher";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
-interface ScheduleItem {
-  day: string;
-  maxClients: number;
+interface PolygraphersPageHeaderProps {
+  polygraphers: Polygrapher[];
 }
 
 interface PolygrapherFormData {
@@ -29,13 +29,14 @@ interface PolygrapherFormData {
   schedule: ScheduleItem[];
 }
 
-export const PolygraphersPageHeader = () => {
-  const polygraphers = useAppSelector(selectPolygraphers);
+export const PolygraphersPageHeader = ({
+  polygraphers,
+}: PolygraphersPageHeaderProps) => {
   const searchTerm = useAppSelector(selectSearchTerm);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const dispatch = useAppDispatch();
 
-  const { register, handleSubmit, reset } = useForm<Polygrapher>({
+  const { register, handleSubmit, reset } = useForm<PolygrapherFormData>({
     defaultValues: {
       name: ECommonFields.EMPTY,
       login: ECommonFields.EMPTY,

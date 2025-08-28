@@ -6,18 +6,21 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useAppSelector } from "@/hooks/hooks";
-import {
-  selectPolygraphers,
-  selectSearchTerm,
-} from "@/features/polygraphers/polygraphersSlice";
+import { selectSearchTerm } from "@/features/polygraphers/polygraphersSlice";
 import { PolygraphersPageTable } from "./PolygraphersPageTable";
 import { ElokalesKeys } from "@/shared/Enums/ElokalesKeys";
+import { Polygrapher } from "@/shared/types/Polygrapher/Polygrapher";
 
-export const PolygraphersPageBody = () => {
+interface PolygraphersPageBodyProps {
+  polygraphers: Polygrapher[];
+}
+
+export const PolygraphersPageBody = ({
+  polygraphers,
+}: PolygraphersPageBodyProps) => {
   const searchTerm = useAppSelector(selectSearchTerm);
-  const polygraphers = useAppSelector(selectPolygraphers);
   const filtered = polygraphers.filter((p) =>
-    p.name.toLowerCase().includes(searchTerm.toLowerCase())
+    p.fullName.toLowerCase().includes(searchTerm.toLowerCase())
   );
   return (
     <Card>
@@ -30,7 +33,7 @@ export const PolygraphersPageBody = () => {
             </CardDescription>
           </div>
         </CardHeader>
-        <PolygraphersPageTable />
+        <PolygraphersPageTable polygraphers={polygraphers} />
       </CardContent>
     </Card>
   );
