@@ -1,39 +1,22 @@
 import { ChangeEvent, useState } from "react";
 import { useLocation, useParams } from "wouter";
-import { useAppSelector } from "@/hooks/hooks";
-import { selectEvents } from "@/features/calendar/calendarSlice";
 import { InfoItem } from "@/shared/ui/InfoItem/InfoItem";
-import { formatDateToDisplay } from "@/lib/utils";
-import { StatusIcon } from "@/components/StatusIcon/StatusIcon";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatDateOrDash } from "@/lib/utils";
 import { ReportSection } from "@/components/ReportSection";
+import { useGetIntervieweeByIdQuery } from "@/features/interviewees/IntervieweesApi";
+import { StatusIcon } from "@/components/StatusIcon/StatusIcon";
 
 export default function IntervieweeCardPage() {
   const { id: intervieweeId } = useParams<{ id: string }>();
   const [, setLocation] = useLocation();
-  const {
-    title,
-    start,
-    email,
-    extendedProps,
-    slotDuration,
-    department,
-    institutionType,
-    division,
-    position,
-    status,
-    resumeFile,
-    resumeLink,
-  } = useAppSelector(selectEvents)[Number(intervieweeId)];
-
+  const { data: person } = useGetIntervieweeByIdQuery(intervieweeId);
   const [hrCommentEdit, setHrCommentEdit] = useState<string>("");
   const [sbCommentEdit, setSbCommentEdit] = useState<string>("");
   const [hrReportFile, setHrReportFile] = useState<File | null>(null);
   const [sbReportFile, setSbReportFile] = useState<File | null>(null);
 
-  const resumeblob = resumeFile
-    ? new Blob([resumeFile], { type: "text/plain" })
+  const resumeblob = person?.candidate.resumePath
+    ? new Blob([person.candidate.resumePath], { type: "text/plain" })
     : null;
   const resumeUrl = resumeblob && URL.createObjectURL(resumeblob);
 
@@ -80,9 +63,11 @@ export default function IntervieweeCardPage() {
           </CardHeader>
           <div className="h-full pr-8 pt-6 w-full pl-6">
             <div className="flex gap-8 mb-8">
-              <h1 className="text-2xl font-bold">{title}</h1>
+              <h1 className="text-2xl font-bold">
+                {person?.candidate.fullName}
+              </h1>
               <div className="ml-0 mt-2">
-                <StatusIcon status={status} />
+                <StatusIcon status={person?.status} />
               </div>
             </div>
 
@@ -90,18 +75,23 @@ export default function IntervieweeCardPage() {
               <div>
                 Дата опроса:
                 <span className="font-medium ml-2">
-                  {start
-                    ? new Date(start).toLocaleDateString("ru-RU", {
-                        day: "2-digit",
-                        month: "2-digit",
-                        year: "numeric",
-                      })
+                  {person?.examinationDate
+                    ? new Date(person.examinationDate).toLocaleDateString(
+                        "ru-RU",
+                        {
+                          day: "2-digit",
+                          month: "2-digit",
+                          year: "numeric",
+                        }
+                      )
                     : "—"}
                 </span>
               </div>
               <div>
                 Время опроса:{" "}
-                <span className="font-medium">{slotDuration || "—"}</span>
+                <span className="font-medium">
+                  {person?.timeSlot.title || "—"}
+                </span>
               </div>
             </div>
 
@@ -111,46 +101,48 @@ export default function IntervieweeCardPage() {
               </h2>
               <InfoItem
                 label="Дата рождения"
-                value={formatDateOrDash(extendedProps.date)}
+                value={person?.candidate.birthDate}
               />
-              <InfoItem label="Телефон" value={extendedProps.phone} />
-              <InfoItem label="Email" value={email} />
+              <InfoItem label="Телефон" value={person?.candidate.phone} />
+              <InfoItem label="Email" value={person?.candidate.email} />
             </section>
 
             <section className="mb-8">
               <h2 className="text-xl font-bold mb-3">
                 Дополнительные сведения:
               </h2>
-              <InfoItem label="Департамент" value={department} />
-              <InfoItem label="Тип учреждения" value={institutionType} />
-              <InfoItem label="Отдел/управление" value={division} />
-              <InfoItem label="Должность" value={position} />
+              <InfoItem label="Департамент" value={person?.department.name} />
+              <InfoItem label="Тип учреждения" value={"Нет данных"} />
+              <InfoItem label="Отдел/управление" value={"Нет данных"} />
+              <InfoItem label="Должность" value={"Нет данных"} />
 
               <div className="my-8">
                 <h2 className="text-xl font-bold mb-3">Связанные документы:</h2>
                 <div className="flex gap-3 mt-2">
-                  {resumeLink && (
+                  {person?.candidate.resumeUrl && (
                     <a
-                      href={resumeLink}
+                      href={person.candidate.resumeUrl}
                       rel="noopener"
                       className="underline text-blue-600 hover:text-blue-800 text-sm"
                     >
-                      {resumeLink}
+                      {person.candidate.resumeUrl}
                     </a>
                   )}
-                  {resumeFile && resumeUrl && (
-                    <a
-                      href={resumeUrl}
-                      download={resumeFile.name}
-                      className="underline text-blue-600 hover:text-blue-800 text-sm"
-                    >
-                      {resumeFile.name}
-                    </a>
-                  )}
+                  {person?.candidate.resumePath &&
+                    person.candidate.resumeUrl && (
+                      <a
+                        href={person.candidate.resumeUrl}
+                        download={person?.candidate.resumePath}
+                        className="underline text-blue-600 hover:text-blue-800 text-sm"
+                      >
+                        {person?.candidate.resumePath}
+                      </a>
+                    )}
                 </div>
-                {!resumeLink && !resumeFile && (
-                  <div className="text-gray-400 text-sm mt-1">Нет данных</div>
-                )}
+                {!person?.candidate.resumeUrl &&
+                  !person?.candidate.resumePath && (
+                    <div className="text-gray-400 text-sm mt-1">Нет данных</div>
+                  )}
               </div>
             </section>
 

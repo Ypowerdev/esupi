@@ -20,6 +20,7 @@ import { formatDateOrDash, getInitials } from "@/lib/utils";
 import { ECommonFields } from "@/shared/Enums/ECommonFields";
 import { useAuth } from "@/hooks/use-auth";
 import { Employee } from "@/shared/types/Employees/Employees";
+import { useLazyGetIntervieweeByIdQuery } from "@/features/interviewees/IntervieweesApi";
 
 const columns: ITableHeaderColumn[] = [
   {
@@ -81,12 +82,21 @@ const statusOptions = [
 
 export const IntervieweesPageTable = ({
   filteredEmployees,
-  onChangeStatus,
 }: {
   filteredEmployees: Employee[];
   onChangeStatus: (id: string, status: Status) => void;
 }) => {
   const { user } = useAuth();
+  const [fetchById] = useLazyGetIntervieweeByIdQuery();
+
+  const handleRowClick = async (id: number | string) => {
+    try {
+      await fetchById(id).unwrap();
+      navigate(`/interviewees/${id}`);
+    } catch (error) {
+      console.error("fetchById error:", error);
+    }
+  };
 
   const isPrivileged =
     user?.username === "admin" || user?.username === "curator";
@@ -109,7 +119,7 @@ export const IntervieweesPageTable = ({
         <TableBody>
           {filteredEmployees.map((employee, idx) => (
             <TableRow
-              onClick={() => navigate(`/interviewees/${employee.id}`)}
+              onClick={() => handleRowClick(employee.id)}
               key={employee.id}
               className="even:bg-gray-50"
             >
