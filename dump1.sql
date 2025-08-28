@@ -632,3 +632,158 @@ INSERT INTO public.available_slots (user_id, date, time_slot_id, available, stat
     (3, '2025-08-20', 1, TRUE, null),
     (4, '2025-08-20', 2, TRUE, null),
     (3, '2025-08-21', 5, TRUE, null);
+
+-- Создание функции для получения доступных слотов для hr-специалиста с назначением полиграфолога на каждый слот каждого дня текущего месяца начиная с сегодняшнего дня
+CREATE OR REPLACE FUNCTION get_available_slots(hr_user_id INT)
+    RETURNS TABLE (
+                      examination_date DATE,
+                      time_slot INT,
+                      polygraphist_id INT,
+                      available_record INT
+                  ) AS $$
+BEGIN
+    RETURN QUERY
+        WITH calendar AS (
+            SELECT d::date AS examination_date, ts.id AS time_slot
+            FROM generate_series(
+                                 current_date,  -- сегодня
+                                 (date_trunc('month', current_date) + interval '1 month - 1 day')::date,  -- последний день месяца
+                                 interval '1 day'
+                 ) d
+                     CROSS JOIN public.time_slots ts
+        ),
+             polygraphist_availability AS (
+                 SELECT
+                     sub.polygraphist_id,
+                     sub.role,
+                     sub.priority,
+                     sub.examination_date,
+                     sub.time_slot,
+                     sub.daily_capacity
+                 FROM (
+                          SELECT
+                              u.id AS polygraphist_id,
+                              u.role,
+                              p.priority,
+                              d::date AS examination_date,
+                              ts.id AS time_slot,
+                              CASE EXTRACT(DOW FROM d)
+                                  WHEN 0 THEN p.sun
+                                  WHEN 1 THEN p.mon
+                                  WHEN 2 THEN p.tue
+                                  WHEN 3 THEN p.wed
+                                  WHEN 4 THEN p.thu
+                                  WHEN 5 THEN p.fri
+                                  WHEN 6 THEN p.sat
+                                  END AS daily_capacity,
+                              ROW_NUMBER() OVER (
+                                  PARTITION BY d::date, ts.id
+                                  ORDER BY p.priority ASC, u.id
+                                  ) AS rn
+                          FROM generate_series(
+                                               current_date,
+                                               (date_trunc('month', current_date) + interval '1 month - 1 day')::date,
+                                               interval '1 day'
+                               ) d
+                                   CROSS JOIN public.time_slots ts
+                                   JOIN public.users u ON u.role = 3 AND u.is_active = true
+                                   JOIN public.p_priority p ON u.id = p.id_user
+                      ) sub
+                 WHERE sub.rn = 1
+
+             ),
+             used_capacity AS (
+                 SELECT
+                     e.polygraphist_id,
+                     e.examination_date,
+                     COUNT(*) AS used_count
+                 FROM public.examinations e
+                 GROUP BY e.polygraphist_id, e.examination_date
+             ),
+             adjusted_capacity AS (
+                 SELECT
+                     pa.examination_date,
+                     pa.time_slot,
+                     pa.polygraphist_id,
+                     pa.priority,
+                     GREATEST(
+                             pa.daily_capacity - COALESCE(uc.used_count, 0),
+                             0
+                     ) AS remaining_capacity
+                 FROM polygraphist_availability pa
+                          LEFT JOIN used_capacity uc
+                                    ON pa.polygraphist_id = uc.polygraphist_id
+                                        AND pa.examination_date = uc.examination_date
+             ),
+             expanded_capacity AS (
+                 SELECT
+                     ac.examination_date,
+                     ac.time_slot,
+                     ac.polygraphist_id,
+                     ac.priority,
+                     1 AS cap_num
+                 FROM adjusted_capacity ac
+                 WHERE ac.remaining_capacity > 0
+             ),
+             ranked_choices AS (
+                 SELECT
+                     ec.examination_date,
+                     ec.time_slot,
+                     ec.polygraphist_id,
+                     ROW_NUMBER() OVER (
+                         PARTITION BY ec.examination_date, ec.time_slot
+                         ORDER BY ec.priority ASC, ec.polygraphist_id
+                         ) AS rn
+                 FROM expanded_capacity ec
+             ),
+             current_hr AS (
+                 SELECT u.id, u.department
+                 FROM public.users u
+                          JOIN public.roles r ON r.id = u.role
+                 WHERE u.id = hr_user_id
+                   AND r.name = 'ROLE_HR'
+             ),
+             hr_limit AS (
+                 SELECT ar.records_count
+                 FROM available_records ar
+                          JOIN current_hr h ON (
+                     (ar.id_user = h.id)
+                         OR (ar.id_department = h.department AND ar.id_user IS NULL)
+                     )
+                 ORDER BY ar.id_user NULLS LAST
+                 LIMIT 1
+             ),
+             hr_usage AS (
+                 SELECT
+                     DATE_TRUNC('week', e.examination_date)::date AS week_start,
+                     COUNT(*) AS used_count
+                 FROM public.examinations e
+                          JOIN current_hr h ON e.hr_specialist_id = h.id
+                 GROUP BY DATE_TRUNC('week', e.examination_date)
+             ),
+             available_weeks AS (
+                 SELECT
+                     DATE_TRUNC('week', gs)::date AS week_start,
+                     COALESCE(u.used_count, 0) AS used_count,
+                     l.records_count
+                 FROM generate_series(
+                                      current_date,  -- сегодня
+                                      (date_trunc('month', current_date) + interval '1 month - 1 day')::date,  -- последний день месяца
+                                      interval '1 day'
+                      ) gs
+                          CROSS JOIN hr_limit l
+                          LEFT JOIN hr_usage u ON u.week_start = DATE_TRUNC('week', gs)::date
+             )
+        SELECT DISTINCT rc.examination_date,
+                        rc.time_slot,
+                        rc.polygraphist_id,
+                        (w.records_count - w.used_count)::int as available_record
+        FROM ranked_choices rc
+                 JOIN available_weeks w
+                      ON DATE_TRUNC('week', rc.examination_date)::date = w.week_start
+        WHERE rc.rn = 1
+        ORDER BY rc.examination_date, rc.time_slot;
+END;
+$$ LANGUAGE plpgsql;
+
+-- SELECT * FROM get_available_slots(2); -- пример вызова
