@@ -1,11 +1,8 @@
 import { API_BASE_URL } from '@/shared/consts/api';
+import { TimeSlot } from '@/shared/types/TimeSlot/TimeSlot';
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
-export interface TimeSlot {
-  id: number;
-  title: string;   
-  defaultOn: boolean; 
-}
+
 
 export const timeSlotsApi = createApi({
   reducerPath: 'timeSlotsApi',

@@ -19,18 +19,15 @@ import { useEffect, useMemo } from "react";
 import { DepartmentNode } from "@/shared/types/Department/Department";
 import { ExaminationTypes } from "@/shared/types/ExaminationTypes/ExaminationTypes";
 import { useState } from "react";
-export interface Slot {
-  id: number;
-  title: string; // то, что показываем пользователю ("09:00-13:00")
-  defaultOn: boolean;
-}
+import { TimeSlot } from "@/shared/types/TimeSlot/TimeSlot";
+
 interface FioFormProps {
   isEdit?: boolean;
   event?: CalendarEvent;
-  slots?: Slot[];
-  slotsForSB?: Slot[];
-  isHasAdlSlot?: boolean,
-  isWaiting?: boolean,
+  slots?: TimeSlot[];
+  slotsForSB?: TimeSlot[];
+  isHasAdlSlot?: boolean;
+  isWaiting?: boolean;
   userRoles: string[];
   departments?: DepartmentNode[];
   types: ExaminationTypes[];
@@ -84,8 +81,7 @@ export const FioForm = ({
   const selectedSlot = watch("slotDuration");
   const depName = watch("department");
   const depId = watch("department");
-  const [isWaitingState, setWaitingState] = useState(isWaiting)
-
+  const [isWaitingState, setWaitingState] = useState(isWaiting);
 
   const visibleSlots = useMemo(
     () => (Array.isArray(slots) ? slots.filter((s) => s.defaultOn) : []),
@@ -93,8 +89,8 @@ export const FioForm = ({
   );
 
   // Запрос слота на 16:00
-  function requestAdditionalSlot(){
-    console.log(slots)
+  function requestAdditionalSlot() {
+    console.log(slots);
     // fetch
     setWaitingState(true);
   }
@@ -610,8 +606,7 @@ export const FioForm = ({
                   />
                   {slot.title}
                 </label>
-              )
-            )
+              ))
             : Array.isArray(visibleSlots) &&
               visibleSlots.map((slot) => (
                 <label
@@ -637,8 +632,7 @@ export const FioForm = ({
                   />
                   {slot.title}
                 </label>
-              ))
-            }
+              ))}
         </div>
         {errors.slotDuration && (
           <p className="mt-0.25 text-sm text-red-500">
@@ -661,21 +655,22 @@ export const FioForm = ({
           <button
             type="button"
             onClick={() => requestAdditionalSlot()}
-            disabled = { isWaitingState }
+            disabled={isWaitingState}
             className={`px-4 py-2 mr-auto text-sm font-medium duration-100 rounded-md hover:bg-gray-200 
-              ${isWaitingState 
-                ? ' text-gray-400 bg-yellow-600/20 hover:bg-yellow-600/20' 
-                : 'text-gray-700 bg-gray-100 hover:bg-gray-200'}`
-            }
+              ${
+                isWaitingState
+                  ? " text-gray-400 bg-yellow-600/20 hover:bg-yellow-600/20"
+                  : "text-gray-700 bg-gray-100 hover:bg-gray-200"
+              }`}
           >
-            { isWaitingState 
-            ? 'В ожидании ответа по слоту' 
-            : 'Запросить слот на 16:00' }
+            {isWaitingState
+              ? "В ожидании ответа по слоту"
+              : "Запросить слот на 16:00"}
           </button>
         )}
         <button
           type="button"
-          onClick={ onCancel }
+          onClick={onCancel}
           className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200"
         >
           Отмена
