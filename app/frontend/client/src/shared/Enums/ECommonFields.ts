@@ -41,4 +41,5 @@ export enum ECommonFields {
   POLYGRAPHOLOG = "polygrapholog",
   LOGIN = 'login',
   PASSWORD = 'password',
+  USERNAME = 'userName'
 }

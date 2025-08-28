@@ -3,10 +3,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
+  useCreatePolygrapherMutation,
+  useGetPolygraphersQuery,
+} from "@/features/polygraphers/polygraphersApi";
+import {
   selectSearchTerm,
   setSearchTerm,
 } from "@/features/polygraphers/polygraphersSlice";
 import { useAppDispatch, useAppSelector } from "@/hooks/hooks";
+import { toast } from "@/hooks/use-toast";
 import { ECommonFields } from "@/shared/Enums/ECommonFields";
 import { ElokalesKeys } from "@/shared/Enums/ElokalesKeys";
 import {
@@ -21,8 +26,9 @@ interface PolygraphersPageHeaderProps {
 }
 
 interface PolygrapherFormData {
-  name: string;
-  login: string;
+  id: number;
+  fullName: string;
+  userName: string;
   password: string;
   phone: string;
   email: string;
@@ -35,11 +41,12 @@ export const PolygraphersPageHeader = ({
   const searchTerm = useAppSelector(selectSearchTerm);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const dispatch = useAppDispatch();
-
+  const [createPolygrapher, { isLoading }] = useCreatePolygrapherMutation();
+  const { refetch } = useGetPolygraphersQuery();
   const { register, handleSubmit, reset } = useForm<PolygrapherFormData>({
     defaultValues: {
-      name: ECommonFields.EMPTY,
-      login: ECommonFields.EMPTY,
+      fullName: ECommonFields.EMPTY,
+      userName: ECommonFields.EMPTY,
       password: ECommonFields.EMPTY,
       phone: ECommonFields.EMPTY,
       email: ECommonFields.EMPTY,
@@ -53,19 +60,26 @@ export const PolygraphersPageHeader = ({
     },
   });
 
-  const onSubmit = (data: PolygrapherFormData) => {
-    const newPolygrapher = {
-      name: data.name,
-      login: data.login,
-      password: data.password,
-      phone: data.phone,
-      email: data.email,
-      role: 3,
-      shedule: data.schedule,
-    };
-    console.log("p", newPolygrapher);
-    // reset();
-    // setIsModalOpen(false);
+  const onSubmit = async (data: PolygrapherFormData) => {
+    try {
+      const newHr = {
+        role: 3,
+        email: data.email,
+        userName: data.userName,
+        fullName: data.fullName,
+        password: data.password,
+        phone: data.phone,
+        schedule: data.schedule,
+      };
+      await createPolygrapher(newHr).unwrap();
+      await refetch();
+      setIsModalOpen(false);
+    } catch (error) {
+      toast({
+        title: "Ошибка создания полиграфолога!",
+        variant: "destructive",
+      });
+    }
   };
 
   return (
@@ -92,7 +106,7 @@ export const PolygraphersPageHeader = ({
             <div>
               <Label>{ElokalesKeys.FULLNAME}</Label>
               <Input
-                {...register(ECommonFields.NAME)}
+                {...register(ECommonFields.FULL_NAME)}
                 placeholder={ElokalesKeys.NAME_PLACEHOLDER}
                 required
               />
@@ -100,7 +114,7 @@ export const PolygraphersPageHeader = ({
             <div>
               <Label>{ElokalesKeys.LOGIN}</Label>
               <Input
-                {...register(ECommonFields.LOGIN)}
+                {...register(ECommonFields.USERNAME)}
                 placeholder={ElokalesKeys.LOGIN}
                 required
               />

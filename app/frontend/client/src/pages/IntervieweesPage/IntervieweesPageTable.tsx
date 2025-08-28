@@ -4,12 +4,6 @@ import { TableHeaderCustom } from "@/shared/ui/TableHeaderCustom/TableHeaderCust
 import { navigate } from "wouter/use-browser-location";
 import { Status } from "@/shared/types/Status/Status";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-} from "@/components/ui/select";
-import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -94,10 +88,6 @@ export const IntervieweesPageTable = ({
 }) => {
   const { user } = useAuth();
 
-  const handleStatusChange = (id: string, newStatus: Status) => {
-    onChangeStatus(id, newStatus);
-  };
-
   const isPrivileged =
     user?.username === "admin" || user?.username === "curator";
 
@@ -154,42 +144,26 @@ export const IntervieweesPageTable = ({
               )}
 
               <TableCell className="border px-4 py-2 text-center ">
-                <Select
-                  value={employee.status || "no-decision"}
-                  onValueChange={(value) =>
-                    handleStatusChange(String(employee.id), value as Status)
-                  }
-                >
-                  <SelectTrigger
-                    className="w-[70px] flex justify-center border-none focus:ring-0 focus:outline-none px-6"
-                    style={{ appearance: "none" }}
-                  >
-                    {(() => {
-                      const selected = statusOptions.find(
-                        (s) => s.value === (employee.status || "no-decision")
-                      );
-                      return (
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <div className="flex items-center justify-center w-full cursor-pointer ">
-                              {selected?.icon}
-                            </div>
-                          </TooltipTrigger>
-                          <TooltipContent side="top" align="center">
-                            {selected?.label}
-                          </TooltipContent>
-                        </Tooltip>
-                      );
-                    })()}
-                  </SelectTrigger>
-                  <SelectContent>
-                    {statusOptions.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>
-                        <span>{option.label}</span>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <div className="flex items-center justify-center w-full cursor-pointer ">
+                  {(() => {
+                    const selectedStatus = statusOptions.find(
+                      (s) => s.value === (employee.status || "no-decision")
+                    );
+
+                    return (
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <div className="flex items-center justify-center w-full cursor-pointer ">
+                            {selectedStatus?.icon}
+                          </div>
+                        </TooltipTrigger>
+                        <TooltipContent side="top" align="center">
+                          {selectedStatus?.label}
+                        </TooltipContent>
+                      </Tooltip>
+                    );
+                  })()}
+                </div>
               </TableCell>
             </TableRow>
           ))}
