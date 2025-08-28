@@ -5,16 +5,20 @@ namespace App\Controller;
 use App\Entity\Candidate;
 use App\Entity\User;
 use App\Repository\ExaminationTypeRepository;
+use App\Repository\TimeSlotRepository;
 use App\Repository\UserRepository;
 use App\Service\ExaminationCreator;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Exception\ORMException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
+use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Validator\Constraints\File as FileConstraint;
 
 final class ExaminationController extends AbstractController
 {
@@ -36,17 +40,22 @@ final class ExaminationController extends AbstractController
         ValidatorInterface $validator,
         EntityManagerInterface $em,
         ExaminationCreator $creator,
-        UserRepository $userRepository
+        TimeSlotRepository $tsrep
     ): JsonResponse {
 
         if (!$user){
             return $this->json(['error' => 'Unauthorized'], 401);
         }
 
-        try {
-            $data = json_decode($request->getContent(), true, 512, JSON_THROW_ON_ERROR);
-        } catch (\Throwable) {
-            return $this->json(['error' => 'Некорректный JSON.'], 400);
+        $contentType = $request->headers->get('Content-Type', '');
+        if (str_contains($contentType, 'multipart/form-data')) {
+            $data = $request->request->all();
+        } else {
+            try {
+                $data = json_decode($request->getContent(), true, 512, JSON_THROW_ON_ERROR);
+            } catch (\Throwable) {
+                return $this->json(['error' => 'Некорректный JSON.'], 400);
+            }
         }
 
         $norm = static fn ($v) => isset($v) ? (trim((string)$v) !== '' ? (string)$v : null) : null;
@@ -54,20 +63,6 @@ final class ExaminationController extends AbstractController
         $user = $this->getUser();
         if (!\is_object($user) || !\method_exists($user, 'getId')) {
             return $this->json(['error' => 'Не удалось определить пользователя.'], 401);
-        }
-
-        $fullName = $norm($data['fullName'] ?? null);
-        if ($fullName === null) {
-            return $this->json(['errors' => [['field' => 'fullName', 'error' => 'Поле fullName обязательно.']]], 422);
-        }
-
-        $fioParts = preg_split('/\s+/u', trim($fullName)) ?: [];
-        $fio1 = $fioParts[0] ?? null;                  // Фамилия
-        $fio2 = $fioParts[1] ?? null;                  // Имя
-        $fio3 = $fioParts[2] ?? null;                  // Отчество (опц.)
-
-        if ($fio1 === null || $fio2 === null) {
-            return $this->json(['errors' => [['field' => 'fullName', 'error' => 'Укажите минимум фамилию и имя.']]], 422);
         }
 
         $email = $norm($data['email'] ?? null);
@@ -98,7 +93,74 @@ final class ExaminationController extends AbstractController
             }
         }
 
+        $fullName = $norm($data['fullName'] ?? null);
+        if ($fullName === null) {
+            return $this->json(['errors' => [['field' => 'fullName', 'error' => 'Поле fullName обязательно.']]], 422);
+        }
+
+        $fioParts = preg_split('/\s+/u', trim($fullName)) ?: [];
+        $fio1 = $fioParts[0] ?? null;   // Фамилия
+        $fio2 = $fioParts[1] ?? null;   // Имя
+        $fio3 = $fioParts[2] ?? null;   // Отчество (опц.)
+
+        if ($fio1 === null || $fio2 === null) {
+            return $this->json(['errors' => [['field' => 'fullName', 'error' => 'Укажите минимум фамилию и имя.']]], 422);
+        }
+
+        // Разрешаем только кириллицу при указании ФИО
+        $rusPart = static fn(string $s): bool => (bool)\preg_match('/^[А-ЯЁа-яё\-]+$/u', $s);
+
+        if (!$rusPart($fio1) || !$rusPart($fio2) || ($fio3 !== null && $fio3 !== '' && !$rusPart($fio3))) {
+            return $this->json([
+                'errors' => [[
+                    'field' => 'fullName',
+                    'error' => 'Фамилия, имя (и отчество, если указано) должны быть русскими буквами; допустим дефис.'
+                ]]
+            ], 422);
+        }
+        $timeSlotId = $data['timeSlotId'] ?? null;
+        if ($timeSlotId === null) {
+            return $this->json(['errors' => [['field' => 'fullName', 'error' => 'id слота обязателен.']]], 422);
+        }
+
         $resumeUrl = $norm($data['resumeUrl'] ?? null);
+
+        $uploadedFile = null;
+        if (str_contains($contentType, 'multipart/form-data')) {
+            $uploadedFile = $request->files->get('файл') ?? $request->files->get('file');
+        }
+
+        if ($uploadedFile instanceof UploadedFile) {
+
+            $fileViolations = $validator->validate($uploadedFile, new FileConstraint([
+                'maxSize'           => '20M',
+                'mimeTypes'         => [
+                    'application/pdf',
+                    'application/msword',
+                    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                    'image/jpeg',
+                    'image/png',
+                ],
+                'mimeTypesMessage'  => 'Допустимые типы: pdf, doc, docx, jpg, png.',
+                'maxSizeMessage'    => 'Размер файла не должен превышать 10 МБ.',
+            ]));
+            if (count($fileViolations) > 0) {
+                return $this->json(['errors' => [[
+                    'field' => 'файл',
+                    'error' => $fileViolations[0]->getMessage()
+                ]]], 422);
+            }
+
+            $projectDir = $this->getParameter('kernel.project_dir');
+            $targetDir  = $projectDir . '/var/uploads/resumes';
+            (new Filesystem())->mkdir($targetDir);
+
+            $safeExt   = $uploadedFile->guessExtension() ?: 'bin';
+            $safeName  = bin2hex(random_bytes(8)) . '.' . $safeExt;
+            $uploadedFile->move($targetDir, $safeName);
+
+            $storedPath = 'uploads/resumes/' . $safeName;
+        }
 
         // Сохранение кандидата
         try {
@@ -110,6 +172,7 @@ final class ExaminationController extends AbstractController
                 ->setEmail($email)
                 ->setPhoneNumber($phone)
                 ->setResumeUrl($resumeUrl)
+                ->setResumeFilePath($storedPath ?? null)
                 ->setCreatedBy($user)
                 ->setCreatedAt(new \DateTimeImmutable())
                 ->setUpdatedAt(new \DateTimeImmutable());
@@ -147,6 +210,9 @@ final class ExaminationController extends AbstractController
             ], 500);
         }
 
+        $departmentId   = null;
+        $toDepartmentId = null;
+        $storedPath     = null;
         $examinationDate = (string)($data['examinationDate'] ?? '');
         $timeSlotId      = (int)($data['timeSlotId'] ?? 0);
         $typeId          = (int)($data['examinationTypeId'] ?? 0);
@@ -174,11 +240,9 @@ final class ExaminationController extends AbstractController
             }
         }
 
-        if (isset($data['toDepartment']) && isset($data['departmentId'])) {
-            if(!empty($data['toDepartment']) || $data['toDepartment'] !== '') {
+        if (array_key_exists('toDepartment', $data)) {
+            if (!empty($data['toDepartment'])) {
                 $toDepartmentId = (int)$data['toDepartment'];
-            } else {
-                $toDepartmentId = (int)$data['departmentId'];
             }
         }
 
@@ -188,37 +252,6 @@ final class ExaminationController extends AbstractController
         $toPosition  = $norm($data['toPosition'] ?? null);
         $comment   = $norm($data['comment']  ?? null);
 
-        $ex = new \App\Entity\Examination();
-
-        $exType = $em->getRepository(\App\Entity\ExaminationType::class)->find($typeId);
-        if (!$exType) {
-            return $this->json([
-                'errors' => [['field' => 'examinationTypeId', 'error' => 'Тип исследования не найден.']]
-            ], 422);
-        }
-        $ex->setExaminationType($exType);
-
-        // planned/input/inner
-        $ex->setPosition($position);
-        $ex->setUnit($unit);
-        $ex->setDepartment($departmentId !== null ? $em->getReference(\App\Entity\Department::class, $departmentId) : null);
-
-
-        /*try {
-            $domainErrors = $validator->validate($ex, new \App\Validator\Constraints\ExaminationContext());
-        } catch (\Throwable) {
-            return $this->json(['error' => 'Ошибка валидации типа исследования.'], 422);
-        }*/
-
-      /*  if (count($domainErrors) > 0) {
-            $out = [];
-            foreach ($domainErrors as $e) {
-                $out[] = ['field' => $e->getPropertyPath(), 'error' => $e->getMessage()];
-            }
-            return $this->json(['errors' => $out], 422);
-        }*/
-
-
         try {
             $newId = $creator->createByHr(
                 (int)$user->getId(),
@@ -227,6 +260,7 @@ final class ExaminationController extends AbstractController
                 $timeSlotId,
                 $typeId,
                 $departmentId,
+                $toDepartmentId,
                 $unit,
                 $position,
                 $toUnit,
