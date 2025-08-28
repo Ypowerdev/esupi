@@ -8,11 +8,10 @@ import {
 import { AddSlotFormData } from "@/shared/types/Form/Form";
 import { useForm } from "react-hook-form";
 import { FormLabel } from "../FormLabel";
-import { HrSpecialist } from "@/shared/types/HrSpecialist/HrSpecialist";
+import { useGetHrQuery } from "@/features/hrSpecialists/hrSpecialistsApi";
 
 interface Props {
   currentClickDay: string;
-  specialists: HrSpecialist[];
   onSubmit: (data: AddSlotFormData) => void;
   onCancel: VoidFunction;
   setSelectedHrId: (id: number | null) => void;
@@ -20,7 +19,6 @@ interface Props {
 
 export const AddSlotForm = ({
   currentClickDay,
-  specialists,
   setSelectedHrId,
   onSubmit,
   onCancel,
@@ -37,6 +35,7 @@ export const AddSlotForm = ({
       currentClickDay: currentClickDay,
     },
   });
+  const { data: hrSpecialistsResponse } = useGetHrQuery();
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <div className="mb-6">
@@ -58,8 +57,8 @@ export const AddSlotForm = ({
               <SelectValue placeholder="Выберите специалиста" />
             </SelectTrigger>
             <SelectContent>
-              {Array.isArray(specialists) &&
-                specialists.map((specialist) => (
+              {Array.isArray(hrSpecialistsResponse) &&
+                hrSpecialistsResponse.map((specialist) => (
                   <SelectItem key={specialist.id} value={String(specialist.id)}>
                     {specialist.fullname}
                   </SelectItem>

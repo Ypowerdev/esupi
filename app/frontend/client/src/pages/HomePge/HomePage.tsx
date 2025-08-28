@@ -58,7 +58,6 @@ export default function HomePage() {
   const [showAddSlotModal, setShowAddSlotModal] = useState(false);
   const { data: intervieweesResponse, refetch } = useGetIntervieweesQuery();
   const { data: slots = [] } = useGetTimeSlotsQuery();
-  const { data: hrSpecialistsResponse } = useGetHrQuery();
   const { data: examinationTypes } = useGetExaminationTypesQuery();
   const examTypes = examinationTypes?.data ?? [];
 
@@ -319,7 +318,6 @@ export default function HomePage() {
         <AddSlotForm
           currentClickDay={currentClickDay}
           setSelectedHrId={setSelectedHrId}
-          specialists={hrSpecialistsResponse?.data ?? []}
           onSubmit={handleSlotSubmit}
           onCancel={() => setShowAddSlotModal(false)}
         />
