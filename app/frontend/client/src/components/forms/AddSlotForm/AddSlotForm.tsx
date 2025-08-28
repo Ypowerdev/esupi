@@ -5,13 +5,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { AddSlotFormData, Specialist } from "@/shared/types/Form/Form";
+import { AddSlotFormData } from "@/shared/types/Form/Form";
 import { useForm } from "react-hook-form";
 import { FormLabel } from "../FormLabel";
+import { HrSpecialist } from "@/shared/types/HrSpecialist/HrSpecialist";
 
 interface Props {
   currentClickDay: string;
-  specialists: Specialist[];
+  specialists: HrSpecialist[];
   onSubmit: (data: AddSlotFormData) => void;
   onCancel: VoidFunction;
   setSelectedHrId: (id: number | null) => void;
@@ -36,7 +37,6 @@ export const AddSlotForm = ({
       currentClickDay: currentClickDay,
     },
   });
-
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <div className="mb-6">
@@ -61,7 +61,7 @@ export const AddSlotForm = ({
               {Array.isArray(specialists) &&
                 specialists.map((specialist) => (
                   <SelectItem key={specialist.id} value={String(specialist.id)}>
-                    {specialist.name}
+                    {specialist.fullname}
                   </SelectItem>
                 ))}
             </SelectContent>

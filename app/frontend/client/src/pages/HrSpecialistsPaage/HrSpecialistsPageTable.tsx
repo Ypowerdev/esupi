@@ -11,32 +11,25 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
-import {
-  addAllowedSlot,
-  deleteHrSpecialist,
-  deleteSlotHrSpecialist,
-  editHrSpecialist,
-  HrSpecialist,
-  selectHrSearchTerm,
-  selectHrSpecialists,
-} from "@/features/hrSpecialists/hrSpecialistsSlice";
-
-import { useAppDispatch, useAppSelector } from "@/hooks/hooks";
 import { getFormattedDate, getInitials } from "@/lib/utils";
-
 import { ITableHeaderColumn } from "@/shared/types/TableHeader/TableHeader";
 import { TableHeaderCustom } from "@/shared/ui/TableHeaderCustom/TableHeaderCustom";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { MdDelete } from "react-icons/md";
 import { useGetHrQuery } from "@/features/hrSpecialists/hrSpecialistsApi";
+import { HrSpecialist } from "@/shared/types/HrSpecialist/HrSpecialist";
 
 const columns: ITableHeaderColumn[] = [
   { id: "id", label: "#", align: "center", width: "50px" },
   { id: "name", label: "ФИО", align: "left" },
-  { id: "department", label: "Департамент", align: "left"},
-  { id: "sub_organization", label: "Подведомственная организация", align: "left"},
-  // { id: "phone", label: "Телефон", align: "left" },
+  { id: "department", label: "Департамент", align: "left" },
+  {
+    id: "sub_organization",
+    label: "Подведомственная организация",
+    align: "left",
+  },
+  { id: "phone", label: "Телефон", align: "left" },
   { id: "email", label: "Email", align: "left" },
   // { id: "allowedSlots", label: "Доп. слоты", align: "left" },
   { id: "actions", label: "", align: "center" },
@@ -54,11 +47,11 @@ type ModalState = {
 export const HrSpecialistsPageTable = () => {
   const { data: hrSpecialistsResponse, isLoading } = useGetHrQuery();
   const hrSpecialists = hrSpecialistsResponse?.data || [];
-  const searchTerm = useAppSelector(selectHrSearchTerm);
-  const dispatch = useAppDispatch();
-  const filtered = hrSpecialists.filter((p) =>
-    p?.fullname.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // const searchTerm = useAppSelector(selectHrSearchTerm);
+  // const dispatch = useAppDispatch();
+  // const filtered = hrSpecialists.filter((p) =>
+  //   p?.fullName.toLowerCase().includes(searchTerm.toLowerCase())
+  // );
   const [selectedHr, setSelectedHr] = useState<HrSpecialist | null>(null);
   const [modal, setModal] = useState<ModalState>({
     isOpen: false,
@@ -80,19 +73,18 @@ export const HrSpecialistsPageTable = () => {
     },
   });
 
-
   const onSubmit = (data: FormValues) => {
     if (!selectedHr) return;
     if (!data.date || !data.slotDuration) return;
 
     if (modal.mode === "add") {
-      dispatch(
-        addAllowedSlot({
-          hrId: selectedHr.id,
-          date: data.date,
-          slot: [data.slotDuration],
-        })
-      );
+      // dispatch(
+      //   addAllowedSlot({
+      //     hrId: selectedHr.id,
+      //     date: data.date,
+      //     slot: [data.slotDuration],
+      //   })
+      // );
     }
     if (modal.mode === "edit") {
       const updatedSlots = { ...selectedHr.allowedSlots };
@@ -103,12 +95,12 @@ export const HrSpecialistsPageTable = () => {
 
       updatedSlots[data.date] = [data.slotDuration];
 
-      dispatch(
-        editHrSpecialist({
-          id: selectedHr.id,
-          allowedSlots: updatedSlots,
-        })
-      );
+      // dispatch(
+      //   editHrSpecialist({
+      //     id: selectedHr.id,
+      //     allowedSlots: updatedSlots,
+      //   })
+      // );
     }
 
     setModal({ isOpen: false, mode: "add" });
@@ -126,12 +118,12 @@ export const HrSpecialistsPageTable = () => {
   }, [modal, selectedHr, setValue, reset]);
   const deleteSlot = () => {
     if (!modal.date || !modal.hrId) return;
-    dispatch(
-      deleteSlotHrSpecialist({
-        id: modal.hrId,
-        date: modal.date,
-      })
-    );
+    // dispatch(
+    //   deleteSlotHrSpecialist({
+    //     id: modal.hrId,
+    //     date: modal.date,
+    //   })
+    // );
     setModal((prev) => ({ ...prev, isOpen: false }));
   };
   return (
@@ -139,21 +131,25 @@ export const HrSpecialistsPageTable = () => {
       <Table className="w-full border-collapse">
         <TableHeaderCustom columns={columns} />
         <TableBody>
-          {filtered.map((hr, idx) => (
+          {hrSpecialists.map((hr, idx) => (
             <TableRow
               key={hr.id}
               className="even:bg-gray-50 cursor-pointer"
-              onClick={() => {
-                setSelectedHr(hr);
-                setModal({ isOpen: true, mode: "add" });
-              }}
+              // onClick={() => {
+              //   setSelectedHr(hr);
+              //   setModal({ isOpen: true, mode: "add" });
+              // }}
             >
-              <TableCell className="border px-4 py-2">{idx + 1}</TableCell>
+              <TableCell className="border px-4 py-2">{hr.id}</TableCell>
               <TableCell className="border px-4 py-2">{hr?.fullname}</TableCell>
-              <TableCell className="border px-4 py-2">{hr?.department.name}</TableCell>
-              {/* <TableCell className="border px-4 py-2">{hr?.type}</TableCell> */}
-              {/* <TableCell className="border px-4 py-2">{hr?.phone}</TableCell> */}
-              <TableCell className="border px-4 py-2">{hr?.email}</TableCell>
+              <TableCell className="border px-4 py-2">
+                {hr?.department.name}
+              </TableCell>
+              <TableCell className="border px-4 py-2">--</TableCell>{" "}
+              <TableCell className="border px-4 py-2">
+                {hr?.phone ?? "--"}
+              </TableCell>
+              <TableCell className="border px-4 py-2">{hr.email}</TableCell>
               {/* <TableCell className="border px-4 py-2"> 
                 {Object.entries(hr?.allowedSlots).map(([date, slots]) => (
                   <div key={date}>
@@ -181,7 +177,7 @@ export const HrSpecialistsPageTable = () => {
                   variant="ghost"
                   onClick={(e) => {
                     e.stopPropagation();
-                    dispatch(deleteHrSpecialist(hr.id));
+                    // dispatch(deleteHrSpecialist(hr.id));
                   }}
                 >
                   <MdDelete className="h-5 w-5 text-red-600" />

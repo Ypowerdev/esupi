@@ -20,7 +20,6 @@ import { useAuth } from "@/hooks/use-auth";
 import { Redirect } from "wouter";
 import { toast } from "@/hooks/use-toast";
 import {
-  addEvent,
   editEvent,
   deleteEvent,
   selectCurrentEvent,
@@ -39,19 +38,9 @@ import {
 } from "@/features/interviewees/IntervieweesApi";
 import { useGetTimeSlotsQuery } from "@/features/timeSlots/timeSlots";
 import { useGetExaminationTypesQuery } from "@/features/examinationTypes/examinationTypesApi";
+import { useGetHrQuery } from "@/features/hrSpecialists/hrSpecialistsApi";
 
 const slotForSB = [{ id: 6, title: "09:00-18:00", defaultOn: true }];
-const testingTypes = [
-  { id: 1, title: "Плановый", defaultOn: true, typeValue: "planned" },
-  { id: 2, title: "Входной", defaultOn: true, typeValue: "input" },
-  { id: 3, title: "Перевод", defaultOn: true, typeValue: "transition" },
-  {
-    id: 4,
-    title: "Служебное расследование",
-    defaultOn: true,
-    typeValue: "internal investigation",
-  },
-];
 const entrySubtype = ["Внутренний", "Внешний"];
 
 export default function HomePage() {
@@ -69,12 +58,9 @@ export default function HomePage() {
   const [showAddSlotModal, setShowAddSlotModal] = useState(false);
   const { data: intervieweesResponse, refetch } = useGetIntervieweesQuery();
   const { data: slots = [] } = useGetTimeSlotsQuery();
+  const { data: hrSpecialistsResponse } = useGetHrQuery();
 
-  const {
-    data: examinationTypes,
-
-    isError,
-  } = useGetExaminationTypesQuery();
+  const { data: examinationTypes } = useGetExaminationTypesQuery();
   const examTypes = examinationTypes?.data ?? [];
 
   const intervieweeEvents: CalendarEvent[] = (
@@ -133,19 +119,13 @@ export default function HomePage() {
 
   const handleAddEvent = async (data: FormData) => {
     try {
-      // const [startTime, endTime] = (data.slotDuration ?? "").split("-");
-      // if (!currentClickDay || !startTime || !endTime) {
-      //   toast({ title: "Не выбран слот времени", variant: "destructive" });
-      //   return;
-      // }
-      console.log("dtat", data);
       const payload = {
         fullName: data.fullName,
         email: data.email,
         phone: data.extendedProps?.phone,
         // resumeUrl: data.resumeLink || undefined,
         examinationDate: currentClickDay,
-        timeSlotId: Number(data.slotDuration?.split("-")[0]), // или id слота
+        timeSlotId: Number(data.slotDuration?.split("-")[0]),
         examinationTypeId: Number(data.recordType),
         departmentId: Number(data.department),
         subDepartment: Number(data.institutionType),
@@ -153,43 +133,14 @@ export default function HomePage() {
         // position: data.position,
         // comment: data.comment,
       };
-      console.log("form", payload);
       await createExamination(payload).unwrap();
       await refetch();
-      toast({ title: "Создана запись" });
+      toast({ title: "Запись успешно создана" });
       setAddEventModal(false);
     } catch (error) {
       toast({ title: "Ошибка создания записи!", variant: "destructive" });
     }
   };
-  // const handleAddEvent = async (data: FormData) => {
-  //   try {
-  //     dispatch(
-  //       addEvent({
-  //         id: String(data.id),
-  //         title: `${data.fullName}`,
-  //         extendedProps: {
-  //           birthDate: data.extendedProps.birthDate,
-  //           phone: data.extendedProps.phone,
-  //         },
-  //         start: new Date(
-  //           `${currentClickDay}T${data.slotDuration.split("-")[0]}`
-  //         ),
-  //         end: new Date(
-  //           `${currentClickDay}T${data.slotDuration.split("-")[1]}`
-  //         ),
-  //         slotDuration: data.slotDuration,
-  //         hrFullName: data.hrFullName,
-  //         polygraphistFullName: data.polygraphistFullName,
-  //       })
-  //     );
-  //     setAddEventModal(false);
-  //   } catch (error) {
-  //     toast({ title: "Ошибка создания записи!", variant: "destructive" });
-  //   } finally {
-  //     setIsLoading(false);
-  //   }
-  // };
 
   const handleClick = (id: string) => {
     const event = intervieweeEvents.find((e: CalendarEvent) => e.id === id);
@@ -368,7 +319,7 @@ export default function HomePage() {
         <AddSlotForm
           currentClickDay={currentClickDay}
           setSelectedHrId={setSelectedHrId}
-          specialists={hrSpecialists}
+          specialists={hrSpecialistsResponse?.data ?? []}
           onSubmit={handleSlotSubmit}
           onCancel={() => setShowAddSlotModal(false)}
         />
