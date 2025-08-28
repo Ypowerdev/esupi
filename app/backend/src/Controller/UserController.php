@@ -77,6 +77,7 @@ class UserController extends AbstractController
                 'username'  => $u->getUsername(),
                 'email'     => $u->getEmail(),
                 'fullname'  => $u->getFullname(),
+                'phone'     => $u->getPhone(),
                 'department' => $dept ? [
                     'id'   => $dept->getId(),
                     'name' => $dept->getName(),
@@ -92,16 +93,16 @@ class UserController extends AbstractController
     }
 
     #[Route('/api/polyusers', name: 'api_polyusers', methods: ['GET'])]
-//   /* #[IsGranted('IS_AUTHENTICATED_FULLY')]*/
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     public function getPolySpecialists(
         EntityManagerInterface $em,
         #[CurrentUser] ?User $currentUser,
     ): JsonResponse
     {
 
-        /*if (!$currentUser) {
+        if (!$currentUser) {
             return $this->json(['error' => 'Unauthorized'], 401);
-        }*/
+        }
         $polyRole = $em->getRepository(Role::class)->findOneBy(['name' => 'ROLE_POLYGRAPHOLOGIST']);
         if (!$polyRole) {
             return $this->json(['error' => 'Роль ROLE_POLYGRAPHOLOGIST не найдена'], 500);
@@ -177,7 +178,7 @@ class UserController extends AbstractController
         return $schedule;
     }
 
-    #[Route('api/user/create', name: 'app_user_create', methods: ['POST'])]
+    #[Route('/api/user/create', name: 'app_user_create', methods: ['POST'])]
     public function createUser(
         Request $request,
         UserPasswordHasherInterface $passwordHasher,
@@ -260,7 +261,7 @@ class UserController extends AbstractController
         $hashedPassword = $passwordHasher->hashPassword($user, (string)$data['password']);
         $user->setPassword($hashedPassword);
 
-        // Если создаём полиграфолога, что обрабатываем расписание
+        // Если создаём полиграфолога, то парсим json с его доступностью на неделю
         if (isset($data['schedule']) && $role->getName() === 'ROLE_POLYGRAPHOLOGIST') {
             $this->processSchedule($user, $data['schedule'], $validator);
         }
