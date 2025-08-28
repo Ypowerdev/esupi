@@ -18,6 +18,7 @@ import { FormLabel } from "../FormLabel";
 import { useEffect, useMemo } from "react";
 import { DepartmentNode } from "@/shared/types/Department/Department";
 import { ExaminationTypes } from "@/shared/types/ExaminationTypes/ExaminationTypes";
+import { useState } from "react";
 import { TimeSlot } from "@/shared/types/TimeSlot/TimeSlot";
 
 interface FioFormProps {
@@ -25,6 +26,8 @@ interface FioFormProps {
   event?: CalendarEvent;
   slots?: TimeSlot[];
   slotsForSB?: TimeSlot[];
+  isHasAdlSlot?: boolean;
+  isWaiting?: boolean;
   userRoles: string[];
   departments?: DepartmentNode[];
   types: ExaminationTypes[];
@@ -40,6 +43,8 @@ export const FioForm = ({
   slotsForSB,
   types,
   departments,
+  isHasAdlSlot,
+  isWaiting,
   entrySubtype,
   isEdit = false,
   userRoles,
@@ -76,11 +81,19 @@ export const FioForm = ({
   const selectedSlot = watch("slotDuration");
   const depName = watch("department");
   const depId = watch("department");
+  const [isWaitingState, setWaitingState] = useState(isWaiting);
 
   const visibleSlots = useMemo(
     () => (Array.isArray(slots) ? slots.filter((s) => s.defaultOn) : []),
     [slots]
   );
+
+  // Запрос слота на 16:00
+  function requestAdditionalSlot() {
+    console.log(slots);
+    // fetch
+    setWaitingState(true);
+  }
 
   // если выбранный слот скрыт — сбросим выбор
   useEffect(() => {
@@ -112,6 +125,7 @@ export const FioForm = ({
       setValue("institutionType", "");
     }
   }, [institutionOptions, setValue, watch]);
+
   const canAddTimeSlot = userRoles.some(
     (role) => role === "ROLE_CURATOR" || role === "ROLE_ADMIN"
   );
@@ -200,6 +214,10 @@ export const FioForm = ({
                 <DateInput
                   {...register("extendedProps.birthDate")}
                   value={watch("extendedProps.birthDate") ?? ""}
+                  hasError={
+                    errors.extendedProps?.birthDate?.message !== undefined &&
+                    errors.extendedProps?.birthDate?.message !== ""
+                  }
                   onDateChange={(date) =>
                     setValue(
                       "extendedProps.birthDate",
@@ -241,7 +259,7 @@ export const FioForm = ({
                   </p>
                 )}
               </div>
-              <div className="h-[70px] mb-2">
+              <div className="h-[70px] mb-4">
                 <FormLabel
                   htmlFor="email"
                   isRequired={false}
@@ -265,7 +283,7 @@ export const FioForm = ({
                 )}
               </div>
 
-              <fieldset className="mb-6 border rounded-md p-4">
+              <fieldset className="mb-4 border rounded-md p-4">
                 {recordType === "Перевод" && (
                   <legend className="px-2 font-semibold text-gray-700">
                     Текущая позиция
@@ -484,10 +502,17 @@ export const FioForm = ({
                     </FormLabel>
                     <input
                       type="text"
-                      className="w-full px-3 py-2 border rounded-md h-[50px]"
+                      className={`w-full px-3 py-2 rounded-md h-[50px] ${
+                        errors.resumeLink ? "border-red-500" : "border"
+                      }`}
                       placeholder="https://hh.ru/..."
                       {...register("resumeLink")}
                     />
+                    {errors.resumeLink && (
+                      <p className="mt-0.25 text-xs text-red-500">
+                        {errors.resumeLink.message}
+                      </p>
+                    )}
                   </div>
                 )}
 
@@ -499,8 +524,15 @@ export const FioForm = ({
                       onChange={(e) =>
                         setValue("resumeFile", e.target.files?.[0] ?? null)
                       }
-                      className="w-full px-3 py-2 border rounded-md h-[50px]"
+                      className={`w-full px-3 py-2 rounded-md h-[50px] ${
+                        errors.resumeFile ? "border-red-500" : "border"
+                      }`}
                     />
+                    {errors.resumeFile && (
+                      <p className="mt-0.25 text-xs text-red-500">
+                        {errors.resumeFile.message}
+                      </p>
+                    )}
                   </div>
                 )}
               </div>
@@ -512,7 +544,7 @@ export const FioForm = ({
               <div className="mb-4">
                 <Textarea
                   {...register("comment")}
-                  className="w-full px-3 py-2 border rounded-md"
+                  className="w-full px-3 py-2 border rounded-md max-h-[200px]"
                   rows={3}
                   placeholder="Комментарий"
                 />
@@ -552,11 +584,11 @@ export const FioForm = ({
                 <label
                   key={slot.id}
                   className={`flex w-full items-center cursor-pointer rounded-md border-2 px-3 py-2
-            ${
-              selectedSlot === String(slot.id)
-                ? "border-green-800"
-                : "border-gray-200"
-            }`}
+                ${
+                  selectedSlot === String(slot.id)
+                    ? "border-green-800"
+                    : "border-gray-200"
+                }`}
                 >
                   <input
                     type="radio"
@@ -611,15 +643,30 @@ export const FioForm = ({
 
       <div className="flex justify-end space-x-3 mt-8">
         {canAddTimeSlot && (
-          <>
-            <button
-              type="button"
-              onClick={() => setShowAddSlotModal(true)}
-              className="px-4 py-2 mr-auto text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200"
-            >
-              Добавить слот
-            </button>
-          </>
+          // <>
+          //   <button
+          //     type="button"
+          //     onClick={() => setShowAddSlotModal(true)}
+          //     className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200"
+          //   >
+          //     Добавить слот
+          //   </button>
+          // </>
+          <button
+            type="button"
+            onClick={() => requestAdditionalSlot()}
+            disabled={isWaitingState}
+            className={`px-4 py-2 mr-auto text-sm font-medium duration-100 rounded-md hover:bg-gray-200 
+              ${
+                isWaitingState
+                  ? " text-gray-400 bg-yellow-600/20 hover:bg-yellow-600/20"
+                  : "text-gray-700 bg-gray-100 hover:bg-gray-200"
+              }`}
+          >
+            {isWaitingState
+              ? "В ожидании ответа по слоту"
+              : "Запросить слот на 16:00"}
+          </button>
         )}
         <button
           type="button"
