@@ -45,7 +45,8 @@ examinationDate: string;
 type: ExaminationTypeInfo;
 status: Status;
 department: DepartmentNode; 
-comment: string | null;
+    comment: string | null;
+    
 }
 
 

@@ -1,21 +1,15 @@
 import { ChangeEvent, useState } from "react";
 import { useLocation, useParams } from "wouter";
-import { useAppSelector } from "@/hooks/hooks";
-import { selectEvents } from "@/features/calendar/calendarSlice";
 import { InfoItem } from "@/shared/ui/InfoItem/InfoItem";
-import { formatDateToDisplay } from "@/lib/utils";
-import { StatusIcon } from "@/components/StatusIcon/StatusIcon";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatDateOrDash } from "@/lib/utils";
 import { ReportSection } from "@/components/ReportSection";
-import { useLazyGetIntervieweeByIdQuery } from "@/features/interviewees/IntervieweesApi";
+import { useGetIntervieweeByIdQuery } from "@/features/interviewees/IntervieweesApi";
+import { StatusIcon } from "@/components/StatusIcon/StatusIcon";
 
 export default function IntervieweeCardPage() {
   const { id: intervieweeId } = useParams<{ id: string }>();
   const [, setLocation] = useLocation();
-  const [fetchById, { data: person, isFetching, isError }] =
-    useLazyGetIntervieweeByIdQuery();
-
+  const { data: person } = useGetIntervieweeByIdQuery(intervieweeId);
   const [hrCommentEdit, setHrCommentEdit] = useState<string>("");
   const [sbCommentEdit, setSbCommentEdit] = useState<string>("");
   const [hrReportFile, setHrReportFile] = useState<File | null>(null);
@@ -81,8 +75,8 @@ export default function IntervieweeCardPage() {
               <div>
                 Дата опроса:
                 <span className="font-medium ml-2">
-                  {person?.timeSlot
-                    ? new Date(person.timeSlot.title).toLocaleDateString(
+                  {person?.examinationDate
+                    ? new Date(person.examinationDate).toLocaleDateString(
                         "ru-RU",
                         {
                           day: "2-digit",
@@ -107,7 +101,7 @@ export default function IntervieweeCardPage() {
               </h2>
               <InfoItem
                 label="Дата рождения"
-                // value={{formatDateOrDash(extendedProps.date)}}
+                value={person?.candidate.birthDate}
               />
               <InfoItem label="Телефон" value={person?.candidate.phone} />
               <InfoItem label="Email" value={person?.candidate.email} />
@@ -118,16 +112,16 @@ export default function IntervieweeCardPage() {
                 Дополнительные сведения:
               </h2>
               <InfoItem label="Департамент" value={person?.department.name} />
-              <InfoItem label="Тип учреждения" value={"------"} />
-              <InfoItem label="Отдел/управление" value={"-----"} />
-              <InfoItem label="Должность" value={"------"} />
+              <InfoItem label="Тип учреждения" value={"Нет данных"} />
+              <InfoItem label="Отдел/управление" value={"Нет данных"} />
+              <InfoItem label="Должность" value={"Нет данных"} />
 
               <div className="my-8">
                 <h2 className="text-xl font-bold mb-3">Связанные документы:</h2>
                 <div className="flex gap-3 mt-2">
-                  {person?.candidate && (
+                  {person?.candidate.resumeUrl && (
                     <a
-                      // href={resumeLink}
+                      href={person.candidate.resumeUrl}
                       rel="noopener"
                       className="underline text-blue-600 hover:text-blue-800 text-sm"
                     >

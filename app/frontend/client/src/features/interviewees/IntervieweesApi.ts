@@ -49,12 +49,18 @@ export const intervieweesApi = createApi({
       invalidatesTags: [{ type: "Interviewees", id: "LIST" }],
     
     }),
-    getIntervieweeById: builder.query<IntervieweeDetail , number | string>({
+    getIntervieweeById: builder.query<IntervieweeDetail, number | string>({
       query: (id) => `interviewees/${id}`,
-    }),
+      transformResponse: (
+        resp: { status: string; data: IntervieweeDetail },
+      ) => {
+        return resp.data; 
+      },
+    })
   }),
   refetchOnMountOrArgChange: true,
   tagTypes: ['Interviewees'],
 });
 
-export const { useGetIntervieweesQuery, useCreateExaminationMutation,  useLazyGetIntervieweeByIdQuery } = intervieweesApi;
+export const { useGetIntervieweesQuery, useCreateExaminationMutation,    useGetIntervieweeByIdQuery,      
+  useLazyGetIntervieweeByIdQuery,    } = intervieweesApi;
