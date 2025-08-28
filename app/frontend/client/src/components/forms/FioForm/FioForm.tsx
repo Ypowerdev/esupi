@@ -18,6 +18,7 @@ import { FormLabel } from "../FormLabel";
 import { useEffect, useMemo } from "react";
 import { DepartmentNode } from "@/shared/types/Department/Department";
 import { ExaminationTypes } from "@/shared/types/ExaminationTypes/ExaminationTypes";
+import { useState } from "react";
 export interface Slot {
   id: number;
   title: string; // то, что показываем пользователю ("09:00-13:00")
@@ -28,6 +29,8 @@ interface FioFormProps {
   event?: CalendarEvent;
   slots?: Slot[];
   slotsForSB?: Slot[];
+  isHasAdlSlot?: boolean,
+  isWaiting?: boolean,
   userRoles: string[];
   departments?: DepartmentNode[];
   types: ExaminationTypes[];
@@ -43,6 +46,8 @@ export const FioForm = ({
   slotsForSB,
   types,
   departments,
+  isHasAdlSlot,
+  isWaiting,
   entrySubtype,
   isEdit = false,
   userRoles,
@@ -79,11 +84,20 @@ export const FioForm = ({
   const selectedSlot = watch("slotDuration");
   const depName = watch("department");
   const depId = watch("department");
+  const [isWaitingState, setWaitingState] = useState(isWaiting)
+
 
   const visibleSlots = useMemo(
     () => (Array.isArray(slots) ? slots.filter((s) => s.defaultOn) : []),
     [slots]
   );
+
+  // Запрос слота на 16:00
+  function requestAdditionalSlot(){
+    console.log(slots)
+    // fetch
+    setWaitingState(true);
+  }
 
   // если выбранный слот скрыт — сбросим выбор
   useEffect(() => {
@@ -555,11 +569,11 @@ export const FioForm = ({
                 <label
                   key={slot.id}
                   className={`flex w-full items-center cursor-pointer rounded-md border-2 px-3 py-2
-            ${
-              selectedSlot === String(slot.id)
-                ? "border-green-800"
-                : "border-gray-200"
-            }`}
+                ${
+                  selectedSlot === String(slot.id)
+                    ? "border-green-800"
+                    : "border-gray-200"
+                }`}
                 >
                   <input
                     type="radio"
@@ -577,7 +591,8 @@ export const FioForm = ({
                   />
                   {slot.title}
                 </label>
-              ))
+              )
+            )
             : Array.isArray(visibleSlots) &&
               visibleSlots.map((slot) => (
                 <label
@@ -603,7 +618,8 @@ export const FioForm = ({
                   />
                   {slot.title}
                 </label>
-              ))}
+              ))
+            }
         </div>
         {errors.slotDuration && (
           <p className="mt-0.25 text-sm text-red-500">
@@ -614,19 +630,33 @@ export const FioForm = ({
 
       <div className="flex justify-end space-x-3 mt-8">
         {canAddTimeSlot && (
-          <>
-            <button
-              type="button"
-              onClick={() => setShowAddSlotModal(true)}
-              className="px-4 py-2 mr-auto text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200"
-            >
-              Добавить слот
-            </button>
-          </>
+          // <>
+          //   <button
+          //     type="button"
+          //     onClick={() => setShowAddSlotModal(true)}
+          //     className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200"
+          //   >
+          //     Добавить слот
+          //   </button>
+          // </>
+          <button
+            type="button"
+            onClick={() => requestAdditionalSlot()}
+            disabled = { isWaitingState }
+            className={`px-4 py-2 mr-auto text-sm font-medium duration-100 rounded-md hover:bg-gray-200 
+              ${isWaitingState 
+                ? ' text-gray-400 bg-yellow-600/20 hover:bg-yellow-600/20' 
+                : 'text-gray-700 bg-gray-100 hover:bg-gray-200'}`
+            }
+          >
+            { isWaitingState 
+            ? 'В ожидании ответа по слоту' 
+            : 'Запросить слот на 16:00' }
+          </button>
         )}
         <button
           type="button"
-          onClick={onCancel}
+          onClick={ onCancel }
           className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200"
         >
           Отмена
