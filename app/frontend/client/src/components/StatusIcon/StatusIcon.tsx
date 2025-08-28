@@ -1,27 +1,42 @@
 import React from "react";
 import { FiCheckCircle } from "react-icons/fi";
-import { MdErrorOutline, MdWarningAmber } from "react-icons/md";
+import {
+  MdCalendarMonth,
+  MdErrorOutline,
+  MdWarningAmber,
+} from "react-icons/md";
 import {
   Tooltip,
   TooltipTrigger,
   TooltipContent,
 } from "@/components/ui/tooltip";
 import { StatusIconProps } from "@/shared/types/Status";
+import { ECommonFields } from "@/shared/Enums/ECommonFields";
+import { ElokalesKeys } from "@/shared/Enums/ElokalesKeys";
+import { BiSolidError } from "react-icons/bi";
 
-const STATUS_DATA = {
-  completed: {
-    icon: <FiCheckCircle className="h-6 w-6 text-green-600" />,
-    tooltip: "Отработано полностью",
+export const STATUS_DATA = {
+  [ECommonFields.CANCELED]: {
+    icon: <BiSolidError className="h-6 w-6 text-red-500" />,
+    tooltip: ElokalesKeys.STATUS_CANCELED,
   },
-  "no-report": {
-    icon: <MdErrorOutline className="h-6 w-6 text-red-500" />,
-    tooltip: "Не подгружен отчет/не заполнена карточка тестируемого",
+  [ECommonFields.SCHEDULED]: {
+    icon: <MdCalendarMonth className="h-6 w-6 text-gray-500" />,
+    tooltip: ElokalesKeys.STATUS_SCHEDULED,
   },
-  "no-decision": {
+  [ECommonFields.NO_DECISION]: {
     icon: <MdWarningAmber className="h-6 w-6 text-yellow-500" />,
-    tooltip: "Не стоит «решение руководства» (админа)",
+    tooltip: ElokalesKeys.STATUS_NO_DECISION,
   },
-};
+  [ECommonFields.NO_REPORT]: {
+    icon: <MdErrorOutline className="h-6 w-6 text-red-500" />,
+    tooltip: ElokalesKeys.STATUS_NO_REPORT,
+  },
+  [ECommonFields.COMPLETED]: {
+    icon: <FiCheckCircle className="h-6 w-6 text-green-600" />,
+    tooltip: ElokalesKeys.STATUS_COMPLETED,
+  },
+} as const;
 
 export const StatusIcon: React.FC<StatusIconProps> = ({ status }) => {
   const currentStatus = status ?? "no-decision";

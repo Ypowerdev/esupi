@@ -128,21 +128,43 @@ VALUES
     }'::JSON),
     (5, 'curator',    '$2y$04$AiyU8Q1QhhP8VTwS/hems.grc.5YzdG8MneqospgF8hVnlEGocDWS', 'Петров Николай Сергеевич', 4, 'curator@example.com', '+79990000005', 2, TRUE, '{}'::JSON);
 
-CREATE TABLE public.p_priority (
-    id SERIAL PRIMARY KEY,
-    id_user INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-	priority INT NOT NULL DEFAULT 100 CHECK (priority IN (100, 200, 300)),
-    CONSTRAINT unique_user_priority UNIQUE (id_user)
+create table p_priority
+(
+    id       serial
+        primary key,
+    id_user  integer             not null
+        constraint unique_user_priority
+            unique
+        references users
+            on delete cascade,
+    priority integer default 100 not null
+        constraint p_priority_priority_check
+            check (priority = ANY (ARRAY [100, 200, 300])),
+    mon      integer default 0,
+    tue      integer default 0,
+    wed      integer default 0,
+    thu      integer default 0,
+    fri      integer default 0,
+    sat      integer default 0,
+    sun      integer default 0
 );
 
+comment on table p_priority is 'Таблица приоритетов и расписания полиграфологов';
 COMMENT ON TABLE public.p_priority IS 'Таблица приоритетов полиграфологов';
 COMMENT ON COLUMN public.p_priority.id IS 'Уникальный идентификатор записи';
 COMMENT ON COLUMN public.p_priority.id_user IS 'Ссылка на пользователя-полиграфолога';
 COMMENT ON COLUMN public.p_priority.priority IS 'Уровень приоритета (100, 200 или 300)';
+comment on column p_priority.mon is 'Доступность в понедельник';
+comment on column p_priority.tue is 'Доступность во вторник';
+comment on column p_priority.wed is 'Доступность в среду';
+comment on column p_priority.thu is 'Доступность в четверг';
+comment on column p_priority.fri is 'Доступность в пятницу';
+comment on column p_priority.sat is 'Доступность в субботу';
+comment on column p_priority.sun is 'Доступность в воскресенье';
 
-INSERT INTO public.p_priority (id_user, priority) VALUES
-  (3, 100),   -- Полиграфолог 1 приоритетный
-  (4, 200);
+INSERT INTO public.p_priority (id, id_user, priority, mon, tue, wed, thu, fri, sat, sun) VALUES (1, 3, 100, 2, 2, 2, 2, 2, 1, 0);
+INSERT INTO public.p_priority (id, id_user, priority, mon, tue, wed, thu, fri, sat, sun) VALUES (2, 4, 200, 2, 2, 2, 2, 2, 1, 0);
+
 
 -- candidates
 CREATE TABLE candidates (

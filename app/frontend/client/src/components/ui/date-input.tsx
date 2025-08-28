@@ -8,12 +8,14 @@ import { UseFormRegisterReturn } from "react-hook-form";
 type DateInputProps = UseFormRegisterReturn & {
   value: string;
   onDateChange: (date: Date) => void;
+  hasError?: boolean;
 };
 
 const DateInput: React.FC<DateInputProps> = ({
   value,
   onDateChange,
   disabled,
+  hasError = false,
   ...props
 }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -28,7 +30,7 @@ const DateInput: React.FC<DateInputProps> = ({
   };
 
   const dateFromValue = value ? new Date(value) : new Date();
-  
+
   return (
     <div className="relative">
       <input
@@ -36,14 +38,14 @@ const DateInput: React.FC<DateInputProps> = ({
         readOnly
         value={value ? value : ""}
         onClick={() => !disabled && setIsOpen(!isOpen)}
-        className={`w-full p-2 border rounded-md ${
+        className={`w-full p-2 border rounded-md outline-none ${
           disabled ? "bg-gray-100 cursor-not-allowed" : "cursor-pointer"
-        }`}
+        } ${hasError ? "border-red-500" : "border"}`}
         placeholder="Выберите дату"
       />
 
       {isOpen && !disabled && (
-        <div className="absolute z-[150] mt-1 bg-white border border-gray-200 rounded-md shadow-lg">
+        <div className="absolute z-[150] mt-1 bg-white border rounded-md shadow-lg">
           <DayPicker
             mode="single"
             classNames={{
