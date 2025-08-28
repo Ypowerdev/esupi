@@ -5,6 +5,8 @@ namespace App\Controller;
 use App\Entity\Role;
 use App\Entity\User;
 use App\Repository\DepartmentRepository;
+use App\Security\Voter\HrListVoter;
+use App\Security\Voter\PolyListVoter;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -41,7 +43,7 @@ class UserController extends AbstractController
     }
 
     #[Route('/api/hrusers', name: 'api_hrusers', methods: ['GET'])]
-    #[IsGranted('IS_AUTHENTICATED_FULLY')]
+    #[IsGranted(HrListVoter::HR_LIST, message: 'Недостаточно прав.')]
     public function getHrSpecialists(
         EntityManagerInterface $em,
         #[CurrentUser] ?User $currentUser,
@@ -93,13 +95,12 @@ class UserController extends AbstractController
     }
 
     #[Route('/api/polyusers', name: 'api_polyusers', methods: ['GET'])]
-    #[IsGranted('IS_AUTHENTICATED_FULLY')]
+    #[IsGranted(PolyListVoter::POLY_LIST, message: 'Недостаточно прав.')]
     public function getPolySpecialists(
         EntityManagerInterface $em,
         #[CurrentUser] ?User $currentUser,
     ): JsonResponse
     {
-
         if (!$currentUser) {
             return $this->json(['error' => 'Unauthorized'], 401);
         }
@@ -124,8 +125,6 @@ class UserController extends AbstractController
         foreach ($users as $u) {
             /** @var User $u */
             $dept = $u->getDepartment();
-
-
 
             $data[] = [
                 'id'           => $u->getId(),
